@@ -1,8 +1,14 @@
 import axios from 'axios';
 import { auth } from './firebase';
 
+// Backend: EXPO_PUBLIC_API_URL si está en el .env. Si no, en desarrollo (Metro)
+// se usa staging y en un build de producción, el backend de producción.
+const STAGING = 'https://nombre-proyecto-back-staging.up.railway.app';
+const PRODUCCION = 'https://nombre-proyecto-back-production.up.railway.app';
+const baseURL = (process.env.EXPO_PUBLIC_API_URL || (__DEV__ ? STAGING : PRODUCCION)).replace(/\/$/, '');
+
 const api = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
+  baseURL,
   timeout: 30000,
 });
 
@@ -17,4 +23,5 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
+export { baseURL };
 export default api;

@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
-> Última actualización: 2026-10-19  
-> Branch: claude/eager-bohr-8r69lz | Commits totales: 54
+> Última actualización: 2026-11-16  
+> Branch: staging | Commits totales: 106
 
 ---
 
@@ -70,21 +70,98 @@
 | 9a49e25 | 16 Oct 2026 | CLAUDE.md: el contrato vigente es `API.md` de `develop` del backend; pruebas solo en staging |
 | 8519e7f | 16 Oct 2026 | Test — `scripts/api-tests/series.mjs`: Paso 4 (lugares guardados y series). Lugares (CRUD, nombre único sin mayúsculas, snapshot, borrado lógico), el chofer nunca ve el nombre (REST, sockets, remito PDF), series DIARIA/DIAS_SEMANA/SEMANAL/MENSUAL con fechas en hora argentina, un solo `serie:asignada`, viajes independientes, cancelar serie, desvincular (`series_borradas`) y máximo 10 paradas. Staging: 113/113 |
 | (pendiente) | 19 Oct 2026 | Docs — `docs/CAMBIO_DE_ENFOQUE.md`: constancia del cambio de marketplace a herramienta de gestión para PyMEs (motivos, decisiones, ciclo del viaje, estado de backend y mobile, fase 2) |
+| (este commit) | 19 Oct 2026 | Prototipo — fase 1 del rediseño (branch `staging`): `prototype/fleter-mobile-fase1-auth.html` con 16 pantallas de entrada y alta (splash, login, error, recuperar contraseña, tipo de cuenta, registro PyME, PyME sin organización, crear PyME, sumarse con código, PyME creada, registro de conductor en 3 pasos con licencia y vehículo, vincularse con código, conductor listo). Solo diseño; la lógica se conecta al aprobarlo |
+| (este commit) | 19 Oct 2026 | Prototipo — correcciones de la revisión: «empresa» en vez de «PyME» en todo texto visible (PyME queda interno), pantalla sin empresa reescrita como pregunta («¿Tu empresa ya usa Fleter?» → «No, la registro yo» / «Sí, tengo un código»). Se mantienen el login con Google y el paso de licencia del conductor |
+| (este commit) | 19 Oct 2026 | Chore — skill `mobile-app-ui-design` (ceorkm/mobile-app-ui-design) en `.claude/skills/`. Donde contradice a `UXUI.md` (sombras, glow, radios grandes, emojis) manda `UXUI.md` |
+| (este commit) | 19 Oct 2026 | Prototipo — `prototype/comparacion-estilos.html`: login, tipo de cuenta, empresa registrada e inicio de la empresa hechos dos veces (skill mobile-app-ui-design vs. sistema Fleter) para elegir dirección visual |
+| `7df9b87` | 19 Oct 2026 | Feat — fase 0 + fase 1 del rediseño: kit `src/components/ui/`, servicios de organizaciones/invitaciones/vehículos, Google login, AuthContext con perfil `/me`, `altaEnCurso` y `rolEnAlta`, RootNavigator con splash animado y `OnboardingEmpresaStack`, 13 pantallas nuevas de entrada y alta en claro y oscuro. Se descarta el estilo de la skill (regla en CLAUDE.md) y se borra la comparación |
+| (este commit) | 19 Oct 2026 | Prototipo — fase 2 (conductor): `prototype/fleter-mobile-fase2-conductor.html` con 14 pantallas: viajes (con viaje en curso y vacío), detalle con confirmar/rechazar, hoja de vehículo, permiso de ubicación, viaje activo (antes de iniciar, cargando, en ruta con desvío, última parada), viaje terminado con estimado vs. real, historial y perfil. Oscuro por default, conmutable a claro |
+| (este commit) | 19 Oct 2026 | Fix — revisión del dueño: «Volver a enviar» en vez de «Volver a entrar» al recuperar la contraseña, se saca la nota de las dos cuentas en Tipo de cuenta, notas informativas en gris (no azul), el conductor no ve precios (prototipo fase 2 sin precios). Fase 2 aprobada |
+| (este commit) | 19 Oct 2026 | Prototipo — fase 2: sin borde ámbar en la card «Sin confirmar» y sin la nota de sumar otra empresa en el estado vacío |
+| (este commit) | 19 Oct 2026 | Feat — fase 2 del rediseño (conductor): `ConductorStack` con Viajes / Historial / Perfil, detalle con confirmar (hoja de vehículos) y rechazar, viaje activo parada por parada con GPS en 2º plano, viaje terminado con estimado vs. real, perfil con empresas y vehículos. Servicio `viajesConductor`, hooks `useEnVivo` (refetch al reconectar) y `useGpsViaje`, componentes de viaje (ChipEstado, Recorrido, DatosViaje, TarjetaViaje, MapaRecorrido, HojaInferior). ISSUES.md #3: el conductor no recibe ETA ni desvíos |
+| (este commit) | 22 Oct 2026 | Docs — `docs/disenos-implementados.html`: alcance de la app (entrada, conductor, empresa), qué queda para la web (dashboard, facturación y suscripción, admin; calendario y reportes como propuesta), qué no hace ninguna de las dos, y las 34 pantallas implementadas en claro y oscuro |
+| (este commit) | 22 Oct 2026 | Chore — knowledge graph de graphify reconstruido con las fases 1 y 2: 954 nodos, 3231 aristas, 45 comunidades (código + 11 docs; sin `.claude/`, imágenes ni prototipos HTML). Se forzó la escritura: los nodos viejos de pantallas del marketplace que PROGRESO.md ya no describe salen del grafo |
+| `9876520` | 22 Oct 2026 | Docs — `docs/disenos-implementados.pdf`: el HTML de diseños pasado a PDF A4 (12 páginas): alcance de la app, qué queda para la web y las 34 pantallas de las fases 1 y 2, primero en claro y después en oscuro, 4 por fila |
+| `aa8e483` | 22 Oct 2026 | Prototipo — fase 3 (empresa): `prototype/fleter-mobile-fase3-empresa.html` con 16 pantallas: inicio (rechazado en rojo, sin confirmar en ámbar, números del día, viaje en curso), viajes por día con filtros, nuevo viaje en pasos (recorrido con lugares guardados, hoja de agregar parada, cuándo y repetición, conductor con los no aptos apagados, revisar con precio de `estimar-costo`), seguimiento en vivo con desvío y llegada estimada, rechazado con reasignar, cancelar en curso, terminado con precio y remito, conductores con invitaciones, invitar con código, Más, viajes repetidos y equipo. Claro y oscuro. Sumado al artifact del prototipo. Pendiente de aprobación |
+| `b659c60` | 22 Oct 2026 | Prototipo — fase 3, revisión del dueño: las alertas salen del Inicio y pasan a una pestaña **Alertas** con contador (para resolver con la acción a un toque + lo que pasó en el día, y estado vacío). El viaje en curso del Inicio pasa a tabla de paradas (estimado / real; variante B elegida entre dos). Barra: Inicio, Viajes, Nuevo, Alertas, Más; Conductores entra desde Más. ISSUES #4: no hay historial de alertas en el backend |
+| `da062b1` | 27 Oct 2026 | Docs — `docs/FLUJOS_MOBILE.md`: guía para el review de código: arranque, router por sesión, sesión y tokens, alta de empresa y de conductor, ciclo del viaje del conductor, GPS, tiempo real, piezas compartidas y riesgos a discutir (DEV_MODE prendido por defecto, sesión en memoria, token del socket, GPS con la app cerrada) |
+| `bb02cea` | 27 Oct 2026 | Docs — `docs/ARQUITECTURA.md`: documento vivo del código (mapa de carpetas, cómo se conectan las piezas, cada archivo relevante, flujos, endpoints y eventos, reglas, código heredado). Regla en CLAUDE.md: se actualiza en el mismo commit que el código. Fix de texto: el permiso de ubicación dice «la empresa» en vez de «el cliente» (`app.json`) |
+| `e1ec944` | 29 Oct 2026 | Fase 3 (en curso) — `src/utils/dinero.js` (precios es-AR, solo empresa) y `src/utils/series.js` (textos y conteo previo de viajes repetidos). Falta: servicios de empresa, alertas, `PymeStack` y pantallas |
+| `566af49` | 29 Oct 2026 | Feat — fase 3 del rediseño (empresa): `PymeStack` con Inicio / Viajes / Nuevo / Alertas / Más y `EmpresaContext` (alertas «para resolver» desde REST + «hoy» desde el socket, contador en la pestaña). 16 pantallas en `src/screens/empresa/`: inicio con tabla de paradas estimado/real, alertas con la acción a un toque, viajes por día con filtros, nuevo viaje en 4 pasos con lugares guardados, repetición (series) y precio de `estimar-costo`, detalle por estado (en vivo con mapa, llegada y desvío; programado con editar/reasignar/cancelar; rechazado con asignar a otro; terminado con estimado vs. real, precio y remito; finalizar a mano de la Tarea 5), conductores con invitar y desvincular con vista previa, lugares, viajes repetidos, equipo y roles, datos de la empresa y mis datos. Servicios `viajesEmpresa`, `empresa`, `direcciones` y mock DEV `mockEmpresa`; componentes `components/empresa/` y `Listas`/`HojaHora` en el kit. Verificado en Expo web, claro y oscuro, sin errores de consola. `RootNavigator` manda a la empresa a `PymeStack` (`ClienteStack` queda sin uso). Docs: `ARQUITECTURA.md` §9 con cómo se cumple el plan fase por fase y archivo por archivo, y estado en `PLAN_MOBILE_PYME.md` |
+| `636ecbc` | 11 Nov 2026 | Feat — fase 4 (lo que no depende del backend): al día con develop (motivo e indicaciones, cierre sin Salir del lado del conductor, socket y errores), prueba contra staging 41/41, `docs/PEDIDOS_BACKEND.md` |
+| `74791dc` | 11 Nov 2026 | Docs — `docs/PEDIDOS_BACKEND.pdf` |
+| `1918b56` | 13 Nov 2026 | Feat — precio v2 del backend (`c480164`): Nuevo viaje estima con `POST /api/organizaciones/:id/viajes/estimar-precio` y muestra el rango (antes usaba el `estimar-costo` del marketplace: $1.276 contra $84.000 reales); el detalle de la empresa muestra el rango. `scripts/api-tests/precio-v2.mjs`: 54/54 contra staging (estimar, fórmula, validaciones, factura A por defecto, lugares con acceso, viaje entero, el conductor sin precios ni datos personales, remito sin precio, precio pagado) |
+| `6384c55` | 13 Nov 2026 | Test — `precio-v2.mjs` suma los peajes automáticos con Google del backend (`0b690b4`): La Plata con fuente GOOGLE ($10.374 = ida $5.187 × 2), lo declarado por la empresa gana, CAMION ×2, ruta sin peajes en 0, el conductor no ve peajes. 62/62 contra staging |
+| `a8097cb` | 15 Nov 2026 | Test — `seguridad.mjs` (49/52 contra staging: IDOR, roles, campos forzados, entradas, cabeceras; fallan coordenadas imposibles → 503, CORS `*` en staging y el 429 no medible por el proxy) y `carga.mjs` (listas y detalles 2,3–2,5 s de a uno, crear viaje 6 s, sin errores con 40 a la vez) |
+| `e01b7fd` | 15 Nov 2026 | Chore/Fix — decisiones del dueño: el código del marketplace se guarda en `legacy/marketplace/` (fuera del bundle, con su LEEME para volver a ponerlo), `DEV_MODE` apagado por defecto (solo `EXPO_PUBLIC_DEV_MODE=true`), `api.js` sin caída a localhost y la sesión de Firebase guardada en el llavero con `expo-secure-store` (`persistenciaSesion.js`), así no pide login cada vez que se abre la app. Bundles de Android y web OK; la web arranca en el login real |
+| — | 16 Nov 2026 | Release — `main` avanzado a `e01b7fd` (fast-forward) a pedido del dueño: producción del mobile con el marketplace guardado, `DEV_MODE` apagado, sesión persistente y precio v2. Lo de permisos queda solo en `staging` |
+| `efb97b3` | 16 Nov 2026 | Feat — dueño y permisos de la empresa (backend develop): `utils/permisos.js`, `EmpresaContext` con `esDueno` / `puede` y el evento `organizacion:permisos_actualizados` (se ve sin recargar), pestañas y acciones según el permiso, `MiembroScreen` (permisos, pasar la empresa, sacar), Invitar miembro eligiendo permisos, desvincular con la vista previa del backend y el 409 del viaje en curso (empresa y conductor; pedido 2 al backend resuelto). Compatible con el backend sin permisos (producción). `scripts/api-tests/permisos.mjs`: 85/86 contra staging. Primera prueba de la app compilada (web) contra staging: login, permisos en vivo y sesión al recargar |
+| — | 16 Nov 2026 | Release — `main` avanzado a `efb97b3` (fast-forward) a pedido del dueño: producción del mobile con dueño y permisos |
+| `8b51c1e` | 16 Nov 2026 | Config — los builds de producción usan por defecto el backend de producción (`https://nombre-proyecto-back-production.up.railway.app`); desarrollo sigue en staging. `EXPO_PUBLIC_API_URL` en el `.env` manda sobre los dos. Fix: el socket usa la misma dirección (sin `.env` caía a `http://localhost:3000`) |
+| `2a2f9a9` | 16 Nov 2026 | Fix — modo desarrollo: la estimación de prueba no resolvía los lugares guardados (llegan solo con su id) y Nuevo viaje mostraba «No pudimos calcular el precio». Solo afectaba al modo de prueba. Encontrado al sacar las capturas de las 67 pantallas |
+| `175e582` | 16 Nov 2026 | Fix — iPhone: al tocar «Agregar el origen» la hoja de dirección quedaba detrás del teclado (solo se veía el fondo oscuro). `HojaInferior` sube con el teclado y se limita al 90 % de la pantalla; `HojaParada` desplaza sugerencias y lugares y se eligen al primer toque. Falta confirmarlo en el teléfono |
+| `0e69644` | 16 Nov 2026 | Fix — hoja de dirección: alta fija (campo arriba, lista con scroll, «Cancelar» al pie) para que la caja no se recorte; tocar afuera solo baja el teclado y no cierra la hoja; «Buscar» del teclado elige la primera sugerencia. Probado en web a la altura que deja el teclado; falta confirmarlo en el iPhone |
+| `5666f3b` | 16 Nov 2026 | Fix — elegir dirección pasa a pantalla completa: X para cerrar arriba, campo de búsqueda justo debajo (el teclado no lo tapa) y la dirección elegida se confirma con «Usar esta dirección». En el iPhone del dueño la hoja seguía quedando abajo, tapada por el teclado |
+| `30b4d17` | 16 Nov 2026 | Chore — `scripts/demo/datos-demo.mjs`: arma en staging una empresa demo (Distribuidora del Sur) con dos conductores, 4 lugares guardados, 6 viajes entregados de verdad (3 con precio pagado), uno en ruta, uno cancelado, uno rechazado, viajes por hacer y un viaje repetido de 10 días. Corrido el 16 nov 2026 (empresa 538) |
+| (este commit) | 16 Nov 2026 | Chore — el script de demo suma dos personas al equipo con permisos distintos (Diego: viajes y conductores; Sofía: solo ver viajes) y un código de equipo sin usar; con `SOLO_EQUIPO` + `ORG` lo agrega a una empresa ya creada. Agregado a la empresa demo 538 |
 
 ---
 
 ## Estado Actual por Pantalla
 
-### Auth
+### Auth (rediseño fase 1 — branch `staging`)
+Modelo empresa + conductores. Componentes base en `src/components/ui/`. Todas en claro y oscuro (verificado con capturas en Expo web, 390×844).
 | Pantalla | Estado | Notas |
 |----------|--------|-------|
-| `LoginScreen` | ✅ Funcional | Firebase Auth real. Funciona en mobile, **falla en web** (SDK diferente) |
-| `RegisterClienteScreen` | ✅ Funcional | POST /api/auth/registro-cliente |
-| `RegisterFleteroScreen` | ⚠️ Incompleto | Falta sección de **vehículo y condiciones** — solo pide datos personales + licencia |
-| `RegisterGerenteScreen` | ✅ Funcional | POST /api/auth/registro-gerente (crea gerente + primera empresa), sin pantalla de revisión (acceso inmediato) |
-| `CuentaPendienteScreen` | ✅ Funcional | Pantalla post-registro conductor, muestra estado de revisión |
+| `SplashScreen` | ✅ | Naranja, el isotipo se estiba caja por caja (`IsotipoAnimado`, respeta «reducir movimiento»). Queda hasta que termina la animación y se resolvió la sesión |
+| `LoginScreen` | ✅ | Email + contraseña (Firebase) y **Entrar con Google** (`expo-auth-session`; necesita los client IDs de Google en `.env`, sin ellos avisa que no está disponible). Errores pegados al campo. Muestra `errorSesion` (cuenta de Google sin registro → 404) |
+| `RecuperarContrasenaScreen` | ✅ | `sendPasswordResetEmail`; estado «Revisá tu email» con reenvío a los 60 s |
+| `TipoCuentaScreen` | ✅ | Empresa / Conductor; el botón dice qué cuenta crea. Setea `rolEnAlta` para que el alta del conductor arranque en oscuro |
+| `RegistroEmpresaScreen` | ✅ | Paso 1 de 2. POST /api/auth/registro-cliente sin campos legacy (CUIT/empresa van en la organización) |
+| `RegistroConductorScreen` → `LicenciaConductorScreen` → `VehiculoConductorScreen` | ✅ | 3 pasos. Licencia con `HojaCalendario` propia. El vehículo (tipo, patente, marca, modelo, año, color, condiciones) se da de alta junto con la cuenta — resuelve «el registro no carga vehículo». Se puede saltear. `altaEnCurso` mantiene el AuthStack montado durante el alta |
+| `CodigoConductorScreen` | ✅ | Opcional, después de crear la cuenta (el canje necesita sesión). POST /api/invitaciones/canjear |
+| `ConductorListoScreen` | ✅ | Empresa + vehículo, o aviso si no cargó vehículo |
+| `_marketplace/*` | 📦 Guardadas | En `legacy/marketplace/` desde el 15 nov 2026, fuera del bundle |
+
+### Alta de empresa (`OnboardingEmpresaStack`, cuenta CLIENTE con `organizacion: null`)
+| Pantalla | Estado | Notas |
+|----------|--------|-------|
+| `SinEmpresaScreen` | ✅ | «¿Tu empresa ya usa Fleter?» → «No, la registro yo» / «Sí, tengo un código». Se ve en cada entrada hasta resolverlo |
+| `CrearEmpresaScreen` | ✅ | POST /api/organizaciones (nombre, CUIT con formato, razón social y dirección opcionales). Dirección como texto libre por ahora |
+| `CodigoMiembroScreen` | ✅ | Canje de código de MIEMBRO → refresca perfil → stack de la empresa |
+| `EmpresaRegistradaScreen` | ✅ | Isotipo animado + 3 próximos pasos. «Invitar conductores» lleva al inicio hasta que exista Conductores → Invitar (fase 3) |
+
+### Conductor (rediseño fase 2 — `ConductorStack`, branch `staging`)
+Viaje interno (API.md de develop, Pasos 2 a 4). Oscuro por default, verificado en claro y oscuro con capturas (Expo web, modo desarrollo con datos de ejemplo en `services/viajesConductor.js`). El conductor nunca ve precios.
+| Pantalla | Estado | Notas |
+|----------|--------|-------|
+| `ViajesScreen` | ✅ | `GET /choferes/viajes`: card fija del viaje en curso, «Para confirmar» (card completa), Hoy y Próximos (compactas), estado vacío. Refresca con `viaje:asignado`, `serie:asignada`, `viaje:editado`, `viaje:desasignado`, `viaje:cancelado`, `viaje:vencido`, al reconectar y al volver a primer plano (`useEnVivo`) |
+| `DetalleViajeScreen` | ✅ | Recorrido con horas estimadas, mapa, datos sin precio, ventana de inicio. Confirmar: hoja con vehículos (sirve cualquiera: los viajes de PyME ya no tienen condiciones; con uno solo se salta). Muestra las indicaciones de la empresa. Rechazar con confirmación |
+| `ViajeActivoScreen` | ✅ | Una pantalla por momento: permiso de ubicación explicado → antes de iniciar (Iniciar / Cancelar / Cómo llegar) → en parada (reloj de peón, «Salir de la parada» / «Salir y terminar el viaje») → en ruta («Llegué a la parada»). GPS en 2º plano y `conductor:ubicacion` solo después del 200 de `/iniciar` (`useGpsViaje`). Errores del backend tal cual |
+| `ViajeTerminadoScreen` | ✅ | Estimado vs. real (manejo, carga y descarga, distancia, total) y «Ver remito». Dice si lo cerró la empresa o se cerró solo (Tarea 5) |
+| `HistorialScreen` | ✅ | Agrupado por mes, filtros Todos / Entregados / Cancelados / Vencidos, motivo en la fila |
+| `PerfilScreen` + `EmpresaConductorScreen` + `SumarEmpresaScreen` + `NuevoVehiculoScreen` | ✅ | Empresas (sumar con código, desvincularse con aviso de ISSUES.md #1), vehículos (form compartido `FormVehiculo`), Apariencia, cerrar sesión |
+| `FleteroStack` (fletero/*) | 📦 Guardado | En `legacy/marketplace/`; el rol FLETERO ve «Acceso no disponible» |
+
+### Empresa (rediseño fase 3 — `PymeStack`, branch `staging`)
+Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5). Claro por default, verificado en claro y oscuro con capturas (Expo web 390×844, modo desarrollo con datos de ejemplo en `services/mockEmpresa.js`). La empresa sí ve precios.
+| Pantalla | Estado | Notas |
+|----------|--------|-------|
+| `InicioScreen` | ✅ | Números del día (viajes, en curso, estimado), «En curso» con tabla de paradas estimado/real y llegada de `eta:actualizar`, próximos y terminados de hoy, estado vacío |
+| `AlertasScreen` | ✅ | «Para resolver» (rechazado → asignar a otro; por vencer → llamar / reasignar; cierre habilitado → finalizar) y «Hoy» (desvíos, salidas tarde, entregas, confirmaciones) con punto de no visto; contador en la pestaña. Sin historial en el backend (ISSUES.md #4) |
+| `ViajesScreen` | ✅ | Por día, filtros Activos / En curso / Terminados, marca de la serie |
+| `NuevoViajeScreen` | ✅ | 4 pasos (recorrido con lugares guardados y Places, cuándo + repetición, motivo e indicaciones obligatorios, conductor con vehículo) + revisión con precio, rango y horas de `estimar-precio` (precio v2). Crea viaje o serie. También edita (`params.editar`) y copia (`params.copiar`) |
+| `ViajeScreen` | ✅ | Según estado: en vivo (mapa, desvío, llegada, llamar, cancelar, finalizar), programado (editar, reasignar, cancelar), rechazado (asignar a otro), terminado (estimado vs. real con precio, puntualidad, remito) |
+| `MasScreen` | ✅ | Empresa, accesos con contadores, Apariencia, cerrar sesión |
+| `ConductoresScreen` + `ConductorScreen` + `InvitarScreen` | ✅ | Lista con vehículo y estado; invitaciones pendientes con revocar; código de un solo uso mostrado una vez con copiar y compartir; desvincular con vista previa de lo que cancela (ISSUES.md #1) |
+| `LugaresScreen` + `LugarScreen` | ✅ | CRUD con nombre único y dirección con `HojaParada` |
+| `SeriesScreen` + `SerieScreen` | ✅ | Frecuencia, recorrido, conductor, viajes que quedan; detalle con sus viajes y cancelar la serie |
+| `EquipoScreen` | ✅ | Roles, invitar miembro (solo responsable), sacar, irse; el 409 del último responsable explicado |
+| `DatosEmpresaScreen` + `MisDatosScreen` | ✅ | `PUT /organizaciones/:id` (solo responsable) y `PUT /auth/perfil` |
+| Contra staging | ✅ / ⏳ | `scripts/api-tests/mobile.mjs` (los mismos pedidos que la app, recorrido entero hasta el remito): 41/41 el 11 nov 2026. Falta abrir la app compilada con `EXPO_PUBLIC_DEV_MODE=false` (necesita el `.env` de Firebase web) |
 
 ### Cliente
+> 📦 Heredado del marketplace: desde la fase 3 la empresa entra a `PymeStack` y `ClienteStack` ya no se monta.
 | Pantalla | Estado | Notas |
 |----------|--------|-------|
 | `HomeScreen` | ✅ Funcional | Últimos 3 viajes reales vía GET /api/viajes/mis-viajes, pull-to-refresh, FAB nuevo viaje |
@@ -136,7 +213,7 @@
 | `services/auth.js` | ✅ | registroCliente, registroConductor via Firebase + backend |
 | `services/firebase.js` | ✅ | Inicializa Firebase app (web SDK) |
 | `services/socket.js` | ✅ | socket.io-client con Bearer token en auth header |
-| `context/AuthContext.js` | ✅ | onAuthStateChanged → POST /api/auth/login → setUser, DEV_MODE via EXPO_PUBLIC_DEV_MODE |
+| `context/AuthContext.js` | ✅ | onAuthStateChanged → POST /api/auth/login → setUser; la sesión sobrevive a cerrar la app (SecureStore). DEV_MODE solo con `EXPO_PUBLIC_DEV_MODE=true` |
 | `context/SocketContext.js` | ✅ | Conecta al login, desconecta al logout |
 
 ---
@@ -146,7 +223,8 @@
 | Stack | Estado | Pantallas |
 |-------|--------|-----------|
 | `AuthStack` | ✅ | Login → RegisterCliente / RegisterFletero / RegisterGerente → CuentaPendiente |
-| `ClienteStack` | ✅ | Bottom tabs: Inicio, Crear, Historial, Perfil + modales de viaje activo |
+| `PymeStack` | ✅ (fase 3) | Bottom tabs: Inicio, Viajes, Nuevo (abre el alta), Alertas (con contador), Más + Viaje, NuevoViaje, Conductores, Conductor, Invitar, Lugares, Lugar, Series, Serie, Equipo, DatosEmpresa, MisDatos |
+| `ClienteStack` | 📦 Guardado | En `legacy/marketplace/`. Reemplazado por `PymeStack` |
 | `FleteroStack` | ✅ | Bottom tabs: Disponibles, **Asignados** (nueva), Historial, Perfil + DetalleViaje, ViajeActivo |
 | `GerenteStack` | ✅ (nueva) | Bottom tabs: Disponibles, Empresa, Historial, Perfil — stacks anidados para reservar/asignar y flota/conductores |
 | `RootNavigator` | ✅ | Detecta rol (CLIENTE/CONDUCTOR/FLETERO/GERENTE) y redirige al stack correcto; ADMIN sigue en placeholder "Acceso no disponible" (decisión: panel admin no va en mobile) |
@@ -176,6 +254,8 @@
 | `eta:actualizar` | servidor → room | `ViajeActivoScreen`, `ViajeActivoFleteroScreen` | ✅ Muestra "Llega en ~X min" / "Próxima parada en ~X min" |
 | `ruta:recalculada` | servidor → room | `ViajeActivoScreen`, `ViajeActivoFleteroScreen` | ✅ Actualiza Polyline en mapa + banner "Ruta recalculada" |
 | `viaje:finalizado` | servidor → room | `ViajeActivoScreen`, `ViajeActivoFleteroScreen` | ✅ Cliente → CalificacionScreen, Fletero → CobroScreen |
+| Eventos del viaje interno (`viaje:asignado` … `viaje:cierre_habilitado`, `serie:asignada`) | servidor → sala `organizacion:{id}` | `EmpresaContext`, `ViajesScreen` y `ViajeScreen` de la empresa | ✅ Fase 3: refetch por REST + alertas |
+| `mapa:actualizar`, `eta:actualizar`, `alerta:desvio`, `alerta:parada`, `ruta:recalculada`, `parada:salida_detectada` | servidor → empresa | `ViajeScreen`, `InicioScreen`, `EmpresaContext` (empresa) | ✅ Fase 3: posición, llegada, desvío y «Hoy» en Alertas |
 
 ---
 
@@ -184,6 +264,9 @@
 | Problema | Causa | Estado |
 |----------|-------|--------|
 | Login web no funciona | Firebase web SDK vs React Native Firebase SDK se comportan diferente | ❌ Sin resolver |
+| Entrar con Google sin configurar | Faltan `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `_IOS_` / `_ANDROID_` en `.env` y habilitar Google en Firebase Auth. Además el backend no tiene alta con Google: una cuenta de Google nueva da 404 en /login y la app le pide crear la cuenta primero | ⚠️ Pendiente de config |
+| `tipo_vehiculo` | Texto libre en el backend (`z.string()`, sin categorías): el mobile manda `utilitario` / `camion_chico` / `camion_grande` | ✅ Decidido (19 Oct 2026) |
+| Web sin mapas | `react-native-maps` rompe el bundle web; `MapViewWrapper.web.js` muestra un placeholder (solo afecta a Expo web) | ✅ Resuelto |
 | Retomar viaje activo | Fletero cierra y vuelve a abrir la app — `DisponiblesScreen` detecta viaje activo y navega automáticamente | ✅ Resuelto |
 | Conductor no ve viajes con requisitos | `RegisterFleteroScreen` no registra vehículo ni condiciones → backend filtra por elegibilidad | ❌ Pendiente Fase 1 completa |
 | `viaje:ya_asignado` + `viaje:conductor_asignado` doble alert | Conductor que pierde en `DetalleViajeScreen` puede recibir dos alerts | ⚠️ Menor, sin resolver |
@@ -224,6 +307,22 @@
 - [ ] Aplicar Manrope al resto de los textos (hoy usan la fuente del sistema) y Archivo Black/Mono a precios, IDs y patentes pantalla por pantalla
 - [ ] Ícono nativo de la app (assets/icon.png) regenerado desde app-icon.svg
 - [ ] Layout v2 de las cards de viaje (regla de los 9 datos, cards sin sombra) pantalla por pantalla
+
+### Rediseño — fase 3, empresa (completo)
+- [x] `PymeStack` + `EmpresaContext` (organización, rol, alertas y contador)
+- [x] Inicio, Alertas, Viajes, Nuevo viaje (con series), detalle por estado, Más, Conductores, Invitar, Lugares, Viajes repetidos, Equipo, Datos de la empresa, Mis datos — claro y oscuro
+- [x] Documentación de evaluación: `docs/ARQUITECTURA.md` §9 (cómo se cumple cada fase, archivo por archivo) y estado en `docs/PLAN_MOBILE_PYME.md`
+- [ ] Recorrer las pantallas de la empresa contra staging (`EXPO_PUBLIC_DEV_MODE=false`)
+
+### Rediseño — fase 4, cierre (en curso)
+- [x] Al día con `develop` `11d2f80`: motivo e indicaciones obligatorios y sin condiciones (pedido del 20-10), cierre sin «Salir» del lado del conductor (Tarea 5), reintento del socket y errores 403/409/429/503 (Tarea 6), anticipación mínima de 60 min
+- [x] Prueba de punta a punta contra staging con los pedidos de la app (`scripts/api-tests/mobile.mjs`, 41/41)
+- [x] Revisión de accesibilidad del kit y las pantallas nuevas (roles, etiquetas, estados, 44 px)
+- [x] Documento para el backend: `docs/PEDIDOS_BACKEND.md`
+- [ ] Push (FCM, ISSUES.md #2), historial de alertas (ISSUES.md #4), remito con foto, vista previa de desvincular en el backend (ISSUES.md #1), sin precio para el conductor — esperan al backend
+- [ ] Pruebas en dispositivo físico (GPS en 2º plano, mapas, Places) y con TalkBack/VoiceOver
+- [x] Decisiones del dueño: marketplace guardado en `legacy/marketplace/` (no se borra) y `DEV_MODE` apagado por defecto
+- [x] Sesión que sobrevive a cerrar la app (`persistenciaSesion.js`, SecureStore)
 
 ### Fase 1 (incompleto)
 - [ ] Agregar sección de vehículo + condiciones a `RegisterFleteroScreen`

@@ -31,6 +31,14 @@ src/
   theme.js             � sistema de dise�o completo
 
 ## Sistema de diseño (RESPETAR SIEMPRE)
+**Decisiones del dueño del producto (no negociables):**
+- Se usa **solo el sistema Fleter** de abajo. **Nunca** el estilo de la skill `mobile-app-ui-design` (sombras suaves, glow, radios grandes, emojis, una sola tipografía): se comparó y quedó descartado. La skill sirve, como mucho, para revisar UX (zona del pulgar, estados vacíos/error), nunca para el estilo visual.
+- **Toda pantalla tiene modo claro y modo oscuro.** Ningún color fijo: todo sale de los tokens de `src/theme.js` vía `useTheme()` / `useThemedStyles()`. Antes de dar una pantalla por terminada, verla en los dos modos.
+- En el texto visible se dice **«empresa»**, no «PyME» (PyME queda como término interno y de la API). Para el que maneja se dice **«conductor»** (chofer solo donde lo impone la API).
+- **El conductor nunca ve el precio del viaje** (el pago es entre la empresa y el conductor, por fuera de la app). La regla de los 9 datos, del lado del conductor, va sin precio.
+- Las notas informativas van en **gris** (`<Nota>` sin tipo = neutra), nunca en azul. El color se reserva para aviso (ámbar), error (rojo) y éxito (verde).
+- Componentes base en `src/components/ui/` (Pantalla, Boton, Campo, CampoCodigo, Opcion, Chip, Nota, Pasos, HojaCalendario, IsotipoAnimado…): usarlos antes de crear estilos nuevos.
+
 Sistema v2 "Fleter" — la referencia completa vive en `UXUI.md` (leerla antes de tocar UI).
 Todo color sale de tokens en `src/theme.js`; ningún hexadecimal suelto en pantallas.
 Resumen mínimo:
@@ -42,7 +50,7 @@ Resumen mínimo:
 - Estados del viaje: 5 familias (ámbar/azul/naranja/verde/rojo) × 3 valores (base/ink/soft) — tabla en UXUI.md.
 - Tipografías: Archivo Black (precios/títulos), Manrope (UI), Josefin Sans (solo eyebrows/eslogan), JetBrains Mono (IDs, patentes, horas).
 - Vocabulario: no se dice "fletes"; voseo rioplatense; formatos es-AR ($12.500, 14:30, AE 421 KL, VJ-2419).
-- Regla de los 9 datos: toda card/fila de viaje muestra fecha y hora, origen, paradas, destino, condiciones, distancia, tiempo, precio y estado; nada se trunca, lo que falta dice "A confirmar".
+- Regla de los 9 datos: toda card/fila de viaje muestra fecha y hora, origen, paradas, destino, motivo (antes «condiciones»: los viajes de empresa ya no tienen condiciones desde el 20-10-2026), distancia, tiempo, precio y estado; nada se trunca, lo que falta dice "A confirmar".
 
 ## Navegaci�n cliente (Bottom Tabs)
 - Inicio, Nuevo, Historial, Perfil
@@ -95,6 +103,18 @@ El archivo `PROGRESO.md` en la raíz del proyecto documenta el estado actual de 
 - Registrar nuevos problemas conocidos si aparecen
 
 **El commit de PROGRESO.md va siempre incluido junto con los cambios de código, o inmediatamente después.**
+
+## Documentación del código — docs/ARQUITECTURA.md
+`docs/ARQUITECTURA.md` es el documento vivo del código: qué hace cada archivo relevante, cómo se conectan, los flujos de punta a punta, los endpoints y eventos que usa la app y las reglas para escribir código nuevo.
+
+**OBLIGATORIO — actualizarlo en el mismo commit que el cambio de código** cada vez que se:
+- agrega, borra, mueve o renombra un archivo de `src/` (o cambia lo que hace)
+- agrega o cambia un endpoint, un evento de WebSocket o un servicio
+- agrega una pantalla, un stack o cambia un flujo de navegación
+- agrega un componente al kit, un hook o una utilidad
+- borra código heredado del marketplace
+
+Actualizar también «Última actualización» y sumar una fila en «Registro de cambios de este documento». Si el cambio contradice algo del documento, se corrige el documento, no se deja desactualizado.
 
 ## graphify
 

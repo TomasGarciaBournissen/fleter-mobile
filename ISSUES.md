@@ -2,16 +2,24 @@
 
 > Problemas de producto y de contrato detectados al revisar el cambio de enfoque
 > (`docs/CAMBIO_DE_ENFOQUE.md`, branch `claude/freight-marketplace-pivot-l08445`).
-> Última actualización: 2026-10-19
+> Última actualización: 2026-11-11 · Los pedidos concretos al backend, con propuesta de endpoints y prioridad,
+> están juntos en `docs/PEDIDOS_BACKEND.md`.
 
 | # | Issue | Prioridad | Dónde se resuelve | Estado |
 |---|---|---|---|---|
 | 1 | Desvincular a un conductor cancela viajes en curso | Alta | Backend + mobile | Abierto |
 | 2 | Avisar antes de que un viaje pase a `VENCIDO` | Media | Backend (push) + mobile | Abierto |
+| 3 | El conductor no recibe ETA, desvíos ni la ventana de inicio | Media | Backend | Abierto |
+| 4 | No hay historial de alertas para la pestaña Alertas de la empresa | Media | Backend + mobile | Abierto |
 
 ---
 
 ## 1. Desvincular a un conductor cancela viajes en curso
+
+> ✅ **Resuelto en `develop`** (sistema de dueño y permisos, 15 nov 2026): hay vista previa para los dos lados y
+> con un viaje en curso responde `409 { error, en_curso }` en vez de cancelarlo. La app lo usa desde el 16 nov
+> (`ConductorScreen`, `EmpresaConductorScreen`). Las series se siguen borrando al desvincular. Producción sigue con
+> el comportamiento de abajo hasta que se pase el backend.
 
 ### Qué pasa hoy
 Según las pruebas de contrato (`scripts/api-tests/viajes.mjs` y `series.mjs`):
@@ -71,6 +79,48 @@ haber visto la asignación.
   que cierre la ventana y el viaje sigue en `ASIGNADO` o `CONFIRMADO`, con acceso directo a reasignar.
 - **Al vencer:** push a los dos lados con el motivo (no confirmado / no iniciado).
 - Depende de integrar FCM en el backend y de `expo-notifications` en mobile.
+
+---
+
+## 3. El conductor no recibe ETA, desvíos ni la ventana de inicio
+
+### Qué pasa hoy
+- `eta:actualizar`, `alerta:desvio`, `alerta:parada` y `ruta:recalculada` van **solo a la empresa**
+  (tabla de eventos del viaje interno en API.md). El conductor, que es quien maneja, no se entera de
+  un desvío ni ve una ETA actualizada.
+- Los viajes no traen los bordes de la ventana de inicio. El mobile los muestra como referencia con
+  los defaults del backend (−60 / +90 min, `src/utils/ventana.js`); si el backend cambia esos valores,
+  la app muestra una ventana equivocada (igual el que decide es el backend al tocar «Iniciar»).
+
+### Qué hace la app mientras tanto
+- En ruta muestra la **llegada estimada** que ya trae cada parada (`llegada_estimada`), sin calcular nada.
+- El aviso de desvío del prototipo de la fase 2 queda fuera hasta que el backend lo mande.
+
+### Pedido al backend
+- Emitir también al conductor (`usuario:{id}`) `eta:actualizar`, `alerta:desvio` y `ruta:recalculada`.
+- Agregar al viaje `ventana_inicio_desde` y `ventana_inicio_hasta`.
+
+---
+
+## 4. No hay historial de alertas para la pestaña Alertas de la empresa
+
+### Qué pasa hoy
+- La app de la empresa tiene una pestaña **Alertas** (prototipo de la fase 3): arriba lo que hay que
+  resolver (viajes rechazados, sin confirmar cerca de vencer) y abajo lo que pasó en el día (desvíos,
+  paradas largas, salidas tarde, entregas, confirmaciones).
+- Los cambios de estado se pueden armar desde los viajes y su historial de estados (REST).
+- `alerta:desvio` y `alerta:parada` **solo existen como evento de WebSocket** y no se guardan: si la
+  app estaba cerrada o sin señal cuando pasaron, la empresa nunca se entera.
+- No hay forma de marcar una alerta como vista entre dispositivos ni entre miembros del equipo.
+
+### Qué hace la app mientras tanto
+- «Para resolver» y los cambios de estado salen de `GET /organizaciones/:id/viajes` (sin pérdida).
+- Desvíos y paradas largas se muestran solo si llegaron con la app abierta, guardados en el teléfono.
+
+### Pedido al backend
+- Persistir las alertas por organización (tipo, viaje, mensaje, fecha) y exponer
+  `GET /api/organizaciones/:id/alertas?desde=` con paginado, más un `PATCH …/vistas` por usuario.
+- Que el push (ISSUES #2) use esas mismas alertas.
 
 ---
 
