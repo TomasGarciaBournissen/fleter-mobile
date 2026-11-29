@@ -48,7 +48,15 @@ export default function TarjetaViajeEmpresa({ viaje: v, onPress, conTabla, eta, 
     >
       <View style={s.arriba}>
         <ChipEstado estado={v.estado} />
-        <Text style={s.id}>VJ-{v.id_viaje}</Text>
+        <View style={s.derecha}>
+          {v.alertas_count ? (
+            <View style={s.alertas} accessibilityLabel={`${v.alertas_count} ${v.alertas_count === 1 ? 'alerta' : 'alertas'}`}>
+              <MaterialCommunityIcons name="bell-outline" size={12} color={colors.warningInk} />
+              <Text style={s.alertasTexto}>{v.alertas_count}</Text>
+            </View>
+          ) : null}
+          <Text style={s.id}>VJ-{v.id_viaje}</Text>
+        </View>
       </View>
       <View style={s.cuandoFila}>
         <View style={{ flex: 1 }}>
@@ -78,6 +86,9 @@ export default function TarjetaViajeEmpresa({ viaje: v, onPress, conTabla, eta, 
 }
 
 const createStyles = (c) => StyleSheet.create({
+  derecha:      { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  alertas:      { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, height: 20, borderRadius: 6, backgroundColor: c.warningSoft },
+  alertasTexto: { fontFamily: fonts.mono, fontSize: 11, color: c.warningInk },
   card:        { backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: 10, padding: 16 },
   arriba:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   id:          { fontFamily: fonts.mono, fontSize: 12, color: c.ink3 },

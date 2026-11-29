@@ -16,20 +16,27 @@ import { partirDireccion } from '../../components/viaje/Recorrido';
 import HojaParada from '../../components/empresa/HojaParada';
 import { ListaConductores } from '../../components/empresa/HojaConductor';
 import { nombreConductor } from '../../components/empresa/TarjetaViajeEmpresa';
+import { configPublica } from '../../services/configPublica';
 
-const MAX_PARADAS = 10; // MAX_PARADAS_POR_VIAJE del backend
 const PASOS = ['recorrido', 'cuándo', 'para qué', 'conductor'];
 const MAX_MOTIVO = 120;     // límites del backend (pedido del 20-10-2026)
 const MAX_INDICACIONES = 500;
 
-// Anticipación mínima: `ANTICIPACION_MINIMA_MINUTOS` del backend (60 en staging y
-// producción). Es solo para no ofrecer horarios que va a rechazar: el que decide
-// es el backend, y si cambia el valor su mensaje de error se muestra tal cual.
-const ANTICIPACION_MIN = 60;
+// Tope de paradas y anticipación mínima: salen de GET /api/config
+// (MAX_PARADAS_POR_VIAJE y ANTICIPACION_MINIMA_MINUTOS del backend). Son solo
+// para no ofrecer lo que va a rechazar: el que decide es el backend.
+const maxParadas = () => configPublica().max_paradas_por_viaje;
+const anticipacionMin = () => configPublica().anticipacion_minima_minutos;
+const textoAnticipacion = () => {
+  const m = anticipacionMin();
+  if (m === 60) return 'una hora';
+  if (m % 60 === 0) return `${m / 60} horas`;
+  return m === 1 ? 'un minuto' : `${m} minutos`;
+};
 
 // Próxima franja de 15 min con margen
 function franjaMinima() {
-  const d = new Date(Date.now() + (ANTICIPACION_MIN + 15) * 60000);
+  const d = new Date(Date.now() + (anticipacionMin() + 15) * 60000);
   d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
   return d;
 }
@@ -91,8 +98,8 @@ export default function NuevoViajeScreen({ navigation, route }) {
   const volver = () => { setError(''); if (paso === 1) navigation.goBack(); else setPaso(paso - 1); };
   const seguir = async () => {
     setError('');
-    if (paso === 2 && !repite && fechaProgramada < new Date(Date.now() + ANTICIPACION_MIN * 60000)) {
-      setError('Elegí un horario con al menos una hora de anticipación.');
+    if (paso === 2 && !repite && fechaProgramada < new Date(Date.now() + anticipacionMin() * 60000)) {
+      setError(`Elegí un horario con al menos ${textoAnticipacion()} de anticipación.`);
       return;
     }
     if (paso === 2 && repite && cantidad === 0) { setError('Con esos días no sale ningún viaje antes de la fecha de fin.'); return; }
@@ -199,7 +206,7 @@ export default function NuevoViajeScreen({ navigation, route }) {
                 </View>
               );
             })}
-            {paradas.length < MAX_PARADAS ? (
+            {paradas.length < maxParadas() ? (
               <Pressable onPress={() => setHoja({ tipo: 'parada', indice: paradas.length })} accessibilityRole="button"
                 style={({ pressed }) => [s.parada, paradas.length > 0 && s.borde, pressed && { backgroundColor: colors.surface2 }]}>
                 <MaterialCommunityIcons name="plus" size={18} color={colors.accentInk} />
@@ -207,7 +214,7 @@ export default function NuevoViajeScreen({ navigation, route }) {
                   <Text style={[s.paradaTitulo, { color: colors.accentInk }]}>
                     {paradas.length === 0 ? 'Agregar el origen' : paradas.length === 1 ? 'Agregar el destino' : 'Agregar parada'}
                   </Text>
-                  <Text style={s.sub}>{paradas.length === 0 ? 'Donde se carga y arranca el viaje' : `Hasta ${MAX_PARADAS} en total`}</Text>
+                  <Text style={s.sub}>{paradas.length === 0 ? 'Donde se carga y arranca el viaje' : `Hasta ${maxParadas()} en total`}</Text>
                 </View>
               </Pressable>
             ) : null}

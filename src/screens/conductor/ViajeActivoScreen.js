@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator, Linking, Platform, StyleSheet } from 're
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { useSocket } from '../../context/SocketContext';
 import { fonts } from '../../theme';
 import {
   obtenerViaje, iniciarViaje, salirDeParada, confirmarLlegada, cancelarViaje,
@@ -19,8 +20,9 @@ import Recorrido, { partirDireccion } from '../../components/viaje/Recorrido';
 import MapaRecorrido from '../../components/viaje/MapaRecorrido';
 
 // `viaje:finalizado` llega también al conductor cuando la empresa lo cierra o se
-// cierra solo a fin del día; `parada:salida_detectada`, cuando el GPS ve que se fue.
-const EVENTOS = ['viaje:editado', 'viaje:desasignado', 'viaje:cancelado', 'viaje:vencido', 'viaje:finalizado', 'parada:salida_detectada'];
+// cierra solo a fin del día; `parada:salida_detectada`, cuando el GPS ve que se fue;
+// `viaje:por_vencer`, 30 min antes de que cierre la ventana de inicio.
+const EVENTOS = ['viaje:editado', 'viaje:desasignado', 'viaje:cancelado', 'viaje:vencido', 'viaje:finalizado', 'parada:salida_detectada', 'viaje:por_vencer'];
 
 // Abre Google Maps / Apple Maps con la dirección (el mobile no calcula rutas)
 function comoLlegar(p) {
@@ -45,6 +47,23 @@ export default function ViajeActivoScreen({ navigation, route }) {
   const [accion, setAccion] = useState(false);
   const [hojaCancelar, setHojaCancelar] = useState(false);
   const [, setTic] = useState(0);
+  // En ruta, desde el 27-11-2026 al conductor también le llegan la ETA a la
+  // próxima parada, el aviso de desvío y la ruta recalculada (su sala personal)
+  const [vivo, setVivo] = useState({ minutos: null, desvio: null, ruta: null, porVencer: null });
+  const { socket } = useSocket() ?? {};
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const esEste = (d) => Number(d?.id_viaje) === Number(id);
+    const h = {
+      'eta:actualizar': (d) => esEste(d) && setVivo((x) => ({ ...x, minutos: d.minutos_restantes ?? x.minutos })),
+      'alerta:desvio': (d) => esEste(d) && setVivo((x) => ({ ...x, desvio: { fecha: new Date().toISOString(), metros: d.distancia_metros } })),
+      'ruta:recalculada': (d) => esEste(d) && setVivo((x) => ({ ...x, ruta: d.nueva_ruta ?? x.ruta, desvio: x.desvio ? { ...x.desvio, recalculada: true } : x.desvio })),
+      'viaje:por_vencer': (d) => esEste(d) && setVivo((x) => ({ ...x, porVencer: d.vence_en })),
+    };
+    Object.entries(h).forEach(([e, f]) => socket.on(e, f));
+    return () => Object.entries(h).forEach(([e, f]) => socket.off(e, f));
+  }, [socket, id]);
 
   const enCurso = !!v && EN_CURSO.includes(v.estado);
   const gps = useGpsViaje(id, { compartir: enCurso });
@@ -53,7 +72,13 @@ export default function ViajeActivoScreen({ navigation, route }) {
     try {
       const viaje = await obtenerViaje(id);
       if (viaje.estado === 'FINALIZADO') { navigation.replace('ViajeTerminado', { id }); return; }
-      setV(viaje);
+      // Al cambiar de parada, la ETA y el desvío de la anterior ya no valen
+      setV((prev) => {
+        const antes = prev?.paradas?.filter((p) => p.llegada_real).length;
+        const ahora = viaje.paradas?.filter((p) => p.llegada_real).length;
+        if (prev && antes !== ahora) setVivo((x) => ({ ...x, minutos: null, desvio: null }));
+        return viaje;
+      });
     } catch (err) {
       setError(mensajeDeError(err, 'No pudimos cargar el viaje.'));
     }
@@ -166,6 +191,9 @@ export default function ViajeActivoScreen({ navigation, route }) {
         <Text style={s.titulo}>Andá al origen para iniciar</Text>
         <Text style={s.bajada}>{origen?.direccion}. Iniciá cuando estés en la puerta.</Text>
         {v.descripcion ? <Nota>Indicaciones: {v.descripcion}</Nota> : null}
+        {vivo.porVencer ? (
+          <Nota tipo="aviso">Si no lo iniciás antes de las {hora(vivo.porVencer)}, el viaje vence.</Nota>
+        ) : null}
         <View style={s.relojes}>
           <Reloj label="Programado" valor={hora(v.fecha_programada)} />
           <Reloj label="Podés iniciar" valor={`${hora(inicioVentana(v))}–${hora(finVentanaInicio(v))}`} />
@@ -245,13 +273,21 @@ export default function ViajeActivoScreen({ navigation, route }) {
       }
     >
       {compartiendo}
-      <MapaRecorrido paradas={paradas} rutaPlaneada={v.ruta_planeada} posicion={gps.posicion} alto={280} style={{ marginTop: 8 }} />
+      <MapaRecorrido paradas={paradas} rutaPlaneada={vivo.ruta ?? v.ruta_planeada} posicion={gps.posicion} alto={280} style={{ marginTop: 8 }} />
       <View style={[s.fila, { marginTop: 14 }]}>
         <ChipEstado estado={v.estado} />
         <Text style={s.metaFuerte}>Próxima parada, {n} de {total}</Text>
       </View>
       <Text style={s.titulo}>{siguiente?.direccion}</Text>
-      {siguiente?.llegada_estimada ? <Text style={s.bajada}>Llegada estimada {hora(siguiente.llegada_estimada)}.</Text> : null}
+      {vivo.minutos != null ? (
+        <Text style={s.bajada}>Llegás en ~{vivo.minutos} min, a las {hora(new Date(Date.now() + vivo.minutos * 60000))}.</Text>
+      ) : siguiente?.llegada_estimada ? <Text style={s.bajada}>Llegada estimada {hora(siguiente.llegada_estimada)}.</Text> : null}
+      {vivo.desvio ? (
+        <Nota tipo="aviso">
+          Te desviaste {Math.round(vivo.desvio.metros)} m de la ruta a las {hora(vivo.desvio.fecha)}.
+          {vivo.desvio.recalculada ? ' Ya recalculamos el camino en el mapa.' : ' La empresa lo ve; si es un desvío a propósito, seguí normal.'}
+        </Nota>
+      ) : null}
       {error ? <Nota tipo="error">{error}</Nota> : null}
     </Pantalla>
   );

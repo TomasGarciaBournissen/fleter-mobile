@@ -5,11 +5,11 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { fonts } from '../../theme';
-import { hora } from '../../utils/fechas';
+import { hora, diaCorto } from '../../utils/fechas';
 import { mensajeDeError } from '../../utils/errores';
 import { listarConductores } from '../../services/empresa';
 import { reasignarViaje, asignarRechazadoA, finalizarViaje } from '../../services/viajesEmpresa';
-import { Pantalla, Titulo, Seccion, Lista, Vacio, Nota } from '../../components/ui';
+import { Pantalla, Titulo, Seccion, Lista, Vacio, Nota, Enlace } from '../../components/ui';
 import HojaConductor from '../../components/empresa/HojaConductor';
 
 // Ícono y familia de color de cada aviso (rojo pide acción, ámbar avisa,
@@ -26,13 +26,15 @@ const TIPOS = {
   entregado:  ['check', 'ok'],
   vencido:    ['clock-alert-outline', 'error'],
   cancelado:  ['close-circle-outline', 'error'],
+  info:       ['information-outline', 'neutra'],
 };
 
 // Alertas: arriba lo que pide una acción de la empresa (con la acción a un
-// toque; cuando se resuelve, sale solo). Abajo lo que pasó hoy, con un punto
-// en lo que todavía no viste.
+// toque; cuando se resuelve, sale solo). Abajo las últimas alertas: el
+// historial del backend (con un punto en lo que todavía no viste) y los avisos
+// del día que llegaron con la app abierta.
 export default function AlertasScreen({ navigation }) {
-  const { pendientes, hoy, marcarVistas, idOrg, recargar, resolverRechazo, puede } = useEmpresa();
+  const { pendientes, ultimas, marcarVistas, idOrg, recargar, recargarAlertas, masAlertas, hayMasAlertas, cargandoMas, resolverRechazo, puede } = useEmpresa();
   const [conductores, setConductores] = useState(null);
   const [hoja, setHoja] = useState(null); // { alerta }
   const [accion, setAccion] = useState(null);
@@ -40,8 +42,9 @@ export default function AlertasScreen({ navigation }) {
 
   useFocusEffect(useCallback(() => {
     recargar();
-    return () => marcarVistas(); // al salir de la pestaña, lo de hoy queda visto
-  }, [recargar, marcarVistas]));
+    recargarAlertas();
+    return () => marcarVistas(); // al salir de la pestaña, lo nuevo queda visto
+  }, [recargar, recargarAlertas, marcarVistas]));
 
   const abrirHoja = async (alerta) => {
     setError('');
@@ -100,7 +103,7 @@ export default function AlertasScreen({ navigation }) {
     return [];
   };
 
-  const nada = !pendientes.length && !hoy.length;
+  const nada = !pendientes.length && !ultimas.length;
   const alerta = hoja?.alerta;
 
   return (
@@ -118,9 +121,12 @@ export default function AlertasScreen({ navigation }) {
         </Seccion>
       ) : null}
 
-      {hoy.length ? (
-        <Seccion titulo="Hoy">
-          <Lista>{hoy.map((a) => <Aviso key={a.id} alerta={a} onPress={a.id_viaje ? () => navigation.navigate('Viaje', { id: a.id_viaje }) : undefined} />)}</Lista>
+      {ultimas.length ? (
+        <Seccion titulo="Últimas">
+          <Lista>{ultimas.map((a) => <Aviso key={a.id} alerta={a} onPress={a.id_viaje ? () => navigation.navigate('Viaje', { id: a.id_viaje }) : undefined} />)}</Lista>
+          {hayMasAlertas ? (
+            <Enlace style={{ marginTop: 12, alignSelf: 'center' }} onPress={masAlertas}>{cargandoMas ? 'Cargando…' : 'Ver alertas anteriores'}</Enlace>
+          ) : null}
         </Seccion>
       ) : null}
 
@@ -141,6 +147,8 @@ export default function AlertasScreen({ navigation }) {
   );
 }
 
+const esHoy = (f) => new Date(f).toDateString() === new Date().toDateString();
+
 function Aviso({ alerta: a, acciones = [], onPress }) {
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
@@ -159,7 +167,7 @@ function Aviso({ alerta: a, acciones = [], onPress }) {
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={s.linea1}>
           <Text style={s.titulo}>{a.titulo}</Text>
-          {a.fecha ? <Text style={s.hora}>{hora(a.fecha)}</Text> : null}
+          {a.fecha ? <Text style={s.hora}>{esHoy(a.fecha) ? hora(a.fecha) : `${diaCorto(a.fecha)} ${hora(a.fecha)}`}</Text> : null}
         </View>
         <Text style={s.texto}>{a.texto}</Text>
         {acciones.length ? (

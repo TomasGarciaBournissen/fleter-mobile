@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import { useSocket } from './SocketContext';
 import { DEV_MODE } from '../config';
 import { listarViajes, obtenerViaje } from '../services/viajesEmpresa';
+import { listarAlertas, marcarAlertasVistas } from '../services/empresa';
 import { mock } from '../services/mockEmpresa';
 import useEnVivo from '../hooks/useEnVivo';
 import { finVentanaInicio } from '../utils/ventana';
@@ -19,9 +20,11 @@ import { permisosDe } from '../utils/permisos';
 // · «Para resolver»: sale del REST, así sobrevive a reconexiones y reinicios:
 //   rechazados que todavía se pueden reasignar, sin confirmar por vencer y
 //   viajes que la empresa ya puede cerrar a mano. Se van solos al resolverse.
-// · «Hoy»: lo que avisa el socket (desvíos, salidas tarde, entregas,
-//   confirmaciones). No hay historial de alertas en el backend (ISSUES.md #4),
-//   así que vive en memoria mientras la app está abierta.
+// · «Últimas»: el historial de alertas del backend (GET /organizaciones/:id/alertas,
+//   desde el 27-11-2026: rechazos, cancelaciones, desvíos, paradas largas,
+//   vencidos, por vencer, cierres) con «vista» por usuario, y en vivo por
+//   `alerta:nueva`. Se le suman, solo en memoria, avisos que el backend no
+//   guarda: confirmaciones, entregas, salidas detectadas por GPS y salidas tarde.
 const EmpresaContext = createContext(null);
 const RESUELTOS_KEY = '@fleter/rechazos-resueltos';
 const HORAS_AVISO_VENCE = 24;
@@ -29,7 +32,32 @@ const HORAS_AVISO_VENCE = 24;
 const EVENTOS_REST = [
   'viaje:asignado', 'viaje:desasignado', 'viaje:editado', 'viaje:confirmado', 'viaje:rechazado', 'viaje:iniciado',
   'viaje:estado_cambiado', 'viaje:finalizado', 'viaje:cancelado', 'viaje:vencido', 'viaje:cierre_habilitado', 'serie:asignada',
+  'viaje:por_vencer',
 ];
+
+// Tipo del backend → [tipo de la pantalla, título]
+const TIPOS_BACKEND = {
+  VIAJE_RECHAZADO:            ['rechazado', 'Viaje rechazado'],
+  VIAJE_CANCELADO_POR_CHOFER: ['cancelado', 'El conductor canceló un viaje'],
+  VIAJE_CANCELADO_POR_ADMIN:  ['cancelado', 'Fleter canceló un viaje'],
+  CHOFER_DESVINCULADO:        ['cancelado', 'Un conductor dejó la empresa'],
+  VIAJE_CERRADO_AUTOMATICO:   ['cierre', 'Viaje cerrado a fin del día'],
+  CIERRE_HABILITADO:          ['cierre', 'Ya podés cerrar un viaje'],
+  VIAJE_VENCIDO:              ['vencido', 'Viaje vencido'],
+  VIAJE_POR_VENCER:           ['por_vencer', 'Viaje por vencer'],
+  DESVIO:                     ['desvio', 'Desvío de la ruta'],
+  PARADA_LARGA:               ['detenido', 'Parada larga'],
+};
+// Los tipos que también aparecen en «Para resolver» no suman dos veces al contador
+const YA_EN_PENDIENTES = ['rechazado', 'cierre', 'por_vencer'];
+
+export const alertaDeBackend = (a) => {
+  const [tipo, titulo] = TIPOS_BACKEND[a.tipo] ?? ['info', 'Aviso'];
+  return {
+    id: `a-${a.id_alerta}`, id_alerta: a.id_alerta, tipo, id_viaje: a.id_viaje, fecha: a.fecha,
+    titulo: a.id_viaje ? `${titulo} · VJ-${a.id_viaje}` : titulo, texto: a.mensaje, nueva: !a.vista,
+  };
+};
 
 const nombreDe = (v) => v?.conductor?.nombre ?? 'El conductor';
 
@@ -45,7 +73,10 @@ export function EmpresaProvider({ children }) {
 
   const [viajes, setViajes] = useState(null);
   const [resueltos, setResueltos] = useState([]);
-  const [hoy, setHoy] = useState(() => (DEV_MODE ? mock.alertasDelDia() : []));
+  const [hoy, setHoy] = useState(() => (DEV_MODE ? mock.alertasDelDia().filter((a) => ['tarde', 'entregado', 'confirmado'].includes(a.tipo)) : []));
+  // Historial del backend: { items, total, page, noVistas }
+  const [historial, setHistorial] = useState({ items: [], total: 0, page: 0, noVistas: 0 });
+  const [cargandoMas, setCargandoMas] = useState(false);
   const porId = useRef(new Map());
 
   useEffect(() => {
@@ -67,6 +98,31 @@ export function EmpresaProvider({ children }) {
 
   useEffect(() => { recargar(); }, [recargar]);
 
+  const LIMITE = 30;
+  const recargarAlertas = useCallback(async () => {
+    if (!idOrg || !veViajes) { setHistorial({ items: [], total: 0, page: 0, noVistas: 0 }); return; }
+    try {
+      const r = await listarAlertas(idOrg, { page: 1, limit: LIMITE });
+      setHistorial({ items: r.alertas.map(alertaDeBackend), total: r.total, page: 1, noVistas: r.no_vistas });
+    } catch { /* sin red: queda lo que había */ }
+  }, [idOrg, veViajes]);
+
+  const masAlertas = useCallback(async () => {
+    if (!idOrg || cargandoMas || historial.items.length >= historial.total) return;
+    setCargandoMas(true);
+    try {
+      const r = await listarAlertas(idOrg, { page: historial.page + 1, limit: LIMITE });
+      setHistorial((h) => {
+        const ids = new Set(h.items.map((x) => x.id));
+        return { items: [...h.items, ...r.alertas.map(alertaDeBackend).filter((x) => !ids.has(x.id))], total: r.total, page: r.page, noVistas: r.no_vistas };
+      });
+    } catch { /* se reintenta al tocar de nuevo */ } finally {
+      setCargandoMas(false);
+    }
+  }, [idOrg, cargandoMas, historial]);
+
+  useEffect(() => { recargarAlertas(); }, [recargarAlertas]);
+
   // El dueño cambió mis permisos, me pasó la empresa o me sacó: se vuelve a
   // pedir /me y la app se acomoda sola (sin la empresa, vuelve al onboarding)
   useEffect(() => {
@@ -79,6 +135,21 @@ export function EmpresaProvider({ children }) {
     return () => socket.off('organizacion:permisos_actualizados', h);
   }, [socket, idOrg, refrescarUsuario]);
   useEnVivo(EVENTOS_REST, recargar);
+
+  // Alerta nueva guardada en el backend: entra arriba sin pedir la lista.
+  // Al reconectar o volver a primer plano se pide la lista (useEnVivo).
+  useEnVivo([], recargarAlertas);
+  useEffect(() => {
+    if (!socket) return undefined;
+    const h = (a) => {
+      if (a?.id_organizacion != null && Number(a.id_organizacion) !== Number(idOrg)) return;
+      const item = alertaDeBackend(a);
+      setHistorial((prev) => (prev.items.some((x) => x.id === item.id) ? prev
+        : { ...prev, items: [item, ...prev.items], total: prev.total + 1, noVistas: prev.noVistas + (item.nueva ? 1 : 0) }));
+    };
+    socket.on('alerta:nueva', h);
+    return () => socket.off('alerta:nueva', h);
+  }, [socket, idOrg]);
 
   // Un rechazo resuelto (se asignó a otro conductor) deja de pedir acción
   const resolverRechazo = useCallback((idViaje) => {
@@ -123,11 +194,7 @@ export function EmpresaProvider({ children }) {
     const v = (d) => porId.current.get(Number(d?.id_viaje));
     const ahora = () => new Date().toISOString();
     const handlers = {
-      'alerta:desvio': (d) => sumar({ id: `desvio-${d.id_viaje}-${Date.now()}`, tipo: 'desvio', id_viaje: d.id_viaje, fecha: ahora(), titulo: `${nombreDe(v(d))} se desvió de la ruta`, texto: `VJ-${d.id_viaje}${d.distancia_metros ? `, ${Math.round(d.distancia_metros)} m` : ''}. ${d.mensaje ?? ''}`.trim() }),
-      'alerta:parada': (d) => sumar({ id: `parada-${d.id_viaje}-${Date.now()}`, tipo: 'detenido', id_viaje: d.id_viaje, fecha: ahora(), titulo: `${nombreDe(v(d))} está detenido`, texto: `VJ-${d.id_viaje}: hace ${d.minutos_detenido} min que no se mueve.` }),
       'viaje:confirmado': (d) => sumar({ id: `conf-${d.id_viaje}`, tipo: 'confirmado', id_viaje: d.id_viaje, fecha: ahora(), titulo: `${nombreDe(v(d))} confirmó VJ-${d.id_viaje}`, texto: d.vehiculo ? `Lo hace con la ${d.vehiculo.marca} ${d.vehiculo.modelo}.` : 'Ya está confirmado.' }),
-      'viaje:vencido': (d) => sumar({ id: `venc-${d.id_viaje}`, tipo: 'vencido', id_viaje: d.id_viaje, fecha: ahora(), titulo: `VJ-${d.id_viaje} venció`, texto: 'No se inició a tiempo. Si todavía hace falta, cargalo de nuevo.' }),
-      'viaje:cancelado': (d) => (d.causa === 'CHOFER' ? sumar({ id: `canc-${d.id_viaje}`, tipo: 'cancelado', id_viaje: d.id_viaje, fecha: ahora(), titulo: `${nombreDe(v(d))} canceló VJ-${d.id_viaje}`, texto: 'Si todavía hace falta, cargalo de nuevo con otro conductor.' }) : null),
       'viaje:finalizado': (d) => sumar({ id: `fin-${d.id_viaje}`, tipo: 'entregado', id_viaje: d.id_viaje, fecha: ahora(), titulo: `VJ-${d.id_viaje} entregado`, texto: d.incompleto ? 'Se cerró solo a fin del día, con paradas sin visitar.' : 'El remito ya está listo.' }),
       'parada:salida_detectada': (d) => sumar({ id: `sal-${d.id_parada}`, tipo: 'salida_gps', id_viaje: d.id_viaje, fecha: d.salida_detectada ?? ahora(), titulo: `VJ-${d.id_viaje} salió de la parada ${d.orden}`, texto: 'Lo detectó el GPS; el conductor todavía no tocó «Salir».' }),
       // Salida tarde: el aviso es de la empresa, la diferencia sale de las horas del backend
@@ -147,12 +214,35 @@ export function EmpresaProvider({ children }) {
     return () => Object.entries(handlers).forEach(([e, h]) => socket.off(e, h));
   }, [socket, sumar, idOrg]);
 
-  const marcarVistas = useCallback(() => setHoy((prev) => (prev.some((x) => x.nueva) ? prev.map((x) => ({ ...x, nueva: false })) : prev)), []);
+  // Al salir de la pestaña: lo local queda visto y en el backend se marcan todas
+  // (la «vista» es por usuario: no la marca para otro miembro del equipo)
+  const historialRef = useRef(historial);
+  historialRef.current = historial;
+  const marcarVistas = useCallback(() => {
+    setHoy((prev) => (prev.some((x) => x.nueva) ? prev.map((x) => ({ ...x, nueva: false })) : prev));
+    const h = historialRef.current;
+    if (!h.noVistas && !h.items.some((x) => x.nueva)) return;
+    if (idOrg) marcarAlertasVistas(idOrg, { todas: true }).catch(() => {});
+    setHistorial((prev) => ({ ...prev, noVistas: 0, items: prev.items.map((x) => ({ ...x, nueva: false })) }));
+  }, [idOrg]);
+
+  // Feed de la pestaña: historial del backend + avisos locales, por fecha
+  const ultimas = useMemo(
+    () => [...historial.items, ...hoy].sort((a, b) => new Date(b.fecha) - new Date(a.fecha)),
+    [historial.items, hoy],
+  );
+  // Globito de la pestaña: lo que hay para resolver + las alertas no vistas
+  // (sin contar dos veces las que ya están en «Para resolver»)
+  const contadorAlertas = pendientes.length
+    + Math.max(0, historial.noVistas - historial.items.filter((x) => x.nueva && YA_EN_PENDIENTES.includes(x.tipo)).length)
+    + hoy.filter((x) => x.nueva).length;
+  const hayMasAlertas = historial.items.length < historial.total;
 
   const value = useMemo(() => ({
     idOrg, organizacion, esResponsable, esDueno, puede, sistemaNuevo, viajes, recargar,
-    pendientes, hoy, marcarVistas, resolverRechazo,
-  }), [idOrg, organizacion, esResponsable, esDueno, puede, sistemaNuevo, viajes, recargar, pendientes, hoy, marcarVistas, resolverRechazo]);
+    pendientes, ultimas, marcarVistas, resolverRechazo, recargarAlertas, masAlertas, hayMasAlertas, cargandoMas, contadorAlertas,
+  }), [idOrg, organizacion, esResponsable, esDueno, puede, sistemaNuevo, viajes, recargar, pendientes, ultimas, marcarVistas, resolverRechazo,
+    recargarAlertas, masAlertas, hayMasAlertas, cargandoMas, contadorAlertas]);
 
   return <EmpresaContext.Provider value={value}>{children}</EmpresaContext.Provider>;
 }

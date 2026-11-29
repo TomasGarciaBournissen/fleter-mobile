@@ -11,6 +11,7 @@ import { mesAlta } from '../../utils/fechas';
 import { formatearPatente } from '../../utils/formularios';
 import { Pantalla, Titulo, Boton, Nota } from '../../components/ui';
 import SelectorApariencia from '../../components/SelectorApariencia';
+import BorrarCuenta from '../../components/BorrarCuenta';
 import { iniciales } from './DetalleViajeScreen';
 
 // Perfil del conductor: sus empresas (sumar con código, entrar a una para
@@ -74,6 +75,7 @@ export default function PerfilScreen({ navigation }) {
       <SelectorApariencia />
 
       <View style={{ marginTop: 28 }}><Boton titulo="Cerrar sesión" variante="borde" onPress={logout} /></View>
+      <BorrarCuenta consecuencias="Dejás de trabajar con todas tus empresas y se cancelan los viajes que todavía no empezaste. Los viajes que hiciste quedan en el historial de cada empresa, sin tus datos." />
     </Pantalla>
   );
 }

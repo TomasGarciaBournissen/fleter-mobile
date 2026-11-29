@@ -211,6 +211,17 @@ token) para que sobreviva a cerrar la app. En el teléfono: `getReactNativePersi
 1.800 caracteres (`<clave>.0`, `<clave>.1`…, con la cantidad en `<clave>.n`) porque SecureStore acepta ~2 KB por
 valor. En web: `browserLocalPersistence`.
 
+**`configPublica.js`** — `GET /api/config` (sin token): `anticipacion_minima_minutos`, `ventana_inicio`,
+`radio_confirmacion_metros`, `max_paradas_por_viaje`, `licencia_opcional`. `App.js` la pide al abrir y al volver a
+primer plano; `configPublica()` devuelve lo último (o los defaults del backend). La usan Nuevo viaje (tope de paradas,
+anticipación), `utils/ventana.js` y el alta del conductor (licencia opcional).
+
+**`push.js`** — Notificaciones con `expo-notifications`. `registrarPush()` (AuthContext, en cada apertura de sesión):
+pide permiso, crea el canal de Android y manda el token de Expo a `POST /api/auth/push-token`. `quitarPush()` (antes
+de cerrar sesión): `DELETE /api/auth/push-token`. `escucharToques(abrir)`: al tocar un aviso, `RootNavigator` abre el
+viaje (`data.id_viaje`) o la pestaña de alertas / viajes. Sin permiso, en simulador o sin `extra.eas.projectId` en
+`app.json` no hace nada.
+
 **`auth.js`** — `loginEmail`, `loginGoogle(idToken)`, `recuperarContrasena`, `registroCliente`,
 `registroConductor` (los dos registran en el backend y después abren sesión en Firebase), `obtenerPerfil`
 (`/api/auth/me`), `logout`. `registroGerente` es heredado.
@@ -473,8 +484,11 @@ FINALIZADO ──► estimado vs. real + remito
 (carrera con el conductor) se muestra tal cual y la pantalla recarga.
 
 ### 5.9 Alertas
-`EmpresaContext` deriva «Para resolver» de la lista de viajes (REST) y arma «Hoy» con los avisos del socket.
-El contador de la pestaña es `pendientes.length`. Resolver (reasignar, asignar a otro, finalizar) recarga la lista y
+`EmpresaContext` deriva «Para resolver» de la lista de viajes (REST). «Últimas» es el historial del backend
+(`GET …/alertas`, de a 30, «Ver alertas anteriores» pide la página siguiente) más `alerta:nueva` en vivo, mezclado con
+los avisos que el backend no guarda (confirmaciones, entregas, salidas por GPS, salidas tarde), que viven en memoria.
+Al salir de la pestaña se marcan todas como vistas (`PATCH …/alertas/vistas`, por usuario). El contador de la pestaña
+es `contadorAlertas`: lo pendiente más lo no visto, sin contar dos veces rechazos, cierres y por vencer. Resolver (reasignar, asignar a otro, finalizar) recarga la lista y
 la alerta desaparece sola.
 
 ## 6. Endpoints y eventos que usa la app
@@ -519,6 +533,11 @@ la alerta desaparece sola.
 | `GET /api/choferes/mis-organizaciones/:id/desvinculacion` | `previaDesvincularme` | EmpresaConductor |
 | `GET / POST …/lugares`, `PUT / DELETE …/lugares/:idLugar` | `listarLugares`, `guardarLugar`, `borrarLugar` | NuevoViaje, Lugares, Lugar, Más |
 | `PUT /api/auth/perfil` | `editarPerfil` | MisDatos |
+| `GET /api/config` | `configPublica.cargarConfigPublica` | App (al abrir y al volver a primer plano) |
+| `POST / DELETE /api/auth/push-token` | `push.registrarPush`, `quitarPush` | AuthContext (abrir y cerrar sesión) |
+| `DELETE /api/auth/cuenta` | `auth.borrarCuenta` | BorrarCuenta (Perfil del conductor, Mis datos) |
+| `POST /api/auth/registro-cliente` / `-conductor` con el token de Google | `registroCliente` / `registroConductor` con `conToken` | alta después de `USUARIO_NO_REGISTRADO` |
+| `GET …/alertas`, `PATCH …/alertas/vistas` | `empresa.listarAlertas`, `marcarAlertasVistas` | EmpresaContext, Alertas |
 
 | Evento | Dirección | Dónde |
 |---|---|---|
@@ -528,6 +547,8 @@ la alerta desaparece sola.
 | `conductor:ubicacion` `{ id_viaje, lat, lng, timestamp }` | conductor → servidor | useGpsViaje / locationTask |
 | `viaje:asignado`, `viaje:desasignado`, `viaje:editado`, `viaje:confirmado`, `viaje:rechazado`, `viaje:iniciado`, `viaje:estado_cambiado`, `viaje:finalizado`, `viaje:cancelado`, `viaje:vencido`, `viaje:cierre_habilitado`, `serie:asignada` | servidor → sala `organizacion:{id}` | EmpresaContext (refetch + alertas), Viajes, Viaje |
 | `mapa:actualizar`, `eta:actualizar`, `alerta:desvio`, `alerta:parada`, `ruta:recalculada`, `parada:salida_detectada` | servidor → empresa | Viaje (seguimiento), Inicio (llegada), EmpresaContext («Hoy») |
+| `eta:actualizar`, `alerta:desvio`, `ruta:recalculada`, `viaje:por_vencer` | servidor → conductor (sala personal) | Activo: «Llegás en ~N min», aviso de desvío, ruta nueva en el mapa, aviso de vencimiento |
+| `alerta:nueva`, `viaje:por_vencer` | servidor → empresa | EmpresaContext (historial de alertas, refetch) |
 | `organizacion:permisos_actualizados` `{ id_organizacion, es_dueno, permisos }` o `{ miembro: false }` | servidor → la persona afectada | EmpresaContext (vuelve a pedir `/me`). Sin `VER_VIAJES` el backend deja de mandarle los eventos de viajes. |
 
 ## 7. Reglas para escribir código nuevo
@@ -661,6 +682,7 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 
 | Fecha | Cambio |
 |---|---|
+| 29 nov 2026 | Al día con el backend `develop` del 27 nov: `configPublica.js`, `push.js`, `components/BorrarCuenta.js`; `utils/ventana.js` usa `ventana_inicio_desde` / `_hasta`; historial de alertas en `EmpresaContext` y Alertas; ETA, desvío y ruta recalculada en el viaje activo del conductor; alta con Google por token (`registroToken` en `AuthContext`; el Login pasa solo a TipoCuenta). Dependencias `expo-notifications`, `expo-device`, `expo-constants`. |
 | 27 oct 2026 | Versión inicial: fases 0, 1 y 2 completas, archivo por archivo. |
 | 29 oct 2026 | Fase 3 (en curso): utilidades `dinero.js` y `series.js`. |
 | 29 oct 2026 | Fase 3 completa: `PymeStack`, `EmpresaContext`, servicios de empresa (`viajesEmpresa`, `empresa`, `mockEmpresa`, `direcciones`), `components/empresa/`, `Listas` y `HojaHora` en el kit, 16 pantallas en `screens/empresa/`, flujos 5.7 a 5.9, endpoints y eventos de la empresa. Sección 9 nueva: cómo se cumple el plan, fase por fase y archivo por archivo. |

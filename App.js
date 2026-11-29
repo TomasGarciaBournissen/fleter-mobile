@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { useFonts } from 'expo-font';
 import { ArchivoBlack_400Regular } from '@expo-google-fonts/archivo-black';
 import {
@@ -17,6 +18,7 @@ import { SocketProvider } from './src/context/SocketContext';
 import RootNavigator from './src/navigation/RootNavigator';
 // Registrar el task de GPS antes de que renderice el árbol de componentes
 import './src/tasks/locationTask';
+import { cargarConfigPublica } from './src/services/configPublica';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -30,6 +32,13 @@ export default function App() {
     JetBrainsMono_500Medium,
     JosefinSans_600SemiBold,
   });
+
+  // Parámetros del backend (GET /api/config): al abrir y al volver a primer plano
+  useEffect(() => {
+    cargarConfigPublica();
+    const sub = AppState.addEventListener('change', (e) => { if (e === 'active') cargarConfigPublica(); });
+    return () => sub.remove();
+  }, []);
 
   // Si las fuentes fallan, la app sigue con las del sistema
   if (!fontsLoaded && !fontError) return null;

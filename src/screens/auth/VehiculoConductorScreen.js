@@ -11,7 +11,7 @@ import CamposVehiculo, { useFormVehiculo } from '../../components/FormVehiculo';
 // pueden asignar viajes, pero puede cargarlo después desde el perfil.
 export default function VehiculoConductorScreen({ navigation, route }) {
   const { personales, licencia } = route.params;
-  const { setAltaEnCurso } = useAuth();
+  const { setAltaEnCurso, registroToken } = useAuth();
   const form = useFormVehiculo();
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(null); // 'con' | 'sin'
@@ -26,7 +26,7 @@ export default function VehiculoConductorScreen({ navigation, route }) {
     try {
       if (!creada) {
         setAltaEnCurso(true); // que RootNavigator no salte al stack del conductor todavía
-        await registroConductor({ ...personales, ...licencia });
+        await registroConductor({ ...personales, ...licencia }, { conToken: !!registroToken });
         creada = true;
         setCuentaCreada(true);
       }

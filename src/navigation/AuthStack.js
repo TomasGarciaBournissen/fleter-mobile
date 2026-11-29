@@ -14,6 +14,8 @@ const Stack = createNativeStackNavigator();
 
 // Entrada y alta. Las pantallas del marketplace quedan archivadas en
 // legacy/marketplace/src/screens/auth/_marketplace.
+// Si entró con Google y no tiene cuenta (`registroToken` en AuthContext), el
+// Login lo pasa solo a «¿Cómo vas a usar Fleter?» para completar el alta.
 export default function AuthStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>

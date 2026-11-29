@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { fontSize, spacing, radius } from '../theme';
@@ -9,6 +9,9 @@ import AuthStack from './AuthStack';
 import OnboardingEmpresaStack from './OnboardingEmpresaStack';
 import PymeStack from './PymeStack';
 import ConductorStack from './ConductorStack';
+import { escucharToques } from '../services/push';
+
+const navRef = createNavigationContainerRef();
 
 function RolNoSoportado({ onLogout }) {
   const { colors } = useTheme();
@@ -47,6 +50,26 @@ export default function RootNavigator() {
   const { colors, isDark } = useTheme();
   const [splashListo, setSplashListo] = useState(false);
 
+  // Tocar una notificación push abre el viaje. Si la app todavía no tiene la
+  // navegación lista (abría desde cerrada), se guarda y se abre al estar lista.
+  const pendiente = useRef(null);
+  const abrirAviso = (data) => {
+    if (!navRef.isReady() || !user || altaEnCurso) { pendiente.current = data; return; }
+    pendiente.current = null;
+    const id = data?.id_viaje != null ? Number(data.id_viaje) : null;
+    if (user.rol === 'CONDUCTOR') {
+      if (id) navRef.navigate('DetalleViaje', { id });
+      else navRef.navigate('Pestanas', { screen: 'Viajes' });
+    } else if (user.rol === 'CLIENTE' && user.organizacion) {
+      if (id) navRef.navigate('Viaje', { id });
+      else navRef.navigate('Pestanas', { screen: 'Alertas' });
+    }
+  };
+  const abrirRef = useRef(abrirAviso);
+  abrirRef.current = abrirAviso;
+  useEffect(() => escucharToques((d) => abrirRef.current(d)), []);
+  useEffect(() => { if (pendiente.current && user) abrirRef.current(pendiente.current); }, [user, altaEnCurso]);
+
   // Tema de React Navigation derivado de la paleta activa (evita flashes blancos)
   const base = isDark ? DarkTheme : DefaultTheme;
   const navTheme = {
@@ -72,7 +95,7 @@ export default function RootNavigator() {
   }
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer ref={navRef} theme={navTheme} onReady={() => { if (pendiente.current) abrirRef.current(pendiente.current); }}>
       <Stacks user={user} altaEnCurso={altaEnCurso} />
     </NavigationContainer>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { useThemedStyles } from '../../context/ThemeContext';
@@ -13,12 +13,15 @@ import GoogleLogo from '../../components/GoogleLogo';
 
 export default function LoginScreen({ navigation }) {
   const s = useThemedStyles(createStyles);
-  const { mockLogin, errorSesion, setErrorSesion } = useAuth();
+  const { mockLogin, errorSesion, setErrorSesion, registroToken } = useAuth();
   const [email, setEmail] = useState('');
   const [contrasena, setContrasena] = useState('');
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
   const refContrasena = useRef(null);
+
+  // Entró con Google sin cuenta en Fleter: a completar el alta con ese token
+  useEffect(() => { if (registroToken) navigation.navigate('TipoCuenta'); }, [registroToken, navigation]);
 
   const google = useGoogleLogin({ onError: (e) => setError(mensajeDeError(e)) });
   const errorVisible = error || errorSesion;

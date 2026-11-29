@@ -5,6 +5,7 @@ import { logout as firebaseLogout, obtenerPerfil } from '../services/auth';
 import api from '../services/api';
 import { DEV_MODE } from '../config';
 import { mensajeDeError } from '../utils/errores';
+import { registrarPush, quitarPush } from '../services/push';
 
 export { DEV_MODE };
 
@@ -40,6 +41,10 @@ export function AuthProvider({ children }) {
   // Rol que se está dando de alta (antes de tener sesión): define el tema
   // por defecto del alta, oscuro para el conductor.
   const [rolEnAlta, setRolEnAlta] = useState(null);
+  // Entró con Google (u otro proveedor de Firebase) y no tiene cuenta en Fleter:
+  // { email }. La sesión de Firebase queda abierta y el alta se completa con
+  // el mismo token (registro con token, API.md desde el 26-11-2026).
+  const [registroToken, setRegistroToken] = useState(null);
 
   // /api/auth/login confirma que existe en la DB; /me suma la empresa
   // (`organizacion` del CLIENTE) o las empresas (`organizaciones` del CONDUCTOR).
@@ -60,12 +65,21 @@ export function AuthProvider({ children }) {
         try {
           setUser(await cargarUsuario());
           setErrorSesion('');
+          setRegistroToken(null);
+          registrarPush(); // en cada apertura y cada login (si el token cambió, se actualiza)
         } catch (err) {
           console.error('[Auth] login error:', err?.response?.status, err?.response?.data ?? err?.message);
-          // Sin registro en la DB no hay sesión posible: se cierra Firebase y se avisa
+          // Sin registro en Fleter: se completa el alta con el mismo token (el
+          // email viene del token y no se edita). Sin email no se puede.
           if (err?.response?.status === 404) {
-            setErrorSesion(mensajeDeError(err));
-            firebaseLogout().catch(() => {});
+            const email = err.response.data?.email ?? fbUser.email ?? null;
+            if (err.response.data?.codigo === 'USUARIO_NO_REGISTRADO' && email) {
+              setErrorSesion('');
+              setRegistroToken({ email });
+            } else {
+              setErrorSesion(email ? mensajeDeError(err) : 'Tu cuenta no tiene email: entrá con otro método.');
+              firebaseLogout().catch(() => {});
+            }
           }
           setUser(null);
         }
@@ -84,6 +98,7 @@ export function AuthProvider({ children }) {
       return;
     }
     setUser(await cargarUsuario());
+    setRegistroToken(null);
   }, [cargarUsuario]);
 
   const mockLogin = useCallback((rol = 'CLIENTE') => {
@@ -91,16 +106,20 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
-    if (!DEV_MODE) await firebaseLogout();
+    if (!DEV_MODE) {
+      await quitarPush(); // con la sesión todavía abierta: este celular deja de recibir avisos
+      await firebaseLogout();
+    }
     setAltaEnCurso(false);
     setRolEnAlta(null);
+    setRegistroToken(null);
     setUser(null);
   }, []);
 
   return (
     <AuthContext.Provider value={{
       user, loading, mockLogin, logout, refrescarUsuario,
-      errorSesion, setErrorSesion, altaEnCurso, setAltaEnCurso, rolEnAlta, setRolEnAlta,
+      errorSesion, setErrorSesion, altaEnCurso, setAltaEnCurso, rolEnAlta, setRolEnAlta, registroToken,
     }}>
       {children}
     </AuthContext.Provider>

@@ -17,7 +17,9 @@ export const GOOGLE_CONFIGURADO = !!IDS.webClientId;
 // Abre el selector de cuentas de Google y entra a Firebase con el idToken.
 // Una cuenta de Google sin registro en Fleter termina en 404 en /api/auth/login:
 // AuthContext lo muestra como error de sesión.
-export function useGoogleLogin({ onError }) {
+// `alEntrar(idToken)` reemplaza el login (p. ej. para reconfirmar la sesión
+// antes de borrar la cuenta).
+export function useGoogleLogin({ onError, alEntrar }) {
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest(
     GOOGLE_CONFIGURADO ? IDS : { webClientId: 'sin-configurar' },
   );
@@ -26,7 +28,7 @@ export function useGoogleLogin({ onError }) {
   useEffect(() => {
     if (!response) return;
     if (response.type !== 'success') { setCargando(false); return; }
-    loginGoogle(response.params.id_token)
+    (alEntrar ? Promise.resolve(alEntrar(response.params.id_token)) : loginGoogle(response.params.id_token))
       .catch((e) => onError?.(e))
       .finally(() => setCargando(false));
   }, [response]); // eslint-disable-line react-hooks/exhaustive-deps

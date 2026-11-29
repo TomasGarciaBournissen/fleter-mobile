@@ -48,6 +48,11 @@ let lugares = [
   { id_lugar: 3, nombre: 'Sucursal Vicente López', direccion: 'Av. Mitre 1450, Vicente López', lat: -34.5266, lng: -58.4728 },
   { id_lugar: 4, nombre: 'Mercado Central', direccion: 'Autopista Ricchieri y Boulogne Sur Mer, Tapiales', lat: -34.6969, lng: -58.5085 },
 ].map((l) => ({ ...l, id_organizacion: 1, activo: true, creado_en: en(-15, 10, 0), actualizado_en: en(-15, 10, 0) }));
+const alertasHist = [
+  { id_alerta: 31, id_organizacion: 1, id_viaje: 2422, id_parada: null, tipo: 'VIAJE_RECHAZADO', mensaje: 'Lucía Benítez rechazó el viaje. Asignalo a otro chofer.', datos: null, fecha: masMin(ahoraIso(), -40), vista: false },
+  { id_alerta: 30, id_organizacion: 1, id_viaje: 2419, id_parada: null, tipo: 'DESVIO', mensaje: 'Martín Gómez se desvió 450 m de la ruta.', datos: { distancia_metros: 450 }, fecha: masMin(ahoraIso(), -95), vista: false },
+  { id_alerta: 29, id_organizacion: 1, id_viaje: 2409, id_parada: null, tipo: 'VIAJE_VENCIDO', mensaje: 'El viaje venció sin iniciarse.', datos: null, fecha: en(-4, 8, 0), vista: true },
+];
 const lugarRef = (id) => { const l = lugares.find((x) => x.id_lugar === id); return l ? { id_lugar: l.id_lugar, nombre: l.nombre, activo: l.activo } : null; };
 
 // ── Paradas y viajes con la forma de GET /organizaciones/:id/viajes/:idViaje
@@ -170,7 +175,7 @@ function estimarDev(paradas, fecha) {
   });
   const total = Math.max(84000, Math.round((km * 4500) / 1000) * 1000);
   return {
-    version_precio: 2,
+    version_precio: 3,
     zona: 'PROVINCIA',
     total,
     bajo: Math.round((total * 0.8) / 1000) * 1000,
@@ -448,6 +453,17 @@ export const mock = {
     const v = buscar(id);
     if (v.estado !== 'FINALIZADO') throw error(400, 'El remito solo esta disponible para viajes finalizados');
     return { remito_url: v.remito_url };
+  },
+
+  // Historial de alertas (GET /organizaciones/:id/alertas): forma de API.md
+  alertas({ page = 1, limit = 30 } = {}) {
+    const desde = (page - 1) * limit;
+    return { alertas: copia(alertasHist.slice(desde, desde + limit)), total: alertasHist.length, no_vistas: alertasHist.filter((a) => !a.vista).length, page, limit };
+  },
+  marcarAlertasVistas({ ids, todas }) {
+    let marcadas = 0;
+    alertasHist.forEach((a) => { if (!a.vista && (todas || ids.includes(a.id_alerta))) { a.vista = true; marcadas += 1; } });
+    return { marcadas, no_vistas: alertasHist.filter((a) => !a.vista).length };
   },
 
   // Lo que en la app real llega por socket: alertas del día para la pestaña Alertas

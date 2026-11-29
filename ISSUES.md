@@ -2,15 +2,15 @@
 
 > Problemas de producto y de contrato detectados al revisar el cambio de enfoque
 > (`docs/CAMBIO_DE_ENFOQUE.md`, branch `claude/freight-marketplace-pivot-l08445`).
-> Última actualización: 2026-11-11 · Los pedidos concretos al backend, con propuesta de endpoints y prioridad,
+> Última actualización: 2026-11-29 · Los pedidos concretos al backend, con propuesta de endpoints y prioridad,
 > están juntos en `docs/PEDIDOS_BACKEND.md`.
 
 | # | Issue | Prioridad | Dónde se resuelve | Estado |
 |---|---|---|---|---|
 | 1 | Desvincular a un conductor cancela viajes en curso | Alta | Backend + mobile | Abierto |
-| 2 | Avisar antes de que un viaje pase a `VENCIDO` | Media | Backend (push) + mobile | Abierto |
-| 3 | El conductor no recibe ETA, desvíos ni la ventana de inicio | Media | Backend | Abierto |
-| 4 | No hay historial de alertas para la pestaña Alertas de la empresa | Media | Backend + mobile | Abierto |
+| 2 | Avisar antes de que un viaje pase a `VENCIDO` | Media | Backend (push) + mobile | Resuelto (27 nov: push, `viaje:por_vencer`; en la app desde el 29 nov) |
+| 3 | El conductor no recibe ETA, desvíos ni la ventana de inicio | Media | Backend | Resuelto (27 nov; en la app desde el 29 nov) |
+| 4 | No hay historial de alertas para la pestaña Alertas de la empresa | Media | Backend + mobile | Resuelto (27 nov: `GET/PATCH …/alertas`, `alerta:nueva`; en la app desde el 29 nov) |
 
 ---
 
@@ -130,7 +130,7 @@ haber visto la asignación.
   reenvían. Toda pantalla que escucha eventos tiene que volver a pedir el estado por REST al
   reconectar (y al volver la app a primer plano). Aplica a seguimiento en vivo, lista de viajes del
   conductor y viaje activo.
-- **Radio de 50 m para iniciar y confirmar paradas:** el valor se va a ajustar. Que el mobile no lo
-  tenga hardcodeado; mostrar el mensaje de error que devuelva el backend.
+- **Radio para iniciar y confirmar paradas:** sale de `GET /api/config` (`radio_confirmacion_metros`;
+  200 m en staging). El mobile no lo tiene fijo y muestra el mensaje de error que devuelva el backend.
 - **Remito con foto:** en desarrollo. Hoy la entrega se confirma por proximidad GPS y se genera el
   remito PDF.

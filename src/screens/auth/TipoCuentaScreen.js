@@ -2,18 +2,19 @@ import React, { useState, useCallback } from 'react';
 import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { Pantalla, Titulo, Opcion, Boton } from '../../components/ui';
+import { Pantalla, Titulo, Bajada, Opcion, Boton } from '../../components/ui';
 
 // El botón dice qué cuenta se crea (el rol no cambia después del registro).
 export default function TipoCuentaScreen({ navigation }) {
   const [tipo, setTipo] = useState('EMPRESA');
-  const { setRolEnAlta } = useAuth();
+  const { setRolEnAlta, registroToken, logout } = useAuth();
   // Al volver a esta pantalla el tema vuelve al de la entrada
   useFocusEffect(useCallback(() => { setRolEnAlta(null); }, [setRolEnAlta]));
 
   return (
     <Pantalla
-      onVolver={() => navigation.goBack()}
+      // Con el alta por Google, volver es no seguir: se cierra esa sesión
+      onVolver={registroToken ? () => { logout(); navigation.goBack(); } : () => navigation.goBack()}
       pie={
         <Boton
           titulo={tipo === 'EMPRESA' ? 'Crear cuenta de empresa' : 'Crear cuenta de conductor'}
@@ -25,6 +26,9 @@ export default function TipoCuentaScreen({ navigation }) {
       }
     >
       <Titulo>¿Cómo vas a usar Fleter?</Titulo>
+      {registroToken ? (
+        <Bajada>Entraste con {registroToken.email} y todavía no tenés cuenta en Fleter. Elegí el tipo y completá tus datos.</Bajada>
+      ) : null}
       <View style={{ gap: 12, marginTop: 24 }} accessibilityRole="radiogroup">
         <Opcion
           icono="office-building-outline"

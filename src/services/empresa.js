@@ -153,3 +153,23 @@ export async function editarPerfil({ nombre, apellido, telefono }) {
   const { data } = await api.put('/api/auth/perfil', body);
   return data;
 }
+
+// ─── Historial de alertas (desde el 27-11-2026) ───────────────────────────
+// Lo que la empresa tiene que mirar o resolver, guardado en el backend con
+// «vista» por usuario. Requiere VER_VIAJES (o dueño).
+export async function listarAlertas(idOrg, { page = 1, limit = 30, soloNoVistas = false, idViaje } = {}) {
+  if (DEV_MODE) return mock.alertas({ page, limit });
+  const params = { page, limit };
+  if (soloNoVistas) params.solo_no_vistas = true;
+  if (idViaje) params.id_viaje = idViaje;
+  const { data } = await api.get(`${org(idOrg)}/alertas`, { params });
+  return data;
+}
+
+// ids: [31, 32] o todas: true. Devuelve { marcadas, no_vistas }.
+export async function marcarAlertasVistas(idOrg, { ids, todas } = {}) {
+  const body = todas ? { todas: true } : { ids };
+  if (DEV_MODE) return mock.marcarAlertasVistas(body);
+  const { data } = await api.patch(`${org(idOrg)}/alertas/vistas`, body);
+  return data;
+}

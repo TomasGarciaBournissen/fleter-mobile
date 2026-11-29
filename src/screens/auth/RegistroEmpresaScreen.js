@@ -15,8 +15,9 @@ import useDatosPersonales from './useDatosPersonales';
 // sesión y RootNavigator lleva al paso 2 («¿Tu empresa ya usa Fleter?»).
 export default function RegistroEmpresaScreen({ navigation }) {
   const s = useThemedStyles(createStyles);
-  const { mockLogin } = useAuth();
-  const form = useDatosPersonales();
+  const { mockLogin, registroToken, refrescarUsuario } = useAuth();
+  const conToken = !!registroToken;
+  const form = useDatosPersonales(conToken ? { email: registroToken.email } : {}, { conToken });
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
 
@@ -25,8 +26,9 @@ export default function RegistroEmpresaScreen({ navigation }) {
     if (!form.validar()) return;
     setCargando(true);
     try {
-      await registroCliente(form.body());
+      await registroCliente(form.body(), { conToken });
       if (DEV_MODE) mockLogin('CLIENTE_SIN_EMPRESA');
+      else if (conToken) await refrescarUsuario(); // la sesión ya estaba abierta: se pide el perfil
     } catch (err) {
       const msg = mensajeDeError(err);
       if (/email/i.test(msg)) form.setErrores((e) => ({ ...e, email: msg }));

@@ -35,7 +35,7 @@ const SinPantalla = () => null;
 
 function IconoTab({ nombre, focused, color }) {
   const { colors } = useTheme();
-  const { pendientes } = useEmpresa();
+  const { contadorAlertas } = useEmpresa();
   if (nombre === 'Nuevo') {
     return (
       <View style={[s.nuevo, { backgroundColor: colors.accent }]}>
@@ -43,12 +43,12 @@ function IconoTab({ nombre, focused, color }) {
       </View>
     );
   }
-  const n = nombre === 'Alertas' ? pendientes.length : 0;
+  const n = nombre === 'Alertas' ? contadorAlertas : 0;
   return (
     <View>
       <MaterialCommunityIcons name={ICONOS[nombre]} size={22} color={focused ? colors.accent : color} />
       {n ? (
-        <View style={[s.badge, { backgroundColor: colors.error, borderColor: colors.surface }]} accessibilityLabel={`${n} para resolver`}>
+        <View style={[s.badge, { backgroundColor: colors.error, borderColor: colors.surface }]} accessibilityLabel={`${n} alertas nuevas`}>
           <Text style={[s.badgeTexto, { color: colors.onAccentLarge }]}>{n > 9 ? '9+' : n}</Text>
         </View>
       ) : null}

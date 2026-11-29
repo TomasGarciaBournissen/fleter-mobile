@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
-> Última actualización: 2026-11-16  
-> Branch: staging | Commits totales: 106
+> Última actualización: 2026-11-29  
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 108
 
 ---
 
@@ -103,7 +103,8 @@
 | `0e69644` | 16 Nov 2026 | Fix — hoja de dirección: alta fija (campo arriba, lista con scroll, «Cancelar» al pie) para que la caja no se recorte; tocar afuera solo baja el teclado y no cierra la hoja; «Buscar» del teclado elige la primera sugerencia. Probado en web a la altura que deja el teclado; falta confirmarlo en el iPhone |
 | `5666f3b` | 16 Nov 2026 | Fix — elegir dirección pasa a pantalla completa: X para cerrar arriba, campo de búsqueda justo debajo (el teclado no lo tapa) y la dirección elegida se confirma con «Usar esta dirección». En el iPhone del dueño la hoja seguía quedando abajo, tapada por el teclado |
 | `30b4d17` | 16 Nov 2026 | Chore — `scripts/demo/datos-demo.mjs`: arma en staging una empresa demo (Distribuidora del Sur) con dos conductores, 4 lugares guardados, 6 viajes entregados de verdad (3 con precio pagado), uno en ruta, uno cancelado, uno rechazado, viajes por hacer y un viaje repetido de 10 días. Corrido el 16 nov 2026 (empresa 538) |
-| (este commit) | 16 Nov 2026 | Chore — el script de demo suma dos personas al equipo con permisos distintos (Diego: viajes y conductores; Sofía: solo ver viajes) y un código de equipo sin usar; con `SOLO_EQUIPO` + `ORG` lo agrega a una empresa ya creada. Agregado a la empresa demo 538 |
+| `3eafaec` | 16 Nov 2026 | Chore — el script de demo suma dos personas al equipo con permisos distintos (Diego: viajes y conductores; Sofía: solo ver viajes) y un código de equipo sin usar; con `SOLO_EQUIPO` + `ORG` lo agrega a una empresa ya creada. Agregado a la empresa demo 538 |
+| (este commit) | 29 Nov 2026 | Feat — lo nuevo del backend `develop` (21 al 27 nov): `GET /api/config` (`configPublica.js`: tope de paradas, anticipación mínima, ventana de inicio y licencia opcional sin números fijos en la app); `ventana_inicio_desde` / `_hasta` del viaje en `utils/ventana.js`; historial de alertas de la empresa (`GET …/alertas`, `PATCH …/alertas/vistas`, `alerta:nueva`, «Ver alertas anteriores», contador con las no vistas) y `alertas_count` en la card del viaje; `viaje:por_vencer`; al conductor en ruta le llegan la ETA, el aviso de desvío y la ruta recalculada; push con `expo-notifications` (`push.js`: registra el token al abrir sesión, lo borra al cerrarla, tocar el aviso abre el viaje); alta con Google para quien no tiene cuenta (registro con token, `USUARIO_NO_REGISTRADO`) y «Borrar mi cuenta» (`BorrarCuenta.js`, con la reconfirmación de 5 minutos). Precio v3 y la lista blanca de datos de la contraparte no cambian nada en la app. Bundles de Android y web OK; las rutas nuevas responden en staging (401 sin token). Falta probarlas con sesión |
 
 ---
 
@@ -264,7 +265,9 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | Problema | Causa | Estado |
 |----------|-------|--------|
 | Login web no funciona | Firebase web SDK vs React Native Firebase SDK se comportan diferente | ❌ Sin resolver |
-| Entrar con Google sin configurar | Faltan `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `_IOS_` / `_ANDROID_` en `.env` y habilitar Google en Firebase Auth. Además el backend no tiene alta con Google: una cuenta de Google nueva da 404 en /login y la app le pide crear la cuenta primero | ⚠️ Pendiente de config |
+| Entrar con Google sin configurar | Faltan `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `_IOS_` / `_ANDROID_` en `.env` y habilitar Google en Firebase Auth. El alta con Google ya está (29 nov: una cuenta de Google nueva completa sus datos con el mismo token) | ⚠️ Pendiente de config |
+| Push sin `projectId` de EAS | `getExpoPushTokenAsync` necesita el `projectId` del proyecto de EAS (`eas init` lo agrega a `app.json` → `extra.eas.projectId`). Sin él la app sigue sin push y lo avisa en consola. Además el backend lo tiene apagado (`PUSH_HABILITADO`) y solo anda en un build o en un teléfono real (no en el simulador) | ⚠️ Pendiente de config |
+| Entrar con Apple | El backend ya acepta el registro con token de Apple, pero la app no tiene el botón: necesita `expo-apple-authentication`, la cuenta de Apple Developer paga y habilitar Apple en Firebase | ⚠️ Pendiente |
 | `tipo_vehiculo` | Texto libre en el backend (`z.string()`, sin categorías): el mobile manda `utilitario` / `camion_chico` / `camion_grande` | ✅ Decidido (19 Oct 2026) |
 | Web sin mapas | `react-native-maps` rompe el bundle web; `MapViewWrapper.web.js` muestra un placeholder (solo afecta a Expo web) | ✅ Resuelto |
 | Retomar viaje activo | Fletero cierra y vuelve a abrir la app — `DisponiblesScreen` detecta viaje activo y navega automáticamente | ✅ Resuelto |
