@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app.json": {
-    "mtime": 1795989200.1204894,
-    "seen": 1795989475.297524,
-    "ast_hash": "145afa6f4f015b27990d81300e7ad080",
+    "mtime": 1796061008.8179052,
+    "seen": 1796061030.4322195,
+    "ast_hash": "dab89f806d2992ae42fb5231686bfe18",
     "semantic_hash": ""
   },
   "index.js": {
@@ -72,15 +72,15 @@
     "semantic_hash": "32c7134f1f12a41a3690c3b99fe912ca"
   },
   "src/navigation/AuthStack.js": {
-    "mtime": 1795989251.5139568,
-    "seen": 1795989475.2976353,
-    "ast_hash": "54b3fd6ac671597f3ea7b13d3ea5d93f",
+    "mtime": 1795989490.928927,
+    "seen": 1796061030.4323666,
+    "ast_hash": "0a3ca1f80c588056d4ae7818801e7aac",
     "semantic_hash": ""
   },
   "src/navigation/RootNavigator.js": {
-    "mtime": 1795989267.2204568,
-    "seen": 1795989475.2976394,
-    "ast_hash": "c860bb70011c9eaffb38bc7894875ede",
+    "mtime": 1795989490.9293923,
+    "seen": 1796061030.4323728,
+    "ast_hash": "8751c80d80772762f980d9728fe3b510",
     "semantic_hash": ""
   },
   "src/screens/auth/LoginScreen.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1795989448.5301173,
-    "seen": 1795989475.297845,
-    "ast_hash": "19c558fa2a3772362405ed643bb2b7b0",
+    "mtime": 1796061023.0242248,
+    "seen": 1796061030.432632,
+    "ast_hash": "f3cac6270c4e8fbafde73f0ecd46afb3",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -306,9 +306,9 @@
     "semantic_hash": "deef4c4464ac313092a4079aa9ba09b6"
   },
   "src/screens/auth/TipoCuentaScreen.js": {
-    "mtime": 1795989251.514243,
-    "seen": 1795989475.2976494,
-    "ast_hash": "4be33bec5157e7e870e619db403c0ed5",
+    "mtime": 1795989490.9296274,
+    "seen": 1796061030.432387,
+    "ast_hash": "799461123e565c25a12059b48b115485",
     "semantic_hash": ""
   },
   "src/screens/auth/VehiculoConductorScreen.js": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1795989468.9647686,
-    "seen": 1795989475.2978477,
-    "ast_hash": "31f2c84ffdbfb66cf5bacc6929c57b88",
+    "mtime": 1796061023.0162694,
+    "seen": 1796061030.4326355,
+    "ast_hash": "8b7fa115610ab23fc962af24a88250c3",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {

@@ -109,7 +109,7 @@ Firebase ni el backend: cada servicio devuelve datos de ejemplo, el login entra 
 «conductor» o «martin» entra como conductor) y el GPS usa una posición fija. Apagado por defecto desde el 15 nov
 2026: un build sin `.env` va contra Firebase y el backend reales, nunca con usuarios de prueba.
 
-**`app.json` / `package.json`** — Configuración de Expo (permisos de ubicación, ícono, splash) y dependencias.
+**`app.json` / `package.json`** — Configuración de Expo (permisos de ubicación, ícono, splash, plugin de notificaciones) y dependencias. Identificador de la app: `com.fleter.app` en Android (`android.package`) y en iOS (`ios.bundleIdentifier`; antes `com.movix.fletermobile`).
 `package.json` redirige `@react-native-firebase/*` a `src/mocks/` para que el código heredado compile en web.
 
 **`src/theme.js`** — Única fuente de colores. `palettes.light` y `palettes.dark` tienen las mismas claves:
@@ -682,6 +682,7 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 
 | Fecha | Cambio |
 |---|---|
+| 30 nov 2026 | `app.json`: `android.package` y `ios.bundleIdentifier` pasan a `com.fleter.app` (Firebase de fleter-staging registra las apps con ese identificador). |
 | 29 nov 2026 | Al día con el backend `develop` del 27 nov: `configPublica.js`, `push.js`, `components/BorrarCuenta.js`; `utils/ventana.js` usa `ventana_inicio_desde` / `_hasta`; historial de alertas en `EmpresaContext` y Alertas; ETA, desvío y ruta recalculada en el viaje activo del conductor; alta con Google por token (`registroToken` en `AuthContext`; el Login pasa solo a TipoCuenta). Dependencias `expo-notifications`, `expo-device`, `expo-constants`. |
 | 27 oct 2026 | Versión inicial: fases 0, 1 y 2 completas, archivo por archivo. |
 | 29 oct 2026 | Fase 3 (en curso): utilidades `dinero.js` y `series.js`. |
