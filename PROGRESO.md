@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
-> Última actualización: 2026-11-30  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 109
+> Última actualización: 2026-12-01  
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 110
 
 ---
 
@@ -105,7 +105,8 @@
 | `30b4d17` | 16 Nov 2026 | Chore — `scripts/demo/datos-demo.mjs`: arma en staging una empresa demo (Distribuidora del Sur) con dos conductores, 4 lugares guardados, 6 viajes entregados de verdad (3 con precio pagado), uno en ruta, uno cancelado, uno rechazado, viajes por hacer y un viaje repetido de 10 días. Corrido el 16 nov 2026 (empresa 538) |
 | `3eafaec` | 16 Nov 2026 | Chore — el script de demo suma dos personas al equipo con permisos distintos (Diego: viajes y conductores; Sofía: solo ver viajes) y un código de equipo sin usar; con `SOLO_EQUIPO` + `ORG` lo agrega a una empresa ya creada. Agregado a la empresa demo 538 |
 | `b14cfa8` | 29 Nov 2026 | Feat — lo nuevo del backend `develop` (21 al 27 nov): `GET /api/config` (`configPublica.js`: tope de paradas, anticipación mínima, ventana de inicio y licencia opcional sin números fijos en la app); `ventana_inicio_desde` / `_hasta` del viaje en `utils/ventana.js`; historial de alertas de la empresa (`GET …/alertas`, `PATCH …/alertas/vistas`, `alerta:nueva`, «Ver alertas anteriores», contador con las no vistas) y `alertas_count` en la card del viaje; `viaje:por_vencer`; al conductor en ruta le llegan la ETA, el aviso de desvío y la ruta recalculada; push con `expo-notifications` (`push.js`: registra el token al abrir sesión, lo borra al cerrarla, tocar el aviso abre el viaje); alta con Google para quien no tiene cuenta (registro con token, `USUARIO_NO_REGISTRADO`) y «Borrar mi cuenta» (`BorrarCuenta.js`, con la reconfirmación de 5 minutos). Precio v3 y la lista blanca de datos de la contraparte no cambian nada en la app. Bundles de Android y web OK; las rutas nuevas responden en staging (401 sin token). Falta probarlas con sesión |
-| (este commit) | 30 Nov 2026 | Config — identificador de la app `com.fleter.app` en Android (`android.package`, no existía) y en iOS (antes `com.movix.fletermobile`), para registrar las apps en el Firebase de fleter-staging. iOS: el próximo build pide un perfil de aprovisionamiento nuevo y se instala como app aparte (hay que borrar la vieja del iPhone) |
+| `37fc700` | 30 Nov 2026 | Config — identificador de la app `com.fleter.app` en Android (`android.package`, no existía) y en iOS (antes `com.movix.fletermobile`), para registrar las apps en el Firebase de fleter-staging. iOS: el próximo build pide un perfil de aprovisionamiento nuevo y se instala como app aparte (hay que borrar la vieja del iPhone) |
+| (este commit) | 01 Dic 2026 | Test — `scripts/api-tests/novedades.mjs`: lo nuevo del backend contra staging con el Firebase `fleter-staging`: config, registro con token (cliente y conductor), ventana de inicio, `alertas_count`, historial de alertas con `alerta:nueva`, push tokens y borrar cuenta. **42/42 OK**. Confirma los campos que usa la app desde `b14cfa8` |
 
 ---
 
@@ -268,7 +269,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | Login web no funciona | Firebase web SDK vs React Native Firebase SDK se comportan diferente | ❌ Sin resolver |
 | Entrar con Google sin configurar | Faltan `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `_IOS_` / `_ANDROID_` en `.env` y habilitar Google en Firebase Auth. El alta con Google ya está (29 nov: una cuenta de Google nueva completa sus datos con el mismo token) | ⚠️ Pendiente de config |
 | Push sin `projectId` de EAS | `getExpoPushTokenAsync` necesita el `projectId` del proyecto de EAS (`eas init` lo agrega a `app.json` → `extra.eas.projectId`). Sin él la app sigue sin push y lo avisa en consola. Además el backend lo tiene apagado (`PUSH_HABILITADO`) y solo anda en un build o en un teléfono real (no en el simulador) | ⚠️ Pendiente de config |
-| Firebase de staging sin configurar en la app | El backend de staging pasó al proyecto `fleter-staging` (27 nov); el `.env` sigue con `fletes-8faba`, así que el login contra staging da «Token invalido o expirado». Falta el `firebaseConfig` web de fleter-staging (y el `google-services.json` para push en Android). Las cuentas demo existen solo en el Firebase viejo | ❌ Pendiente del backend |
+| Firebase de staging en el `.env` local | El backend de staging pasó al proyecto `fleter-staging` (27 nov). El `firebaseConfig` web ya está (1 dic): va en `.env.development.local` de cada PC (no se sube). Con el de `fletes-8faba` el login contra staging da «Token invalido o expirado». Las cuentas demo existen solo en el Firebase viejo; falta el `google-services.json` para push en Android | ⚠️ Falta cargarlo en cada PC |
 | Entrar con Apple | El backend ya acepta el registro con token de Apple, pero la app no tiene el botón: necesita `expo-apple-authentication`, la cuenta de Apple Developer paga y habilitar Apple en Firebase | ⚠️ Pendiente |
 | `tipo_vehiculo` | Texto libre en el backend (`z.string()`, sin categorías): el mobile manda `utilitario` / `camion_chico` / `camion_grande` | ✅ Decidido (19 Oct 2026) |
 | Web sin mapas | `react-native-maps` rompe el bundle web; `MapViewWrapper.web.js` muestra un placeholder (solo afecta a Expo web) | ✅ Resuelto |

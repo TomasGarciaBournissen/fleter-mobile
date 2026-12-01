@@ -72,6 +72,22 @@ NODE_USE_ENV_PROXY=1 node scripts/api-tests/permisos.mjs
 **Resultado (16 nov 2026): 85/86.** Falla «sin `desde` = Todo» en analytics: sin `desde` el backend toma el mes
 en curso (`rango.todo: false`), no todo el historial. `en_curso` de la vista previa es un id (o `null`), no una lista.
 
+## Lo nuevo del 21 al 27 nov — `novedades.mjs`
+
+`GET /api/config`, registro con token (una cuenta que solo existe en Firebase, como quien entra por primera vez con
+Google: `USUARIO_NO_REGISTRADO` → alta sin email ni contraseña → `YA_REGISTRADO`), `ventana_inicio_desde` / `_hasta`
+contra la config, `alertas_count`, historial de alertas (`alerta:nueva` por socket, filtros, marcar vistas,
+analytics), tokens de push y borrar la cuenta (conductor y dueño único). Borra las cuentas que crea.
+
+```bash
+BASE_URL=https://nombre-proyecto-back-staging.up.railway.app FIREBASE_API_KEY=AIza... \
+NODE_USE_ENV_PROXY=1 node scripts/api-tests/novedades.mjs
+```
+
+**Resultado (1 dic 2026): 42/42.** No cubre el 401 `REAUTENTICAR` (pide una sesión de más de 5 minutos) ni la ETA y
+el desvío al conductor (piden un viaje en ruta con GPS). Desde el 27 nov staging usa el Firebase `fleter-staging`:
+la key es la de ese proyecto.
+
 ## Antes de correrlo
 
 - Crea cuentas y PyMEs de prueba que **no se borran**. Correrlo contra el backend local o staging,
