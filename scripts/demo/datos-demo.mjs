@@ -13,6 +13,8 @@
 //   NODE_USE_ENV_PROXY=1 node scripts/demo/datos-demo.mjs
 //
 // Al final imprime los emails y la contraseña de las tres cuentas.
+// Opcional, para repetir las mismas cuentas en otro Firebase: EMAIL_EMPRESA (la dueña),
+// SUFIJO (conductores: fleterdemo.martin.<SUFIJO>@example.com) y SUFIJO_EQUIPO (Diego y Sofía).
 
 const BASE = (process.env.BASE_URL || '').replace(/\/$/, '');
 const KEY = process.env.FIREBASE_API_KEY || '';
@@ -104,9 +106,9 @@ async function sumarEquipo(E, O, s) {
 }
 
 async function main() {
-  const s = seg();
+  const s = process.env.SUFIJO || seg();
   log('▸ Cuentas');
-  const E = await cuenta('CLIENTE', { nombre: 'Laura', apellido: 'Benítez', email: `fleterdemo.empresa.${s}@example.com`, telefono: '+5491145678901' });
+  const E = await cuenta('CLIENTE', { nombre: 'Laura', apellido: 'Benítez', email: process.env.EMAIL_EMPRESA || `fleterdemo.empresa.${s}@example.com`, telefono: '+5491145678901' });
   const M = await cuenta('CONDUCTOR', { nombre: 'Martín', apellido: 'Gómez', email: `fleterdemo.martin.${s}@example.com`, telefono: '+5491155554444' });
   const C = await cuenta('CONDUCTOR', { nombre: 'Lucía', apellido: 'Fernández', email: `fleterdemo.lucia.${s}@example.com`, telefono: '+5491166667777' });
   const org = ok(await api(E, 'POST', '/api/organizaciones', {
@@ -128,7 +130,7 @@ async function main() {
   log('  Martín y Lucía vinculados, con vehículo');
 
   log('▸ Equipo con permisos distintos');
-  const equipo = await sumarEquipo(E, O, s);
+  const equipo = await sumarEquipo(E, O, process.env.SUFIJO_EQUIPO || s);
 
   log('▸ Lugares guardados');
   const lugar = {};
