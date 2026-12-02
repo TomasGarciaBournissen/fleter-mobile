@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Se actualiza en el mismo commit que cualquier cambio de código que agregue, borre o
 > cambie la responsabilidad de un archivo, un endpoint, un evento o un flujo (regla en `CLAUDE.md`).
-> Última actualización: 16 nov 2026 · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
+> Última actualización: 2 dic 2026 · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
 >
 > Otros documentos: `PROGRESO.md` (estado y commits), `ISSUES.md` (problemas abiertos con el backend),
 > `docs/FLUJOS_MOBILE.md` (resumen para el review), `UXUI.md` (sistema de diseño), `API.md` del backend
@@ -682,6 +682,7 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 
 | Fecha | Cambio |
 |---|---|
+| 02 dic 2026 | `eas.json` nuevo (perfiles `preview` = APK interno y `production` = AAB para Play Store, versión remota con `autoIncrement`, backend de producción y `DEV_MODE` apagado; `submit` a la pista interna). Las claves de Firebase y Google van como variables de entorno de EAS, no en el repo. `app.json`: nombre visible «Fleter». |
 | 30 nov 2026 | `app.json`: `android.package` y `ios.bundleIdentifier` pasan a `com.fleter.app` (Firebase de fleter-staging registra las apps con ese identificador). |
 | 29 nov 2026 | Al día con el backend `develop` del 27 nov: `configPublica.js`, `push.js`, `components/BorrarCuenta.js`; `utils/ventana.js` usa `ventana_inicio_desde` / `_hasta`; historial de alertas en `EmpresaContext` y Alertas; ETA, desvío y ruta recalculada en el viaje activo del conductor; alta con Google por token (`registroToken` en `AuthContext`; el Login pasa solo a TipoCuenta). Dependencias `expo-notifications`, `expo-device`, `expo-constants`. |
 | 27 oct 2026 | Versión inicial: fases 0, 1 y 2 completas, archivo por archivo. |

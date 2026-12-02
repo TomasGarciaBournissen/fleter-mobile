@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
-> Última actualización: 2026-12-01  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 111
+> Última actualización: 2026-12-02  
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 112
 
 ---
 
@@ -107,6 +107,7 @@
 | `b14cfa8` | 29 Nov 2026 | Feat — lo nuevo del backend `develop` (21 al 27 nov): `GET /api/config` (`configPublica.js`: tope de paradas, anticipación mínima, ventana de inicio y licencia opcional sin números fijos en la app); `ventana_inicio_desde` / `_hasta` del viaje en `utils/ventana.js`; historial de alertas de la empresa (`GET …/alertas`, `PATCH …/alertas/vistas`, `alerta:nueva`, «Ver alertas anteriores», contador con las no vistas) y `alertas_count` en la card del viaje; `viaje:por_vencer`; al conductor en ruta le llegan la ETA, el aviso de desvío y la ruta recalculada; push con `expo-notifications` (`push.js`: registra el token al abrir sesión, lo borra al cerrarla, tocar el aviso abre el viaje); alta con Google para quien no tiene cuenta (registro con token, `USUARIO_NO_REGISTRADO`) y «Borrar mi cuenta» (`BorrarCuenta.js`, con la reconfirmación de 5 minutos). Precio v3 y la lista blanca de datos de la contraparte no cambian nada en la app. Bundles de Android y web OK; las rutas nuevas responden en staging (401 sin token). Falta probarlas con sesión |
 | `37fc700` | 30 Nov 2026 | Config — identificador de la app `com.fleter.app` en Android (`android.package`, no existía) y en iOS (antes `com.movix.fletermobile`), para registrar las apps en el Firebase de fleter-staging. iOS: el próximo build pide un perfil de aprovisionamiento nuevo y se instala como app aparte (hay que borrar la vieja del iPhone) |
 | `1069d8d` | 01 Dic 2026 | Test — `scripts/api-tests/novedades.mjs`: lo nuevo del backend contra staging con el Firebase `fleter-staging`: config, registro con token (cliente y conductor), ventana de inicio, `alertas_count`, historial de alertas con `alerta:nueva`, push tokens y borrar cuenta. **42/42 OK**. Confirma los campos que usa la app desde `b14cfa8` |
+| _(este)_ | 02 Dic 2026 | Build — `eas.json` para subir a Play Store (pista interna de testers): perfil `production` (AAB, backend de producción, `autoIncrement`) y `preview` (APK). Nombre visible «Fleter». Falta: `eas init`, cargar las claves de Firebase/Google como variables de EAS y la key de Maps desde `app.config.js` (hoy sigue fija en `app.json`) |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---

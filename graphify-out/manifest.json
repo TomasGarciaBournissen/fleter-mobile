@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app.json": {
-    "mtime": 1796061008.8179052,
-    "seen": 1796061030.4322195,
-    "ast_hash": "dab89f806d2992ae42fb5231686bfe18",
+    "mtime": 1796250450.8114247,
+    "seen": 1796250481.139142,
+    "ast_hash": "8f1a1bbd2252ed6b87d6147d910690a6",
     "semantic_hash": ""
   },
   "index.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1796061023.0242248,
-    "seen": 1796061030.432632,
-    "ast_hash": "f3cac6270c4e8fbafde73f0ecd46afb3",
+    "mtime": 1796250464.8514006,
+    "seen": 1796250481.1396482,
+    "ast_hash": "de2866d171136a90b6a437b4cb1cdf1e",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "scripts/api-tests/README.md": {
-    "mtime": 1795988914.395386,
-    "seen": 1795989475.29786,
-    "ast_hash": "0e04aefbaf248386f6366086170707d7",
+    "mtime": 1796145212.6636903,
+    "seen": 1796250481.1396685,
+    "ast_hash": "362125403d391e6c06495579bf4a1d09",
     "semantic_hash": ""
   },
   "src/components/FormVehiculo.js": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1796061023.0162694,
-    "seen": 1796061030.4326355,
-    "ast_hash": "8b7fa115610ab23fc962af24a88250c3",
+    "mtime": 1796250473.6506333,
+    "seen": 1796250481.1396518,
+    "ast_hash": "ee18b006a538b18c6f56e9f7198a5935",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -2328,9 +2328,9 @@
     "semantic_hash": ""
   },
   "scripts/demo/datos-demo.mjs": {
-    "mtime": 1795988914.395386,
-    "seen": 1795989475.2975855,
-    "ast_hash": "f85a1dd4b319d52b338b16f7a5634ac3",
+    "mtime": 1796145342.3126075,
+    "seen": 1796250481.1392848,
+    "ast_hash": "08758c130b4fde422e6f211c33c242ec",
     "semantic_hash": ""
   },
   "src/components/BorrarCuenta.js": {
@@ -2349,6 +2349,18 @@
     "mtime": 1795989181.6624758,
     "seen": 1795989475.2976975,
     "ast_hash": "b8ef58cdc2f43ee8d2d9259338fac220",
+    "semantic_hash": ""
+  },
+  "eas.json": {
+    "mtime": 1796250453.7229333,
+    "seen": 1796250481.1391444,
+    "ast_hash": "ad3b96ac11b7d0cd64e4b8af09595541",
+    "semantic_hash": ""
+  },
+  "scripts/api-tests/novedades.mjs": {
+    "mtime": 1796145171.458219,
+    "seen": 1796250481.139265,
+    "ast_hash": "c0d8728991dbc1028567c896eb413ff3",
     "semantic_hash": ""
   },
   "package-lock.json": {
