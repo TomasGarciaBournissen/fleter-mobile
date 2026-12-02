@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app.json": {
-    "mtime": 1796250450.8114247,
-    "seen": 1796250481.139142,
-    "ast_hash": "8f1a1bbd2252ed6b87d6147d910690a6",
+    "mtime": 1796250565.839637,
+    "seen": 1796250647.5894346,
+    "ast_hash": "d3e0ac1ccb1e300b8d19073283cab92e",
     "semantic_hash": ""
   },
   "index.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1796250464.8514006,
-    "seen": 1796250481.1396482,
-    "ast_hash": "de2866d171136a90b6a437b4cb1cdf1e",
+    "mtime": 1796250644.3556864,
+    "seen": 1796250647.5903764,
+    "ast_hash": "c379560a2b95a8023dc386848001fc49",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1796250473.6506333,
-    "seen": 1796250481.1396518,
-    "ast_hash": "ee18b006a538b18c6f56e9f7198a5935",
+    "mtime": 1796250644.3544083,
+    "seen": 1796250647.5903852,
+    "ast_hash": "b81bd80d7bc678fa374e5dadeead0d83",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -1782,9 +1782,9 @@
     "semantic_hash": ""
   },
   "assets/adaptive-icon.png": {
-    "mtime": 1795046360.1610594,
-    "seen": 1795989475.2978628,
-    "ast_hash": "97dae5a0e62ad8551d8a31897b425e63",
+    "mtime": 1796250565.1459239,
+    "seen": 1796250647.590439,
+    "ast_hash": "61c878a0e713456963de6e7cee79a1c9",
     "semantic_hash": ""
   },
   "assets/favicon.png": {
@@ -1794,9 +1794,9 @@
     "semantic_hash": ""
   },
   "assets/icon.png": {
-    "mtime": 1795046360.1623106,
-    "seen": 1795989475.2978644,
-    "ast_hash": "4e3f888fc8475f69fd5fa32f1ad5216a",
+    "mtime": 1796250564.877924,
+    "seen": 1796250647.5904455,
+    "ast_hash": "8de10f98d599a8b697fcd691cfc8c1bd",
     "semantic_hash": ""
   },
   "assets/logo/app-icon-dark.svg": {
@@ -1830,9 +1830,9 @@
     "semantic_hash": ""
   },
   "assets/splash-icon.png": {
-    "mtime": 1795046360.1625457,
-    "seen": 1795989475.2978692,
-    "ast_hash": "97dae5a0e62ad8551d8a31897b425e63",
+    "mtime": 1796250565.301924,
+    "seen": 1796250647.590463,
+    "ast_hash": "e8becd0f16f3c05a65baa135bd5f9bee",
     "semantic_hash": ""
   },
   "src/components/empresa/HojaConductor.js": {
@@ -2361,6 +2361,54 @@
     "mtime": 1796145171.458219,
     "seen": 1796250481.139265,
     "ast_hash": "c0d8728991dbc1028567c896eb413ff3",
+    "semantic_hash": ""
+  },
+  "store/PLAY_STORE.md": {
+    "mtime": 1796250635.9779282,
+    "seen": 1796250647.5904276,
+    "ast_hash": "58a5ff9cf8628cfaad09c6649edff433",
+    "semantic_hash": ""
+  },
+  "store/captura-1.png": {
+    "mtime": 1796250583.473925,
+    "seen": 1796250647.590465,
+    "ast_hash": "9bdc2fd18a170afa25d4f921f361c27a",
+    "semantic_hash": ""
+  },
+  "store/captura-2.png": {
+    "mtime": 1796250583.549925,
+    "seen": 1796250647.5904677,
+    "ast_hash": "1bd3128ea586804b75efe5c4a34096a0",
+    "semantic_hash": ""
+  },
+  "store/captura-3.png": {
+    "mtime": 1796250583.609925,
+    "seen": 1796250647.59047,
+    "ast_hash": "55bd2b699afc19dbadb92dacdaf1323c",
+    "semantic_hash": ""
+  },
+  "store/captura-4.png": {
+    "mtime": 1796250590.1059253,
+    "seen": 1796250647.5904725,
+    "ast_hash": "82bc78fbc29ecb145aa54617e3c62993",
+    "semantic_hash": ""
+  },
+  "store/captura-5.png": {
+    "mtime": 1796250583.761925,
+    "seen": 1796250647.5904748,
+    "ast_hash": "d8bec3af5ea3c97e76c9584b4eb480db",
+    "semantic_hash": ""
+  },
+  "store/grafico-destacado-1024x500.png": {
+    "mtime": 1796250565.789924,
+    "seen": 1796250647.5904765,
+    "ast_hash": "00bee7da0ee717e3f4943b5982d4a146",
+    "semantic_hash": ""
+  },
+  "store/icono-512.png": {
+    "mtime": 1796250564.9259238,
+    "seen": 1796250647.5904791,
+    "ast_hash": "23aef14d37d9b008e7865606df5a4a2c",
     "semantic_hash": ""
   },
   "package-lock.json": {
