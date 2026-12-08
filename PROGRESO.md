@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
-> Última actualización: 2026-12-02  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 113
+> Última actualización: 2026-12-08  
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 114
 
 ---
 
@@ -108,7 +108,8 @@
 | `37fc700` | 30 Nov 2026 | Config — identificador de la app `com.fleter.app` en Android (`android.package`, no existía) y en iOS (antes `com.movix.fletermobile`), para registrar las apps en el Firebase de fleter-staging. iOS: el próximo build pide un perfil de aprovisionamiento nuevo y se instala como app aparte (hay que borrar la vieja del iPhone) |
 | `1069d8d` | 01 Dic 2026 | Test — `scripts/api-tests/novedades.mjs`: lo nuevo del backend contra staging con el Firebase `fleter-staging`: config, registro con token (cliente y conductor), ventana de inicio, `alertas_count`, historial de alertas con `alerta:nueva`, push tokens y borrar cuenta. **42/42 OK**. Confirma los campos que usa la app desde `b14cfa8` |
 | `b8bccd8` | 02 Dic 2026 | Build — `eas.json` para subir a Play Store (pista interna de testers): perfil `production` (AAB, backend de producción, `autoIncrement`) y `preview` (APK). Nombre visible «Fleter». Falta: `eas init`, cargar las claves de Firebase/Google como variables de EAS y la key de Maps desde `app.config.js` (hoy sigue fija en `app.json`) |
-| _(este)_ | 02 Dic 2026 | Store — ícono, ícono adaptable y splash con el isotipo (antes eran los de ejemplo de Expo); `store/PLAY_STORE.md` con todo lo de Play Console (verificadores, versión, ficha, contenido de la app, seguridad de los datos, política de privacidad) + ícono 512, gráfico destacado 1024×500 y 5 capturas |
+| `0ea5f93` | 02 Dic 2026 | Store — ícono, ícono adaptable y splash con el isotipo (antes eran los de ejemplo de Expo); `store/PLAY_STORE.md` con todo lo de Play Console (verificadores, versión, ficha, contenido de la app, seguridad de los datos, política de privacidad) + ícono 512, gráfico destacado 1024×500 y 5 capturas |
+| _(este)_ | 08 Dic 2026 | Docs — `docs/ideas-diseno/BOTONES.md`: 11 ideas de botones con microinteracciones (spinner→check, mantener/deslizar para confirmar, sacudón en error, «Copiado», botón gris que explica por qué, menú +, switch con rebote…) adaptadas al sistema Fleter, con dónde va cada una y prioridad. Nada implementado |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
@@ -300,6 +301,8 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 ---
 
 ## Próximos Pasos por Fase
+
+> **Ideas de diseño pendientes:** microinteracciones de botones en `docs/ideas-diseno/BOTONES.md` (prioridad alta: botón gris que explica por qué, sacudón en error, «Copiado», spinner→check, deslizar para confirmar del conductor).
 
 ### Rediseño v2 "Fleter" (implementado — ver UXUI.md)
 - [x] UXUI.md + CLAUDE.md actualizados con el sistema v2
