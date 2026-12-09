@@ -59,6 +59,12 @@
           "color": "#E85D2A"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6ef03c34-a890-451b-9c27-c9d09fca2973"
+      }
+    },
+    "owner": "suavesuavitel"
   }
 }
