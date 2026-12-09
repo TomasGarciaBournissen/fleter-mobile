@@ -1,18 +1,18 @@
 # Graph Report - fleter-mobile  (2026-12-09)
 
 ## Corpus Check
-- 352 files · ~473,490 words
+- 353 files · ~473,640 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 110 file(s) not represented in the graph (top: .ttf 54, .csv 53, (none) 2)
-- WARNING: 110 of 517 files seen (21%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 110 of 518 files seen (21%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 4748 nodes · 9550 edges · 248 communities (207 shown, 41 thin omitted)
+- 4749 nodes · 9550 edges · 249 communities (207 shown, 42 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 611 edges (avg confidence: 0.9)
 - Token cost: 290,713 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `52249155`
+- Built from commit: `bc422fed`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -280,8 +280,8 @@
   docs/FLUJOS_MOBILE.md → src/utils/errores.js
 - `Kit de componentes compartidos (fase 0)` --semantically_similar_to--> `Componentes base src/components/ui`  [INFERRED] [semantically similar]
   docs/PLAN_MOBILE_PYME.md → CLAUDE.md
-- `9.5 Fase 3 — Empresa` --references--> `HojaParada()`  [INFERRED]
-  docs/ARQUITECTURA.md → src/components/empresa/HojaParada.js
+- `4.2 Contextos (`src/context/`)` --references--> `useTheme()`  [INFERRED]
+  docs/ARQUITECTURA.md → src/context/ThemeContext.js
 
 ## Import Cycles
 - None detected.
@@ -291,7 +291,7 @@
 - **Propuesta para desvincular sin cancelar viajes en curso** — issues_desvincular_cancela_viajes, issues_409_viaje_en_curso, issues_vista_previa_desvinculacion, issues_series_liberar, issues_estado_interrumpido [EXTRACTED 1.00]
 - **Pruebas de contrato de los pasos 1 a 4 del backend contra staging** — scripts_api_tests_organizaciones, scripts_api_tests_viajes, scripts_api_tests_series, docs_cambio_de_enfoque_pasos_backend, claude_staging_backend [INFERRED 0.95]
 
-## Communities (248 total, 41 thin omitted)
+## Communities (249 total, 42 thin omitted)
 
 ### Community 0 - "ViajeScreen.js"
 Cohesion: 0.07
@@ -1122,23 +1122,23 @@ Cohesion: 0.40
 Nodes (5): scripts, android, ios, start, web
 
 ## Knowledge Gaps
-- **89 isolated node(s):** `useMiEmpresa hook`, `GET /api/viajes/asignados`, `GET /api/viajes/disponibles`, `GET /api/viajes/:id`, `GET /api/viajes/:id/costo-acumulado` (+84 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2398 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **41 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **89 isolated node(s):** `FleteroStack`, `NODE_USE_ENV_PROXY=1 detrás de un proxy`, `useMiEmpresa hook`, `GET /api/viajes/asignados`, `GET /api/viajes/disponibles` (+84 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2399 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Issue #1: desvincular a un conductor cancela viajes en curso` connect `Ciclo del viaje interno (ASIGNADO a FINALIZADO)` to `viajes.mjs`, `Plan mobile PyME + conductores por fases (0 a 4)`, `Plan inicial del pivot a panel de empresa (backend)`, `series.mjs`, `react`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useThemedStyles()` (e.g. with `Toda pantalla en modo claro y oscuro` and `9.1 Principios y reglas fijas del plan`) actually correct?**
   _`useThemedStyles()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `useMiEmpresa hook`, `GET /api/viajes/asignados`, `GET /api/viajes/disponibles` to the rest of the system?**
+- **What connects `FleteroStack`, `NODE_USE_ENV_PROXY=1 detrás de un proxy`, `useMiEmpresa hook` to the rest of the system?**
   _89 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ViajeScreen.js` be split into smaller, more focused modules?**
   _Cohesion score 0.07133872416891285 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `ViajeScreen.js`, `Boton`, `GerenteStack.js`, `package.json`, `useTheme`, `ViajeActivoFleteroScreen.js`, `ref_context_themecontext`, `CrearViajeScreen.js`, `NuevoViajeScreen.js`, `formatPrecio`, `cliente/HistorialScreen.js`, `HojaParada.js`, `DisponiblesGerenteScreen.js`, `App.js`, `PerfilFleteroScreen.js`, `MiembroScreen.js`, `DisponiblesScreen.js`, `fletero/DetalleViajeScreen.js`, `useGpsViaje.js`, `ref_theme`, `LocationPickerModal.js`, `google.js`, `HistorialFleteroScreen.js`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useTheme()` (e.g. with `Toda pantalla en modo claro y oscuro` and `4.2 Contextos (`src/context/`)`) actually correct?**
   _`useTheme()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Boton` be split into smaller, more focused modules?**

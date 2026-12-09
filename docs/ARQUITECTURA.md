@@ -692,6 +692,7 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 
 | Fecha | Cambio |
 |---|---|
+| 09 dic 2026 | `app.config.js` nuevo: toma `app.json` y pone la key de Google Maps de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (`.env.*.local` o variables de EAS) en iOS y Android; sin la variable queda la de `app.json`. |
 | 09 dic 2026 | Suscripción de la empresa: `utils/suscripcion.js`, `components/empresa/AvisoSuscripcion.js`, `suscripcion` / `suspendida` en `EmpresaContext`, evento `organizacion:suscripcion_actualizada`, interceptor de `403 PYME_SUSPENDIDA` en `api.js`; botones de cargar, editar y reasignar grises con el motivo en Inicio, Viaje, Series, Lugares y Lugar; Nuevo viaje con pantalla de cuenta suspendida. Kit: `Boton` con `motivo` (el gris explica por qué; Nuevo viaje y Lugar dicen qué falta), `Campo` se sacude al aparecer el error, `sacudon.js` nuevo. Dependencia `expo-haptics`. |
 | 02 dic 2026 | Ícono, ícono adaptable y splash nuevos con el isotipo de Fleter (`assets/icon.png`, `adaptive-icon.png`, `splash-icon.png`; reemplazan los de ejemplo de Expo). Carpeta `store/` con la guía de Play Console (`PLAY_STORE.md`), ícono 512, gráfico destacado y capturas. |
 | 02 dic 2026 | `eas.json` nuevo (perfiles `preview` = APK interno y `production` = AAB para Play Store, versión remota con `autoIncrement`, backend de producción y `DEV_MODE` apagado; `submit` a la pista interna). Las claves de Firebase y Google van como variables de entorno de EAS, no en el repo. `app.json`: nombre visible «Fleter». |

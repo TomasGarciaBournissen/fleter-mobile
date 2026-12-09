@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1796789815.6383882,
-    "seen": 1796789829.9568975,
-    "ast_hash": "e6c412bda8bd0921122c86126d1255d1",
+    "mtime": 1796793907.195723,
+    "seen": 1796793910.5378761,
+    "ast_hash": "2267e03303d1c72591c8c7a5dbde2dd4",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1796789670.5978522,
-    "seen": 1796789829.9569006,
-    "ast_hash": "afe5789adf2ec4fa955b092c4b2b9ce5",
+    "mtime": 1796793907.1940975,
+    "seen": 1796793910.5378804,
+    "ast_hash": "bee2391ec753c68327884c3b7ff52fbd",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -2439,6 +2439,12 @@
     "mtime": 1796694710.7664309,
     "seen": 1796789829.9569254,
     "ast_hash": "be016f3dee326ad467bf75cd4a8c3c06",
+    "semantic_hash": ""
+  },
+  "app.config.js": {
+    "mtime": 1796793724.7282999,
+    "seen": 1796793910.5374112,
+    "ast_hash": "2458f62a4e1eeb1083e604597b9c90af",
     "semantic_hash": ""
   },
   "package-lock.json": {

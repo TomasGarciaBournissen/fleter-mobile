@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-09  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 115
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 116
 
 ---
 
@@ -110,7 +110,8 @@
 | `b8bccd8` | 02 Dic 2026 | Build — `eas.json` para subir a Play Store (pista interna de testers): perfil `production` (AAB, backend de producción, `autoIncrement`) y `preview` (APK). Nombre visible «Fleter». Falta: `eas init`, cargar las claves de Firebase/Google como variables de EAS y la key de Maps desde `app.config.js` (hoy sigue fija en `app.json`) |
 | `0ea5f93` | 02 Dic 2026 | Store — ícono, ícono adaptable y splash con el isotipo (antes eran los de ejemplo de Expo); `store/PLAY_STORE.md` con todo lo de Play Console (verificadores, versión, ficha, contenido de la app, seguridad de los datos, política de privacidad) + ícono 512, gráfico destacado 1024×500 y 5 capturas |
 | `5224915` | 08 Dic 2026 | Docs — `docs/ideas-diseno/BOTONES.md`: 11 ideas de botones con microinteracciones (spinner→check, mantener/deslizar para confirmar, sacudón en error, «Copiado», botón gris que explica por qué, menú +, switch con rebote…) adaptadas al sistema Fleter, con dónde va cada una y prioridad. Nada implementado |
-| _(este)_ | 09 Dic 2026 | Feat — suscripción de la empresa (backend 07-12): cartel «Te quedan N días de prueba» / «Tu prueba venció» / «Tu cuenta está suspendida» en Inicio (`AvisoSuscripcion`, `utils/suscripcion.js`); con la cuenta suspendida, cargar, editar, reasignar, series y lugares quedan grises con el motivo y Nuevo viaje muestra la pantalla de suspendida; `403 PYME_SUSPENDIDA` y `organizacion:suscripcion_actualizada` la actualizan al toque. Kit: `Boton` gris que explica por qué al tocarlo (`motivo`; Nuevo viaje y Lugar dicen qué falta) y `Campo` que se sacude con el error (`sacudon.js`, `expo-haptics`). Push: desasignado / desvinculado abre la lista, no el viaje. `/me` de staging trae `suscripcion` ✅; textos de los 8 casos probados |
+| `bc422fe` | 09 Dic 2026 | Feat — suscripción de la empresa (backend 07-12): cartel «Te quedan N días de prueba» / «Tu prueba venció» / «Tu cuenta está suspendida» en Inicio (`AvisoSuscripcion`, `utils/suscripcion.js`); con la cuenta suspendida, cargar, editar, reasignar, series y lugares quedan grises con el motivo y Nuevo viaje muestra la pantalla de suspendida; `403 PYME_SUSPENDIDA` y `organizacion:suscripcion_actualizada` la actualizan al toque. Kit: `Boton` gris que explica por qué al tocarlo (`motivo`; Nuevo viaje y Lugar dicen qué falta) y `Campo` que se sacude con el error (`sacudon.js`, `expo-haptics`). Push: desasignado / desvinculado abre la lista, no el viaje. `/me` de staging trae `suscripcion` ✅; textos de los 8 casos probados |
+| _(este)_ | 09 Dic 2026 | Config — `app.config.js`: la key de Google Maps sale de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (EAS / `.env`), ya no queda fija la vieja de `app.json` en los builds |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
