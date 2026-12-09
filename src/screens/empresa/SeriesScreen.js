@@ -8,6 +8,7 @@ import { listarSeries } from '../../services/viajesEmpresa';
 import { textoFrecuencia, desdeIso } from '../../utils/series';
 import { diaCorto } from '../../utils/fechas';
 import { mensajeDeError } from '../../utils/errores';
+import { MOTIVO_SUSPENDIDA } from '../../utils/suscripcion';
 import { Pantalla, Titulo, Seccion, Vacio, Nota, Boton, Pastilla } from '../../components/ui';
 import { textoMotivo } from '../../components/viaje/DatosViaje';
 import { nombreConductor, textoParadas } from '../../components/empresa/TarjetaViajeEmpresa';
@@ -33,7 +34,7 @@ export function recorridoSerie(serie) {
 export default function SeriesScreen({ navigation }) {
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
-  const { idOrg, puede } = useEmpresa();
+  const { idOrg, puede, suspendida } = useEmpresa();
   const [series, setSeries] = useState(null);
   const [error, setError] = useState('');
 
@@ -61,7 +62,7 @@ export default function SeriesScreen({ navigation }) {
   };
 
   return (
-    <Pantalla onVolver={() => navigation.goBack()} pie={puede('GESTIONAR_VIAJES') ? <Boton titulo="Cargar un viaje repetido" onPress={() => navigation.navigate('NuevoViaje')} /> : null}>
+    <Pantalla onVolver={() => navigation.goBack()} pie={puede('GESTIONAR_VIAJES') ? <Boton titulo="Cargar un viaje repetido" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('NuevoViaje')} /> : null}>
       <Titulo>Viajes repetidos</Titulo>
       {error ? <Nota tipo="error">{error}</Nota> : null}
       {series === null && !error ? <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} /> : null}

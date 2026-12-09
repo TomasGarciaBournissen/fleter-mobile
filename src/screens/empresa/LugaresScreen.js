@@ -5,13 +5,14 @@ import { useTheme } from '../../context/ThemeContext';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { listarLugares } from '../../services/empresa';
 import { mensajeDeError } from '../../utils/errores';
+import { MOTIVO_SUSPENDIDA } from '../../utils/suscripcion';
 import { Pantalla, Titulo, Bajada, Lista, Fila, Avatar, Vacio, Nota, Boton } from '../../components/ui';
 
 // Lugares guardados de la empresa: direcciones frecuentes con nombre, que se
 // eligen a un toque al cargar un viaje. El conductor nunca ve el nombre.
 export default function LugaresScreen({ navigation }) {
   const { colors } = useTheme();
-  const { idOrg, puede } = useEmpresa();
+  const { idOrg, puede, suspendida } = useEmpresa();
   const [lugares, setLugares] = useState(null);
   const [error, setError] = useState('');
 
@@ -20,7 +21,7 @@ export default function LugaresScreen({ navigation }) {
   }, [idOrg]));
 
   return (
-    <Pantalla onVolver={() => navigation.goBack()} pie={puede('GESTIONAR_VIAJES') ? <Boton titulo="Agregar un lugar" onPress={() => navigation.navigate('Lugar', {})} /> : null}>
+    <Pantalla onVolver={() => navigation.goBack()} pie={puede('GESTIONAR_VIAJES') ? <Boton titulo="Agregar un lugar" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('Lugar', {})} /> : null}>
       <Titulo>Lugares guardados</Titulo>
       <Bajada>Depósitos, sucursales y clientes de siempre. Al cargar un viaje los elegís sin escribir la dirección.</Bajada>
       {error ? <Nota tipo="error">{error}</Nota> : null}

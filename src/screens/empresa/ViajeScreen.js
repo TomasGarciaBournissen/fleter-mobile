@@ -16,6 +16,7 @@ import { pesos } from '../../utils/dinero';
 import { formatearPatente } from '../../utils/formularios';
 import { mensajeDeError } from '../../utils/errores';
 import { finVentanaInicio, inicioVentana } from '../../utils/ventana';
+import { MOTIVO_SUSPENDIDA } from '../../utils/suscripcion';
 import useEnVivo from '../../hooks/useEnVivo';
 import { Pantalla, Boton, Nota, Campo, HojaInferior, Avatar, Seccion } from '../../components/ui';
 import ChipEstado from '../../components/viaje/ChipEstado';
@@ -37,7 +38,7 @@ export default function ViajeScreen({ navigation, route }) {
   const { id } = route.params;
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
-  const { idOrg, recargar: recargarEmpresa, resolverRechazo, puede } = useEmpresa();
+  const { idOrg, recargar: recargarEmpresa, resolverRechazo, puede, suspendida } = useEmpresa();
   const { socket } = useSocket() ?? {};
   const [v, setV] = useState(null);
   const [error, setError] = useState('');
@@ -145,21 +146,21 @@ export default function ViajeScreen({ navigation, route }) {
   ) : programado ? (
     <>
       <View style={s.dosBotones}>
-        <View style={{ flex: 1 }}><Boton titulo="Editar" variante="borde" onPress={() => navigation.navigate('NuevoViaje', { editar: v })} /></View>
-        <View style={{ flex: 1 }}><Boton titulo="Reasignar" variante="borde" onPress={abrirConductores} /></View>
+        <View style={{ flex: 1 }}><Boton titulo="Editar" variante="borde" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('NuevoViaje', { editar: v })} /></View>
+        <View style={{ flex: 1 }}><Boton titulo="Reasignar" variante="borde" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={abrirConductores} /></View>
       </View>
       <Boton titulo="Cancelar el viaje" variante="fantasma" onPress={() => setHoja('cancelar')} />
     </>
   ) : v.estado === 'RECHAZADO' && new Date(v.fecha_programada) > new Date() ? (
     <>
-      <Boton titulo="Asignar a otro conductor" onPress={abrirConductores} />
-      <Boton titulo="Cargarlo de nuevo cambiando datos" variante="fantasma" onPress={() => navigation.navigate('NuevoViaje', { copiar: v })} />
+      <Boton titulo="Asignar a otro conductor" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={abrirConductores} />
+      <Boton titulo="Cargarlo de nuevo cambiando datos" variante="fantasma" deshabilitado={suspendida} onPress={() => navigation.navigate('NuevoViaje', { copiar: v })} />
     </>
   ) : v.estado === 'FINALIZADO' ? (
     <Boton titulo="Ver remito" variante="borde" cargando={accion === 'remito'} onPress={verRemito}
       icono={<MaterialCommunityIcons name="file-document-outline" size={20} color={colors.ink} />} />
   ) : final && gestiona ? (
-    <Boton titulo="Cargarlo de nuevo" variante="borde" onPress={() => navigation.navigate('NuevoViaje', { copiar: v })} />
+    <Boton titulo="Cargarlo de nuevo" variante="borde" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('NuevoViaje', { copiar: v })} />
   ) : null;
 
   return (

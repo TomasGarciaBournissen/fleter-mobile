@@ -58,7 +58,8 @@ export default function RootNavigator() {
     pendiente.current = null;
     const id = data?.id_viaje != null ? Number(data.id_viaje) : null;
     if (user.rol === 'CONDUCTOR') {
-      if (id) navRef.navigate('DetalleViaje', { id });
+      // Desasignado o desvinculado: ese viaje ya no es suyo, va a la lista
+      if (id && !['VIAJE_DESASIGNADO', 'DESVINCULADO'].includes(data?.tipo)) navRef.navigate('DetalleViaje', { id });
       else navRef.navigate('Pestanas', { screen: 'Viajes' });
     } else if (user.rol === 'CLIENTE' && user.organizacion) {
       if (id) navRef.navigate('Viaje', { id });

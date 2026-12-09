@@ -10,13 +10,14 @@ import { FRECUENCIAS, LETRAS_DIAS, DIAS_MAXIMOS_SERIE, diaSemanaIso, fechaIso, t
 import { diaCorto, cuandoLargo, hora, km, duracionHoras } from '../../utils/fechas';
 import { pesos } from '../../utils/dinero';
 import { mensajeDeError } from '../../utils/errores';
-import { Pantalla, Titulo, Bajada, Meta, Etiqueta, Pasos, Boton, Campo, Opcion, Nota, Enlace, HojaCalendario, HojaHora } from '../../components/ui';
+import { Pantalla, Titulo, Bajada, Meta, Etiqueta, Pasos, Boton, Campo, Opcion, Nota, Enlace, HojaCalendario, HojaHora, Vacio } from '../../components/ui';
 import DatosViaje from '../../components/viaje/DatosViaje';
 import { partirDireccion } from '../../components/viaje/Recorrido';
 import HojaParada from '../../components/empresa/HojaParada';
 import { ListaConductores } from '../../components/empresa/HojaConductor';
 import { nombreConductor } from '../../components/empresa/TarjetaViajeEmpresa';
 import { configPublica } from '../../services/configPublica';
+import AvisoSuscripcion from '../../components/empresa/AvisoSuscripcion';
 
 const PASOS = ['recorrido', 'cuándo', 'para qué', 'conductor'];
 const MAX_MOTIVO = 120;     // límites del backend (pedido del 20-10-2026)
@@ -56,7 +57,7 @@ const desdeViaje = (p) => ({ direccion: p.direccion, lat: Number(p.latitud), lng
 export default function NuevoViajeScreen({ navigation, route }) {
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
-  const { idOrg, recargar, puede } = useEmpresa();
+  const { idOrg, recargar, puede, suspendida } = useEmpresa();
   const editar = route.params?.editar ?? null;
   // `copiar`: cargar de nuevo un rechazado, vencido o cancelado con sus datos
   const base = editar ?? route.params?.copiar ?? null;
@@ -160,6 +161,12 @@ export default function NuevoViajeScreen({ navigation, route }) {
     : paso === 3 ? !!motivo.trim() && !!descripcion.trim()
     : paso === 4 ? !!conductor
     : true;
+  // Lo que falta, para el botón gris que explica por qué
+  const falta = paso === 1 ? (paradas.length ? 'Agregá el destino.' : 'Agregá el origen y el destino.')
+    : paso === 2 ? 'Elegí al menos un día de la semana.'
+    : paso === 3 ? (!motivo.trim() && !descripcion.trim() ? 'Completá el motivo y las indicaciones.' : !motivo.trim() ? 'Completá el motivo.' : 'Completá las indicaciones para el conductor.')
+    : paso === 4 ? 'Elegí el conductor.'
+    : null;
 
   const tituloBoton = revisando
     ? editar ? 'Guardar los cambios'
@@ -171,9 +178,20 @@ export default function NuevoViajeScreen({ navigation, route }) {
       titulo={tituloBoton}
       onPress={revisando ? confirmar : seguir}
       deshabilitado={revisando ? !estimacion : !puedeSeguir}
+      motivo={revisando ? undefined : falta}
       cargando={creando}
     />
   );
+
+  // Empresa suspendida: puede mirar, no cargar ni editar (el backend daría 403)
+  if (suspendida) {
+    return (
+      <Pantalla onVolver={navigation.canGoBack() ? () => navigation.goBack() : undefined}>
+        <Vacio icono="lock-outline" titulo={editar ? 'No se puede editar el viaje' : 'No se pueden cargar viajes'} texto="Mientras la cuenta esté suspendida, podés ver los viajes pero no cargar ni cambiar nada." />
+        <AvisoSuscripcion style={{ marginTop: 18 }} />
+      </Pantalla>
+    );
+  }
 
   return (
     <Pantalla onVolver={volver} pie={pie} pieConLinea>

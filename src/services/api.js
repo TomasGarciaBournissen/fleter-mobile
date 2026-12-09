@@ -23,5 +23,16 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
+// Empresa suspendida (API.md → «Suscripción de la PyME»): crear, editar o
+// reasignar da 403 PYME_SUSPENDIDA. EmpresaContext se entera acá y muestra el
+// cartel aunque la app todavía no supiera que estaba suspendida.
+const alSuspender = new Set();
+export function escucharSuspension(fn) { alSuspender.add(fn); return () => alSuspender.delete(fn); }
+api.interceptors.response.use(undefined, (err) => {
+  const d = err?.response?.data;
+  if (err?.response?.status === 403 && d?.codigo === 'PYME_SUSPENDIDA') alSuspender.forEach((fn) => fn(d));
+  return Promise.reject(err);
+});
+
 export { baseURL };
 export default api;

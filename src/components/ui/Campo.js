@@ -1,8 +1,9 @@
 import React, { useState, forwardRef } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet, Platform, Animated } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import { fonts } from '../../theme';
+import { useSacudonAlAparecer } from './sacudon';
 
 // Campo de formulario del DS v2: label visible arriba (nunca solo placeholder),
 // foco con borde naranja y halo, hint debajo y error pegado al campo.
@@ -11,6 +12,7 @@ import { fonts } from '../../theme';
 // `error`: texto → mensaje debajo; `true` → solo el borde rojo (cuando el
 // mensaje ya está en otro campo, como email + contraseña en el login).
 // `multiline`: caja de varias líneas (88 px) con el texto arriba.
+// Cuando aparece el error, la caja se sacude y el teléfono vibra.
 const Campo = forwardRef(function Campo(
   { label, opcional, hint, error, secreto, mono, icono, onPress, value, style, ...inputProps },
   ref,
@@ -19,6 +21,7 @@ const Campo = forwardRef(function Campo(
   const styles = useThemedStyles(createStyles);
   const [foco, setFoco] = useState(false);
   const [visible, setVisible] = useState(false);
+  const sacudon = useSacudonAlAparecer(!!error);
 
   // editable={false}: se ve como dato fijo, no como campo para escribir
   const fijo = inputProps.editable === false;
@@ -34,7 +37,7 @@ const Campo = forwardRef(function Campo(
           {label}{opcional ? <Text style={styles.opcional}> (opcional)</Text> : null}
         </Text>
       ) : null}
-      <View style={[styles.halo, foco && styles.haloFoco]}>
+      <Animated.View style={[styles.halo, foco && styles.haloFoco, sacudon]}>
         {onPress ? (
           <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={caja}>
             {icono ? <MaterialCommunityIcons name={icono} size={20} color={colors.ink3} /> : null}
@@ -67,7 +70,7 @@ const Campo = forwardRef(function Campo(
             ) : null}
           </View>
         )}
-      </View>
+      </Animated.View>
       {typeof error === 'string' && error ? (
         <View style={styles.errorFila} accessibilityLiveRegion="polite">
           <MaterialCommunityIcons name="alert-circle-outline" size={16} color={colors.errorInk} style={{ marginTop: 1 }} />

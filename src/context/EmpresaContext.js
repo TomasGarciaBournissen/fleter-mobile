@@ -12,6 +12,8 @@ import { hora } from '../utils/fechas';
 import { partirDireccion } from '../components/viaje/Recorrido';
 import { MIN_TARDE } from '../components/empresa/TablaParadas';
 import { permisosDe } from '../utils/permisos';
+import { suspendida as estaSuspendida } from '../utils/suscripcion';
+import { escucharSuspension } from '../services/api';
 
 // Estado compartido del lado de la empresa: qué organización es, si el usuario
 // es el dueño y qué permisos tiene (utils/permisos.js), y las alertas (pestaña Alertas y su contador en la barra).
@@ -136,6 +138,27 @@ export function EmpresaProvider({ children }) {
   }, [socket, idOrg, refrescarUsuario]);
   useEnVivo(EVENTOS_REST, recargar);
 
+  // Suscripción: viene en /me (organizacion.suscripcion). Si el admin la cambia
+  // llega por socket; si la app no sabía que estaba suspendida, se entera por
+  // el 403 PYME_SUSPENDIDA. En los dos casos se pisa al toque y se pide /me.
+  const [suscripcionVivo, setSuscripcionVivo] = useState(null);
+  useEffect(() => { setSuscripcionVivo(null); }, [organizacion]);
+  useEffect(() => {
+    if (!socket) return undefined;
+    const h = (d) => {
+      if (d?.id_organizacion != null && Number(d.id_organizacion) !== Number(idOrg)) return;
+      if (d?.suscripcion) setSuscripcionVivo(d.suscripcion);
+      refrescarUsuario().catch(() => {});
+    };
+    socket.on('organizacion:suscripcion_actualizada', h);
+    return () => socket.off('organizacion:suscripcion_actualizada', h);
+  }, [socket, idOrg, refrescarUsuario]);
+  useEffect(() => escucharSuspension((d) => {
+    setSuscripcionVivo((s) => d.suscripcion ?? { ...(s ?? organizacion?.suscripcion), puede_operar: false, motivo_suspension: d.motivo });
+  }), [organizacion]);
+  const suscripcion = suscripcionVivo ?? organizacion?.suscripcion ?? null;
+  const suspendida = estaSuspendida(suscripcion);
+
   // Alerta nueva guardada en el backend: entra arriba sin pedir la lista.
   // Al reconectar o volver a primer plano se pide la lista (useEnVivo).
   useEnVivo([], recargarAlertas);
@@ -241,8 +264,9 @@ export function EmpresaProvider({ children }) {
   const value = useMemo(() => ({
     idOrg, organizacion, esResponsable, esDueno, puede, sistemaNuevo, viajes, recargar,
     pendientes, ultimas, marcarVistas, resolverRechazo, recargarAlertas, masAlertas, hayMasAlertas, cargandoMas, contadorAlertas,
+    suscripcion, suspendida,
   }), [idOrg, organizacion, esResponsable, esDueno, puede, sistemaNuevo, viajes, recargar, pendientes, ultimas, marcarVistas, resolverRechazo,
-    recargarAlertas, masAlertas, hayMasAlertas, cargandoMas, contadorAlertas]);
+    recargarAlertas, masAlertas, hayMasAlertas, cargandoMas, contadorAlertas, suscripcion, suspendida]);
 
   return <EmpresaContext.Provider value={value}>{children}</EmpresaContext.Provider>;
 }

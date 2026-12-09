@@ -4,13 +4,14 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import { guardarLugar, borrarLugar } from '../../services/empresa';
 import { mensajeDeError } from '../../utils/errores';
 import { Pantalla, Titulo, Campo, Boton, Nota, HojaInferior } from '../../components/ui';
+import { MOTIVO_SUSPENDIDA } from '../../utils/suscripcion';
 import HojaParada from '../../components/empresa/HojaParada';
 
 // Crear o editar un lugar guardado: nombre (único en la empresa) y dirección
 // elegida con la búsqueda. Borrarlo es lógico: los viajes que lo usaron no cambian.
 export default function LugarScreen({ navigation, route }) {
   const lugar = route.params?.lugar ?? null;
-  const { idOrg } = useEmpresa();
+  const { idOrg, suspendida } = useEmpresa();
   const [nombre, setNombre] = useState(lugar?.nombre ?? '');
   const [ubicacion, setUbicacion] = useState(lugar ? { direccion: lugar.direccion, lat: Number(lugar.lat), lng: Number(lugar.lng) } : null);
   const [hoja, setHoja] = useState(null); // 'direccion' | 'borrar'
@@ -47,7 +48,8 @@ export default function LugarScreen({ navigation, route }) {
 
   const pie = (
     <>
-      <Boton titulo={lugar ? 'Guardar los cambios' : 'Guardar el lugar'} onPress={guardar} cargando={accion === 'guardar'} deshabilitado={!nombre.trim() || !ubicacion} />
+      <Boton titulo={lugar ? 'Guardar los cambios' : 'Guardar el lugar'} onPress={guardar} cargando={accion === 'guardar'} deshabilitado={suspendida || !nombre.trim() || !ubicacion}
+        motivo={suspendida ? MOTIVO_SUSPENDIDA : !nombre.trim() ? 'Ponele un nombre al lugar.' : 'Elegí la dirección.'} />
       {lugar ? <Boton titulo="Borrar el lugar" variante="fantasma" onPress={() => setHoja('borrar')} /> : null}
     </>
   );

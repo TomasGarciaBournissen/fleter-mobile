@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Se actualiza en el mismo commit que cualquier cambio de código que agregue, borre o
 > cambie la responsabilidad de un archivo, un endpoint, un evento o un flujo (regla en `CLAUDE.md`).
-> Última actualización: 2 dic 2026 · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
+> Última actualización: 9 dic 2026 · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
 >
 > Otros documentos: `PROGRESO.md` (estado y commits), `ISSUES.md` (problemas abiertos con el backend),
 > `docs/FLUJOS_MOBILE.md` (resumen para el review), `UXUI.md` (sistema de diseño), `API.md` del backend
@@ -150,6 +150,10 @@ solo cuando está conectado (en `disconnect` vuelve a `null`). Lo consumen `useE
   `sistemaNuevo` (el backend manda `es_dueno` / `mis_permisos`). `esResponsable` queda como alias de `esDueno`.
   Sin `VER_VIAJES` no pide la lista de viajes (daría 403). Escucha `organizacion:permisos_actualizados` y vuelve a
   pedir `/me`: los permisos nuevos, la propiedad o `{ miembro: false }` (sin empresa → onboarding) se ven al instante.
+- `suscripcion` y `suspendida` (API.md → «Suscripción de la PyME»): salen de `organizacion.suscripcion` de `/me`; se pisan
+  al instante con `organizacion:suscripcion_actualizada` (y se vuelve a pedir `/me`) o con un `403 PYME_SUSPENDIDA`
+  (lo avisa `api.js`). Suspendida = puede ver todo; cargar, editar, reasignar, series y lugares quedan grises con el
+  motivo (`MOTIVO_SUSPENDIDA`) y Nuevo viaje muestra la pantalla de cuenta suspendida. Cancelar sigue andando.
 - `viajes` + `recargar()`: la lista de viajes de la empresa (`GET /organizaciones/:id/viajes`), que se vuelve a
   pedir con los eventos del viaje (`useEnVivo`), al reconectar y al volver al frente. Inicio y Más la leen de acá.
 - `pendientes` («Para resolver», contador de la pestaña Alertas): se **deriva del REST**, así sobrevive a cortes y
@@ -201,6 +205,8 @@ Toda llamada al backend o a Firebase pasa por acá. Cada función tiene su rama 
 desarrollo (`__DEV__`) usa staging y en un build de producción usa el backend de producción
 (`https://nombre-proyecto-back-production.up.railway.app`). Ya no cae a `http://localhost:3000`. Un interceptor pide el
 ID token de Firebase en **cada** request (`getIdToken()`; Firebase lo renueva solo) y lo manda como `Bearer`.
+Otro interceptor, de respuesta, avisa a quien se anotó con `escucharSuspension(fn)` cuando llega un `403` con
+`codigo: "PYME_SUSPENDIDA"` (lo usa `EmpresaContext`).
 
 **`firebase.js`** — Inicializa Firebase con las variables `EXPO_PUBLIC_FIREBASE_*` (sin clave usa una falsa para
 arrancar y avisa en consola). La sesión usa `persistenciaSesion`; en DEV queda en memoria.
@@ -313,6 +319,7 @@ y no emite (pendiente).
 | `fechas.js` | Formatos es-AR: `hora` (14:30), `diaCorto` (mié 22 oct), `cuando` (Hoy, 14:30), `cuandoLargo` (Hoy / Mañana / Ayer, mié 28 oct, 09:00), `mesAnio`, `mesAlta`, `duracionMin`/`duracionHoras` (1 h 20 min), `transcurrido` (cronómetro), `km`. Lo que falta devuelve «A confirmar». |
 | `formularios.js` | Formato al tipear y limpieza para la API: DNI, CUIT, código de invitación (XXXXX-XXXXX), patente (AE 421 KL), email, fecha corta. El backend vuelve a validar. |
 | `errores.js` | `mensajeDeError(err, porDefecto)`: traduce códigos de Firebase y mensajes del backend a texto en voseo. Los `400`, `403`, `409` y `429` del backend se muestran tal cual (vienen en castellano: validaciones, «Ya tenés un viaje en curso», «Probá de nuevo en 40 segundos»); algunos se reescriben (viaje cerrado por la empresa o automáticamente, `Acceso denegado`). `503` → «Fleter no está disponible». Ninguna pantalla muestra códigos técnicos. |
+| `suscripcion.js` | Suscripción de la empresa: `suspendida(s)`, `MOTIVO_SUSPENDIDA` (lo que dice un botón gris por la suspensión) y `cartelSuscripcion(s)` → `{ tipo, texto }`: «Te quedan N días de prueba (hasta el …)», «Tu prueba venció. Podés seguir … hasta el …» (gracia), «Tu cuenta está suspendida. …» según `motivo_suspension`; `null` si no hay aviso. El backend decide cuándo avisar (`aviso`). |
 | `ventana.js` | Ventana de inicio de referencia (−60 / +90 min de `fecha_programada`). Solo para mostrar (ISSUES #3). |
 | `dinero.js` | `pesos(v)`: precio es-AR ($12.500, sin decimales). Solo del lado de la empresa (fase 3); el conductor nunca ve precios. |
 | `series.js` | Viajes repetidos (fase 3): `FRECUENCIAS`, `LETRAS_DIAS`, `DIAS_MAXIMOS_SERIE` (30), `textoFrecuencia(serie)` («Lun, mié y vie a las 07:00»), `etiquetaFrecuencia(serie)` (marca corta de las cards: «Diario», «L, M y V»), `contarViajes(...)` (aviso previo; el número real lo da el backend), `fechaIso`/`desdeIso`, `diaSemanaIso` (1 = lunes). |
@@ -324,8 +331,9 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 | Componente | Para qué |
 |---|---|
 | `Pantalla` | Esqueleto de toda pantalla: zona segura, barra de estado del tema, scroll, botón de volver (`onVolver`), algo a la derecha (`derecha`), pie fijo para la acción principal (`pie`, `pieConLinea`), `refreshControl`. |
-| `Boton` | Variantes `primario` (naranja, texto en tinta; uno por vista), `borde`, `fantasma`, `peligro`. Props `cargando`, `deshabilitado`, `icono`. |
-| `Campo` | Campo con label arriba, foco naranja con halo, `hint`, `error` (texto o `true` para solo marcar el borde), `secreto` (ojito), `mono` (solo con valor cargado), `icono`, y modo selector con `onPress`. Con `editable={false}` se ve como dato fijo (fondo `surface2`). |
+| `Boton` | Variantes `primario` (naranja, texto en tinta; uno por vista), `borde`, `fantasma`, `peligro`. Props `cargando`, `deshabilitado`, `icono`. `motivo`: con `deshabilitado`, el botón gris **se puede tocar** y explica por qué (se sacude, vibra y muestra el motivo en gris debajo; se esconde si el motivo cambia). |
+| `Campo` | Campo con label arriba, foco naranja con halo, `hint`, `error` (texto o `true` para solo marcar el borde), `secreto` (ojito), `mono` (solo con valor cargado), `icono`, y modo selector con `onPress`. Con `editable={false}` se ve como dato fijo (fondo `surface2`). Cuando aparece el error, la caja se sacude y el teléfono vibra. |
+| `sacudon.js` | `useSacudon()` → `{ estilo, sacudir(tipo) }` (300 ms de lado a lado + vibración con `expo-haptics`), `useSacudonAlAparecer(valor)` y `vibrar(tipo)`. Con «Reducir movimiento» solo vibra. No se exporta en `index.js`: lo usan `Boton` y `Campo`. |
 | `CampoCodigo` | Código de invitación grande, se formatea solo y tiene botón «Pegar». |
 | `Opcion` | Tarjeta de opción única (tipo de cuenta, tipo de vehículo). |
 | `HojaInferior` | Hoja desde abajo para elegir o confirmar algo que no se deshace. En iOS sube con el teclado (`KeyboardAvoidingView`) y no pasa del 90 % de la pantalla; el contenido largo lleva su propio `ScrollView`. `alta` la fija en ese 90 % (hojas con un campo: el campo arriba, la lista estirada debajo) y `cerrarConFondo={false}` hace que tocar afuera solo baje el teclado. |
@@ -352,6 +360,7 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 |---|---|
 | `TarjetaViajeEmpresa` | Card de viaje de la empresa con los **9 datos y el precio** (`pesos()`, el real si terminó): estado, ID, cuándo, conductor y vehículo, marca del viaje repetido si es de una serie, y una línea con origen → destino, paradas, condiciones, distancia, tiempo y motivo si terminó sin hacerse. `conTabla` cambia la línea por la `TablaParadas` (viaje en curso del Inicio). Exporta `nombreConductor`, `textoParadas`, `resumenViaje`. |
 | `TablaParadas` | Tabla Parada / Estim. / Real del viaje en curso: hechas en verde, la próxima resaltada con la llegada estimada del socket (`eta`), llegada tarde en ámbar según `diferencia_min` del backend. Exporta `tituloParada(p)` (la empresa ve el **nombre del lugar guardado**; el conductor nunca), `paradaActual(v)`, `MIN_DEMORA` (5) y `MIN_TARDE` (10). |
+| `AvisoSuscripcion` | Cartel de la suscripción con `cartelSuscripcion()`: ámbar si quedan pocos días o está en gracia, rojo si está suspendida; nada si no hay aviso. En Inicio y en la pantalla de cuenta suspendida de Nuevo viaje. |
 | `HojaConductor` | `ListaConductores`: conductores para elegir; el que no tiene vehículos cargados queda visible y apagado, con el motivo (`aptitud`). Sin condiciones: cualquier vehículo propio sirve. `resumenConductor` muestra vehículo y tipo. La hoja la usan reasignar y «Asignar a otro». |
 | `ElegirPermisos` | Casillas de permisos (`Opcion` con `multiple`). Marcar «Cargar y cambiar viajes» marca «Ver viajes»; desmarcar «Ver viajes» saca también el otro. Lo usan Invitar y Miembro. |
 | `HojaParada` | Elegir una dirección, en **pantalla completa** (`Modal` `fullScreen`; antes era una hoja de abajo y en iPhone el teclado la tapaba): título y **X** para cerrar arriba (tocar afuera no existe), el campo de búsqueda con Places (`direcciones.js`) debajo, y los lugares guardados como chips. Tocar una sugerencia o un lugar **no cierra**: la marca debajo del campo con **«Usar esta dirección»** para confirmar (baja el teclado para que se vea). «Buscar» del teclado marca la primera sugerencia. Devuelve `{ direccion, lat, lng, id_lugar?, nombre? }`. Reemplaza a `LocationPickerModal` en lo nuevo. |
@@ -549,6 +558,7 @@ la alerta desaparece sola.
 | `mapa:actualizar`, `eta:actualizar`, `alerta:desvio`, `alerta:parada`, `ruta:recalculada`, `parada:salida_detectada` | servidor → empresa | Viaje (seguimiento), Inicio (llegada), EmpresaContext («Hoy») |
 | `eta:actualizar`, `alerta:desvio`, `ruta:recalculada`, `viaje:por_vencer` | servidor → conductor (sala personal) | Activo: «Llegás en ~N min», aviso de desvío, ruta nueva en el mapa, aviso de vencimiento |
 | `alerta:nueva`, `viaje:por_vencer` | servidor → empresa | EmpresaContext (historial de alertas, refetch) |
+| `organizacion:suscripcion_actualizada` `{ id_organizacion, suscripcion }` | servidor → sala de viajes de la empresa | EmpresaContext (pisa la suscripción y vuelve a pedir `/me`) |
 | `organizacion:permisos_actualizados` `{ id_organizacion, es_dueno, permisos }` o `{ miembro: false }` | servidor → la persona afectada | EmpresaContext (vuelve a pedir `/me`). Sin `VER_VIAJES` el backend deja de mandarle los eventos de viajes. |
 
 ## 7. Reglas para escribir código nuevo
@@ -682,6 +692,7 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 
 | Fecha | Cambio |
 |---|---|
+| 09 dic 2026 | Suscripción de la empresa: `utils/suscripcion.js`, `components/empresa/AvisoSuscripcion.js`, `suscripcion` / `suspendida` en `EmpresaContext`, evento `organizacion:suscripcion_actualizada`, interceptor de `403 PYME_SUSPENDIDA` en `api.js`; botones de cargar, editar y reasignar grises con el motivo en Inicio, Viaje, Series, Lugares y Lugar; Nuevo viaje con pantalla de cuenta suspendida. Kit: `Boton` con `motivo` (el gris explica por qué; Nuevo viaje y Lugar dicen qué falta), `Campo` se sacude al aparecer el error, `sacudon.js` nuevo. Dependencia `expo-haptics`. |
 | 02 dic 2026 | Ícono, ícono adaptable y splash nuevos con el isotipo de Fleter (`assets/icon.png`, `adaptive-icon.png`, `splash-icon.png`; reemplazan los de ejemplo de Expo). Carpeta `store/` con la guía de Play Console (`PLAY_STORE.md`), ícono 512, gráfico destacado y capturas. |
 | 02 dic 2026 | `eas.json` nuevo (perfiles `preview` = APK interno y `production` = AAB para Play Store, versión remota con `autoIncrement`, backend de producción y `DEV_MODE` apagado; `submit` a la pista interna). Las claves de Firebase y Google van como variables de entorno de EAS, no en el repo. `app.json`: nombre visible «Fleter». |
 | 30 nov 2026 | `app.json`: `android.package` y `ios.bundleIdentifier` pasan a `com.fleter.app` (Firebase de fleter-staging registra las apps con ese identificador). |

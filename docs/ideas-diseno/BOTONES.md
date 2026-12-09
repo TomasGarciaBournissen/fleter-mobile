@@ -1,6 +1,6 @@
 # Ideas de diseño — botones con microinteracciones
 
-> Estado: **ideas, nada implementado todavía.**
+> Estado: **hechas la 4 (sacudón en `Campo` y en el botón gris) y la 8 (`Boton` con `motivo`) el 9 dic 2026.** La 7 («Copiado») ya existía en Invitar. El resto, ideas.
 > Fuente: video «11 app buttons that don't feel like AI slop» (@arshan.adili), 8 dic 2026.
 > Referencia visual: `botones-referencia.jpg` (en esta carpeta).
 

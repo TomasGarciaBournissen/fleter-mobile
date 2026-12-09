@@ -11,6 +11,8 @@ import { pesos } from '../../utils/dinero';
 import { vivoDeEjemplo } from '../../services/viajesEmpresa';
 import { Pantalla, Titulo, Meta, Seccion, Vacio, Boton } from '../../components/ui';
 import TarjetaViajeEmpresa from '../../components/empresa/TarjetaViajeEmpresa';
+import AvisoSuscripcion from '../../components/empresa/AvisoSuscripcion';
+import { MOTIVO_SUSPENDIDA } from '../../utils/suscripcion';
 
 const esHoy = (iso) => new Date(iso).toDateString() === new Date().toDateString();
 const NO_SUMAN = ['RECHAZADO', 'VENCIDO', 'CANCELADO'];
@@ -21,7 +23,7 @@ const NO_SUMAN = ['RECHAZADO', 'VENCIDO', 'CANCELADO'];
 export default function InicioScreen({ navigation }) {
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
-  const { organizacion, viajes, recargar, puede } = useEmpresa();
+  const { organizacion, viajes, recargar, puede, suspendida } = useEmpresa();
   const { socket } = useSocket() ?? {};
   const [refrescando, setRefrescando] = useState(false);
   const [etas, setEtas] = useState({});
@@ -52,6 +54,7 @@ export default function InicioScreen({ navigation }) {
     <Pantalla edges={['top']} refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.accent} />}>
       <Meta style={{ marginTop: 6 }}>{organizacion?.nombre}</Meta>
       <Titulo chico style={{ marginTop: 2 }}>Hoy, {hoyTexto}</Titulo>
+      <AvisoSuscripcion style={{ marginTop: 14 }} />
 
       {!puede('VER_VIAJES') ? (
         <Vacio icono="lock-outline" titulo="Todavía no ves los viajes" texto="El dueño de la empresa elige qué puede hacer cada persona del equipo. Pedile el permiso «Ver viajes»." />
@@ -87,7 +90,7 @@ export default function InicioScreen({ navigation }) {
 
           {!enCurso.length && !proximos.length && !terminados.length ? (
             <Vacio icono="calendar-blank-outline" titulo="Hoy no hay viajes" texto={puede('GESTIONAR_VIAJES') ? 'Cargá uno y asignáselo a un conductor: lo vas a poder seguir acá en vivo.' : 'Cuando el equipo cargue uno, lo vas a poder seguir acá en vivo.'}>
-              {puede('GESTIONAR_VIAJES') ? <View style={{ marginTop: 18, alignSelf: 'stretch' }}><Boton titulo="Cargar un viaje" onPress={() => navigation.navigate('NuevoViaje')} /></View> : null}
+              {puede('GESTIONAR_VIAJES') ? <View style={{ marginTop: 18, alignSelf: 'stretch' }}><Boton titulo="Cargar un viaje" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('NuevoViaje')} /></View> : null}
             </Vacio>
           ) : null}
         </>
