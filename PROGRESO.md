@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-10  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 119
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 120
 
 ---
 
@@ -114,7 +114,8 @@
 | `6ed2853` | 09 Dic 2026 | Config — `app.config.js`: la key de Google Maps sale de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (EAS / `.env`), ya no queda fija la vieja de `app.json` en los builds |
 | `b2e3b26` | 09 Dic 2026 | Config — proyecto de EAS nuevo `@suavesuavitel/fleter-mobile` (`extra.eas.projectId` en `app.json`, lo usan las push). Variables de `production` en EAS: API de producción, `DEV_MODE=false`, key de Maps/Places de producción. Falta el `firebaseConfig` de `fleter-prod` |
 | `bbfcc75` | 09 Dic 2026 | Build — primer AAB de producción armado en EAS (`@suavesuavitel/fleter-mobile`, versionCode 3, build `fef5f375`) con Firebase `fleter-prod`, API de producción y key de Maps de producción. Keystore nuevo en EAS: SHA-1 `FB:02:A8:CC:F6:45:A2:38:E6:2C:8B:F1:28:DD:C5:03:4F:B9:43:A5` (para Firebase / login con Google) |
-| _(este)_ | 10 Dic 2026 | Config — identificador de la app pasa a `ar.com.fleter` (Android e iOS): la app de Play Console exige ese paquete y rechazó el AAB con `com.fleter.app`. Build nuevo `885898a3` con keystore nuevo: SHA-1 `FD:D0:8E:53:67:3B:C1:0C:38:B8:C5:04:C0:BA:A7:CA:DC:C1:76:D3`. Hay que cargar el paquete y la SHA-1 en Firebase `fleter-prod` y en la restricción de la key de Maps |
+| `583ea51` | 10 Dic 2026 | Config — identificador de la app pasa a `ar.com.fleter` (Android e iOS): la app de Play Console exige ese paquete y rechazó el AAB con `com.fleter.app`. Build nuevo `885898a3` (firmado con otra clave, Play lo rechazó). Se rearmó como `9df20da3` con la clave de subida que Play ya tenía registrada: SHA-1 `FB:02:A8:CC:F6:45:A2:38:E6:2C:8B:F1:28:DD:C5:03:4F:B9:43:A5`. Hay que cargar el paquete y la SHA-1 en Firebase `fleter-prod` y en la restricción de la key de Maps |
+| _(este)_ | 10 Dic 2026 | Config — `ar.com.fleter` pasa a firmar con la clave de subida original (SHA-1 `FB:02…`), la que Play registró con el primer AAB. Nuevo build `9df20da3` (versionCode 3). |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
