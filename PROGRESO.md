@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-10  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 120
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 121
 
 ---
 
@@ -115,7 +115,8 @@
 | `b2e3b26` | 09 Dic 2026 | Config — proyecto de EAS nuevo `@suavesuavitel/fleter-mobile` (`extra.eas.projectId` en `app.json`, lo usan las push). Variables de `production` en EAS: API de producción, `DEV_MODE=false`, key de Maps/Places de producción. Falta el `firebaseConfig` de `fleter-prod` |
 | `bbfcc75` | 09 Dic 2026 | Build — primer AAB de producción armado en EAS (`@suavesuavitel/fleter-mobile`, versionCode 3, build `fef5f375`) con Firebase `fleter-prod`, API de producción y key de Maps de producción. Keystore nuevo en EAS: SHA-1 `FB:02:A8:CC:F6:45:A2:38:E6:2C:8B:F1:28:DD:C5:03:4F:B9:43:A5` (para Firebase / login con Google) |
 | `583ea51` | 10 Dic 2026 | Config — identificador de la app pasa a `ar.com.fleter` (Android e iOS): la app de Play Console exige ese paquete y rechazó el AAB con `com.fleter.app`. Build nuevo `885898a3` (firmado con otra clave, Play lo rechazó). Se rearmó como `9df20da3` con la clave de subida que Play ya tenía registrada: SHA-1 `FB:02:A8:CC:F6:45:A2:38:E6:2C:8B:F1:28:DD:C5:03:4F:B9:43:A5`. Hay que cargar el paquete y la SHA-1 en Firebase `fleter-prod` y en la restricción de la key de Maps |
-| _(este)_ | 10 Dic 2026 | Config — `ar.com.fleter` pasa a firmar con la clave de subida original (SHA-1 `FB:02…`), la que Play registró con el primer AAB. Nuevo build `9df20da3` (versionCode 3). |
+| `1465131` | 10 Dic 2026 | Config — `ar.com.fleter` pasa a firmar con la clave de subida original (SHA-1 `FB:02…`), la que Play registró con el primer AAB. Nuevo build `9df20da3` (versionCode 3). |
+| _(este)_ | 10 Dic 2026 | Play — versión 3 (1.0.0) publicada en prueba interna. Clave de firma de apps de Google Play: SHA-1 `2C:79:C5:5D:C5:9F:67:89:A5:BF:A8:B4:CE:BB:86:7D:48:40:F9:60`, SHA-256 `B8:F5:0A:E4:21:5B:CA:5C:70:05:E9:24:F5:8B:B2:37:CA:B0:7A:3F:23:DC:B2:D7:2B:D6:22:A4:AD:D4:6E:49` (pasar a Samuel junto con la de subida `FB:02…` para Firebase `fleter-prod` y la key de Maps). |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
