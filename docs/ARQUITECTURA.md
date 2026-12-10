@@ -109,7 +109,7 @@ Firebase ni el backend: cada servicio devuelve datos de ejemplo, el login entra 
 «conductor» o «martin» entra como conductor) y el GPS usa una posición fija. Apagado por defecto desde el 15 nov
 2026: un build sin `.env` va contra Firebase y el backend reales, nunca con usuarios de prueba.
 
-**`app.json` / `package.json`** — Configuración de Expo (permisos de ubicación, ícono, splash, plugin de notificaciones) y dependencias. Identificador de la app: `com.fleter.app` en Android (`android.package`) y en iOS (`ios.bundleIdentifier`; antes `com.movix.fletermobile`).
+**`app.json` / `package.json`** — Configuración de Expo (permisos de ubicación, ícono, splash, plugin de notificaciones) y dependencias. Identificador de la app: `ar.com.fleter` en Android (`android.package`) y en iOS (`ios.bundleIdentifier`; antes `com.movix.fletermobile`).
 `package.json` redirige `@react-native-firebase/*` a `src/mocks/` para que el código heredado compile en web.
 
 **`src/theme.js`** — Única fuente de colores. `palettes.light` y `palettes.dark` tienen las mismas claves:
@@ -692,6 +692,7 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 
 | Fecha | Cambio |
 |---|---|
+| 10 dic 2026 | `app.json`: `android.package` y `ios.bundleIdentifier` pasan a `ar.com.fleter` (la app de Play Console ya tenía fijado ese paquete). Proyecto de EAS `@suavesuavitel/fleter-mobile` (`extra.eas.projectId`, `owner`). |
 | 09 dic 2026 | `app.config.js` nuevo: toma `app.json` y pone la key de Google Maps de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (`.env.*.local` o variables de EAS) en iOS y Android; sin la variable queda la de `app.json`. |
 | 09 dic 2026 | Suscripción de la empresa: `utils/suscripcion.js`, `components/empresa/AvisoSuscripcion.js`, `suscripcion` / `suspendida` en `EmpresaContext`, evento `organizacion:suscripcion_actualizada`, interceptor de `403 PYME_SUSPENDIDA` en `api.js`; botones de cargar, editar y reasignar grises con el motivo en Inicio, Viaje, Series, Lugares y Lugar; Nuevo viaje con pantalla de cuenta suspendida. Kit: `Boton` con `motivo` (el gris explica por qué; Nuevo viaje y Lugar dicen qué falta), `Campo` se sacude al aparecer el error, `sacudon.js` nuevo. Dependencia `expo-haptics`. |
 | 02 dic 2026 | Ícono, ícono adaptable y splash nuevos con el isotipo de Fleter (`assets/icon.png`, `adaptive-icon.png`, `splash-icon.png`; reemplazan los de ejemplo de Expo). Carpeta `store/` con la guía de Play Console (`PLAY_STORE.md`), ícono 512, gráfico destacado y capturas. |

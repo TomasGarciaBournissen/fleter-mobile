@@ -1,18 +1,18 @@
-# Graph Report - fleter-mobile  (2026-12-09)
+# Graph Report - fleter-mobile  (2026-12-10)
 
 ## Corpus Check
-- 353 files · ~473,640 words
+- 353 files · ~473,837 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 110 file(s) not represented in the graph (top: .ttf 54, .csv 53, (none) 2)
 - WARNING: 110 of 518 files seen (21%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 4749 nodes · 9550 edges · 249 communities (207 shown, 42 thin omitted)
+- 4753 nodes · 9554 edges · 255 communities (206 shown, 49 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 611 edges (avg confidence: 0.9)
 - Token cost: 290,713 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bc422fed`
+- Built from commit: `bbfcc75e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,7 +29,7 @@
 - Config Expo app.json
 - mockEmpresa.js
 - Plan mobile PyME + conductores por fases (0 a 4)
-- ViajeActivoFleteroScreen.js
+- ViajeActivoGerenteScreen.js
 - Plan inicial del pivot a panel de empresa (backend)
 - carga.mjs
 - Endpoints viajes legacy
@@ -57,7 +57,7 @@
 - formatPrecio
 - test_sync_brand_to_tokens.py
 - icon/generate.py
-- argparse
+- generate-slide.py
 - cliente/HistorialScreen.js
 - Seguridad de tokens
 - gray
@@ -77,7 +77,7 @@
 - TestTokenizer
 - slide_search_core.py
 - App.js
-- firebase
+- expo-secure-store
 - Form & Input Components
 - Tailwind CSS Responsive Design
 - ClickHouse Analytics Patterns
@@ -171,7 +171,7 @@
 - inject-brand-context.cjs
 - Brand
 - CIP Design Style Guide
-- main
+- format_ascii_box
 - cip/generate.py
 - Package Manager Setup
 - Slide Strategies
@@ -185,7 +185,7 @@
 - 6. Endpoints y eventos que usa la app
 - BM25
 - Pedidos del mobile al backend
-- HojaParada.js
+- conductor/DetalleViajeScreen.js
 - code-reviewer.md
 - Checkpoint Command
 - Eval Command
@@ -210,9 +210,9 @@
 - radius
 - lg
 - sm
-- MiembroScreen.js
-- search
-- api.js
+- subprocess
+- AlertasScreen.js
+- AuthContext.js
 - padding-y
 - xl
 - none
@@ -241,23 +241,28 @@
 - test_skill_script_paths.py
 - browser
 - fletero/DetalleViajeScreen.js
-- BM25
+- render-html.py
 - TestStyleTaxonomy
 - Fleter Mobile — Flujos del código (para el review)
 - datos-demo.mjs
-- logo/core.py
+- cip/core.py
 - useGpsViaje.js
-- _normalize
-- 4.4 Servicios (`src/services/`)
+- BM25
+- viajesConductor.js
 - ref_theme
-- LocationPickerModal.js
-- push.js
+- HomeScreen.js
+- dependencies
 - LEEME.md
-- _row_identities
+- logo/search.py
 - RootNavigator.js
-- google.js
+- expo-web-browser
 - scripts
-- TestNativeDesktopStackFreshness
+- split_values
+- expo-crypto@~15.0.9
+- expo-device
+- @react-native-community/datetimepicker
+- react-native-maps
+- socket.io-client
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 124 edges
@@ -274,14 +279,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `5.6 Tiempo real` --references--> `useEnVivo()`  [INFERRED]
   docs/ARQUITECTURA.md → src/hooks/useEnVivo.js
+- `9.4 Fase 2 — Conductor (pestañas Viajes, Historial, Perfil)` --references--> `rechazarViaje()`  [INFERRED]
+  docs/ARQUITECTURA.md → src/services/viajesConductor.js
 - `Ciclo del viaje` --references--> `ViajeTerminadoScreen()`  [INFERRED]
   docs/FLUJOS_MOBILE.md → src/screens/conductor/ViajeTerminadoScreen.js
 - `5. Piezas compartidas` --references--> `mensajeDeError()`  [INFERRED]
   docs/FLUJOS_MOBILE.md → src/utils/errores.js
 - `Kit de componentes compartidos (fase 0)` --semantically_similar_to--> `Componentes base src/components/ui`  [INFERRED] [semantically similar]
   docs/PLAN_MOBILE_PYME.md → CLAUDE.md
-- `4.2 Contextos (`src/context/`)` --references--> `useTheme()`  [INFERRED]
-  docs/ARQUITECTURA.md → src/context/ThemeContext.js
 
 ## Import Cycles
 - None detected.
@@ -291,15 +296,15 @@
 - **Propuesta para desvincular sin cancelar viajes en curso** — issues_desvincular_cancela_viajes, issues_409_viaje_en_curso, issues_vista_previa_desvinculacion, issues_series_liberar, issues_estado_interrumpido [EXTRACTED 1.00]
 - **Pruebas de contrato de los pasos 1 a 4 del backend contra staging** — scripts_api_tests_organizaciones, scripts_api_tests_viajes, scripts_api_tests_series, docs_cambio_de_enfoque_pasos_backend, claude_staging_backend [INFERRED 0.95]
 
-## Communities (249 total, 42 thin omitted)
+## Communities (255 total, 49 thin omitted)
 
 ### Community 0 - "ViajeScreen.js"
-Cohesion: 0.07
-Nodes (90): 4.7 Utilidades (`src/utils/`), 4.9 Componentes del viaje (`src/components/viaje/`), 9.1 Principios y reglas fijas del plan, createStyles(), MIN_DEMORA, MIN_TARDE, paradaActual(), TablaParadas() (+82 more)
+Cohesion: 0.08
+Nodes (76): 4.7 Utilidades (`src/utils/`), 4.9 Componentes del viaje (`src/components/viaje/`), 9.1 Principios y reglas fijas del plan, createStyles(), MIN_DEMORA, MIN_TARDE, paradaActual(), TablaParadas() (+68 more)
 
 ### Community 1 - "Boton"
-Cohesion: 0.08
-Nodes (85): 4.10 Componentes sueltos (`src/components/`), 4.2 Contextos (`src/context/`), OnboardingEmpresaStack, @react-navigation/native-stack, BorrarCuenta(), CamposVehiculo(), useFormVehiculo(), GoogleLogo() (+77 more)
+Cohesion: 0.12
+Nodes (62): 4.10 Componentes sueltos (`src/components/`), OnboardingEmpresaStack, @react-navigation/native-stack, BorrarCuenta(), CamposVehiculo(), useFormVehiculo(), GoogleLogo(), Boton() (+54 more)
 
 ### Community 2 - "Contrato vigente: API.md del backend, branch develop"
 Cohesion: 0.11
@@ -315,35 +320,35 @@ Nodes (19): 1.1 Seleccionar verificadores, 1.2 Crear una nueva versión, 1. Prue
 
 ### Community 5 - "GerenteStack.js"
 Cohesion: 0.09
-Nodes (35): useMiEmpresa(), Stack, Tab, AsignarConductorScreen(), createStyles(), cumpleCondiciones(), ConductorCard(), ConductoresScreen() (+27 more)
+Nodes (33): useMiEmpresa(), Stack, Tab, AsignarConductorScreen(), createStyles(), cumpleCondiciones(), ConductorCard(), ConductoresScreen() (+25 more)
 
 ### Community 6 - "package.json"
-Cohesion: 0.07
-Nodes (41): dependencies, expo-camera@~17.0.10, expo-clipboard@~8.0.8, expo-crypto@~15.0.9, expo-haptics@~15.0.8, expo-status-bar@~3.0.9, @expo/vector-icons@^15.0.3, react@19.1.0 (+33 more)
+Cohesion: 0.09
+Nodes (22): expo-auth-session@~7.0.11, expo-camera@~17.0.10, expo-clipboard@~8.0.8, @react-native-async-storage/async-storage@2.2.0, react-native-google-places-autocomplete@^2.6.4, react-native-keychain@^10.0.0, react-native-qrcode-svg@^6.3.21, react-native-web@^0.21.0 (+14 more)
 
 ### Community 7 - "permisos.mjs"
 Cohesion: 0.11
 Nodes (28): api(), BASE, bloqueado(), conectar(), crearUsuario(), cuitValido(), DESTINO, deViaje() (+20 more)
 
 ### Community 8 - "useTheme"
-Cohesion: 0.09
-Nodes (62): 4.8 Kit de UI (`src/components/ui/`), 4.9 bis Componentes de la empresa (`src/components/empresa/`), @react-navigation/native, aptitud(), createStyles(), HojaConductor(), ListaConductores(), resumenConductor() (+54 more)
+Cohesion: 0.07
+Nodes (67): AvisoSuscripcion(), ElegirPermisos(), Avatar(), createStyles(), Fila(), Filtros(), iniciales(), Lista() (+59 more)
 
 ### Community 9 - "Config Expo app.json"
-Cohesion: 0.07
-Nodes (29): backgroundColor, foregroundImage, adaptiveIcon, config, edgeToEdgeEnabled, package, googleMaps, googleMapsApiKey (+21 more)
+Cohesion: 0.06
+Nodes (33): backgroundColor, foregroundImage, adaptiveIcon, config, edgeToEdgeEnabled, package, googleMaps, googleMapsApiKey (+25 more)
 
 ### Community 10 - "mockEmpresa.js"
-Cohesion: 0.06
-Nodes (46): ahoraIso(), alertasHist, buscar(), choferes, conductorDe(), crearSerieDev(), daily, desdeAhora() (+38 more)
+Cohesion: 0.08
+Nodes (35): ahoraIso(), alertasHist, buscar(), choferes, conductorDe(), crearSerieDev(), daily, desdeAhora() (+27 more)
 
 ### Community 11 - "Plan mobile PyME + conductores por fases (0 a 4)"
 Cohesion: 0.11
 Nodes (17): ClienteStack, Contrato vigente: API.md del backend, branch develop, FleteroStack, RootNavigator (role from JWT), Backend de staging (Railway), Backend pasos 1 a 4 probados en staging, Precio único e informativo por viaje, Kit de componentes compartidos (fase 0) (+9 more)
 
-### Community 12 - "ViajeActivoFleteroScreen.js"
-Cohesion: 0.16
-Nodes (12): BuscandoFleteroScreen(), createStyles(), createStyles(), estadoIndex(), ESTADOS, routeToCoords(), ViajeActivoFleteroScreen(), createStyles() (+4 more)
+### Community 12 - "ViajeActivoGerenteScreen.js"
+Cohesion: 0.43
+Nodes (5): createStyles(), estadoIndex(), routeToCoords(), TIMELINE_ESTADOS, ViajeActivoGerenteScreen()
 
 ### Community 13 - "Plan inicial del pivot a panel de empresa (backend)"
 Cohesion: 0.08
@@ -378,8 +383,8 @@ Cohesion: 0.19
 Nodes (16): Algoritmo estimacion de costo (hora CABA/km Provincia), Fase 0 Fundaciones, Fase 1 Usuarios y Registro, Fase 10 Pulido Seguridad Produccion, Fase 2 Creacion y Publicacion de Viajes, Fase 4 El Viaje en Vivo, Fase 5 Confirmacion y Cierre, Fase 6 Pagos Completos (+8 more)
 
 ### Community 21 - "ref_context_themecontext"
-Cohesion: 0.13
-Nodes (21): createStyles(), CuentaPendienteScreen(), InfoRow(), createStyles(), LoginScreen(), mapFirebaseError(), createFieldStyles(), createStyles() (+13 more)
+Cohesion: 0.12
+Nodes (23): createStyles(), CuentaPendienteScreen(), InfoRow(), createStyles(), LoginScreen(), mapFirebaseError(), createFieldStyles(), createStyles() (+15 more)
 
 ### Community 22 - "Ciclo del viaje interno (ASIGNADO a FINALIZADO)"
 Cohesion: 0.12
@@ -398,36 +403,36 @@ Cohesion: 0.05
 Nodes (3): main(), ShadcnInstaller, TestShadcnInstaller
 
 ### Community 26 - "csv"
-Cohesion: 0.07
-Nodes (17): detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), generate_css_for_background(), get_background_image() (+9 more)
+Cohesion: 0.05
+Nodes (14): generate_css_for_background(), get_background_image(), get_curated_images(), get_overlay_css(), get_pexels_search_url(), load_backgrounds_config(), load_brand_colors(), main() (+6 more)
 
 ### Community 27 - "series.mjs"
 Cohesion: 0.13
 Nodes (31): api(), aUTC(), BASE, conectado(), conectar(), crearPyme(), crearUsuario(), crearVehiculo() (+23 more)
 
 ### Community 28 - "react"
-Cohesion: 0.09
-Nodes (55): Componentes base src/components/ui, ConductorStack (Viajes / Historial / Perfil), Rediseño fase 0 + 1: entrada y alta, @expo/vector-icons, react, react-native, react-native-safe-area-context, Isotipo() (+47 more)
+Cohesion: 0.07
+Nodes (56): Componentes base src/components/ui, 4.8 Kit de UI (`src/components/ui/`), Rediseño fase 0 + 1: entrada y alta, @expo/vector-icons, react, react-native, react-native-safe-area-context, Isotipo() (+48 more)
 
 ### Community 29 - "validate_data.py"
-Cohesion: 0.06
-Nodes (44): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, TestGeneratedCatalogContract, _catalog_date(), _check_app_interface_contract() (+36 more)
+Cohesion: 0.07
+Nodes (43): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract() (+35 more)
 
 ### Community 30 - "CrearViajeScreen.js"
-Cohesion: 0.22
-Nodes (15): COND_COLORS(), COND_LABELS, ConfirmacionViajeScreen(), createStyles(), FilaInfo(), ZONA_LABELS, CondChip(), CONDICIONES() (+7 more)
+Cohesion: 0.16
+Nodes (21): autocomplete(), createStyles(), fetchDetails(), guardarEnHistorial(), leerHistorial(), LocationPickerModal(), COND_COLORS(), COND_LABELS (+13 more)
 
 ### Community 31 - "scripts/core.py"
-Cohesion: 0.14
-Nodes (13): _contains_phrase(), detect_domain(), _domain_keywords(), _file_signature(), _get_bm25(), _load_csv(), _load_csv_snapshot(), _load_product_keywords() (+5 more)
+Cohesion: 0.06
+Nodes (31): BM25, _contains_phrase(), detect_domain(), _domain_keywords(), _exact_match_diagnostic(), _exact_row_identity(), _exact_stack_identifier(), _file_signature() (+23 more)
 
 ### Community 32 - "mobile.mjs"
 Cohesion: 0.21
 Nodes (18): api(), BASE, conectar(), crearUsuario(), cuitValido(), DESTINO, dormir(), enMin() (+10 more)
 
 ### Community 33 - "NuevoViajeScreen.js"
-Cohesion: 0.14
-Nodes (26): AvisoSuscripcion(), createStyles(), HojaHora(), createStyles(), esHoy(), InicioScreen(), Kpi(), NO_SUMAN (+18 more)
+Cohesion: 0.10
+Nodes (43): @react-navigation/native, createStyles(), HojaParada(), nombreConductor(), textoParadas(), createStyles(), HojaHora(), Etiqueta() (+35 more)
 
 ### Community 34 - "Endpoints admin"
 Cohesion: 0.29
@@ -438,12 +443,12 @@ Cohesion: 0.29
 Nodes (7): Conductores vehiculos endpoints, DELETE /api/conductores/mis-vehiculos/:id, DELETE /api/conductores/mis-vehiculos/:id/condiciones/:condicion, GET /api/conductores/mis-vehiculos, POST /api/conductores/mis-vehiculos, POST /api/conductores/mis-vehiculos/:id/condiciones/:condicion, PUT /api/conductores/mis-vehiculos/:id
 
 ### Community 36 - "viajesEmpresa.js"
-Cohesion: 0.22
-Nodes (20): 5.7 Nuevo viaje de la empresa, 9.5 Fase 3 — Empresa, api, mock, asignarRechazadoA(), base(), cancelarSerie(), cancelarViaje() (+12 more)
+Cohesion: 0.31
+Nodes (15): 5.7 Nuevo viaje de la empresa, 9.5 Fase 3 — Empresa, mock, asignarRechazadoA(), base(), cancelarViaje(), crearSerie(), crearViaje() (+7 more)
 
 ### Community 37 - "formatPrecio"
-Cohesion: 0.16
-Nodes (18): Stack, CalificacionScreen(), createStyles(), createStyles(), ESTADO_ACTIVO_LABELS(), EstadoBadge(), estadoInfo(), ESTADOS_ACTIVOS (+10 more)
+Cohesion: 0.14
+Nodes (16): Stack, BuscandoFleteroScreen(), createStyles(), CalificacionScreen(), createStyles(), createStyles(), FilaPerfil(), PerfilScreen() (+8 more)
 
 ### Community 38 - "test_sync_brand_to_tokens.py"
 Cohesion: 0.09
@@ -453,9 +458,9 @@ Nodes (18): _run(), test_creates_default_output_directory_when_missing(), test_d
 Cohesion: 0.12
 Nodes (12): apply_color(), apply_viewbox_size(), extract_svgs(), _finish_reason(), generate_batch(), generate_icon(), generate_sizes(), load_env() (+4 more)
 
-### Community 40 - "argparse"
-Cohesion: 0.06
-Nodes (20): generate_html(), get_deliverable_info(), get_image_base64(), main(), format_brief(), format_results(), main(), format_output() (+12 more)
+### Community 40 - "generate-slide.py"
+Cohesion: 0.13
+Nodes (11): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+3 more)
 
 ### Community 41 - "cliente/HistorialScreen.js"
 Cohesion: 0.29
@@ -467,7 +472,7 @@ Nodes (53): $type, $value, $type, $value, $type, $value, $type, $value (+45 more
 
 ### Community 45 - "design_system.py"
 Cohesion: 0.05
-Nodes (8): GeminiModelIdTests, _load_module(), main(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation(), TestDiagnosticsContracts, TestTextLayoutRetrieval
+Nodes (17): format_brief(), format_results(), main(), GeminiModelIdTests, _load_module(), main(), main(), _detect_page_type() (+9 more)
 
 ### Community 46 - "Security Checklist"
 Cohesion: 0.04
@@ -495,7 +500,7 @@ Nodes (6): AtlasGenerationTests, ExitStatusTests, _fake_genai(), GeminiImageType
 
 ### Community 52 - "DesignSystemGenerator"
 Cohesion: 0.06
-Nodes (13): DesignSystemGenerator, _resolve_dial(), apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), TestReasoningMatch, read_rows() (+5 more)
+Nodes (11): DesignSystemGenerator, _resolve_dial(), apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), TestReasoningMatch, read_rows() (+3 more)
 
 ### Community 53 - "Brand Guidelines v1.0"
 Cohesion: 0.05
@@ -510,24 +515,20 @@ Cohesion: 0.05
 Nodes (36): Banner Design (Built-in), Banner: Design Rules, Banner: Quick Size Reference, Banner: Top Art Styles, Banner: Workflow, CIP Design (Built-in), CIP: Generate Brief, CIP: Generate Mockups (+28 more)
 
 ### Community 56 - "canjearCodigo"
-Cohesion: 0.12
-Nodes (21): 4.11 Pantallas de entrada y alta (`src/screens/auth/`), 5.1 Abrir la app, 5.2 Login, 5.3 Alta de empresa, 5.4 Alta de conductor, 5.5 Viaje del conductor, 5.6 Tiempo real, 5.8 Seguir y resolver un viaje (+13 more)
+Cohesion: 0.09
+Nodes (31): 4.11 Pantallas de entrada y alta (`src/screens/auth/`), 4.12 Pantallas de empresa sin empresa (`src/screens/onboarding/`), 4.1 Entrada y configuración, 4.2 Contextos (`src/context/`), 4.5 Hooks (`src/hooks/`), 4. Archivo por archivo, 5.1 Abrir la app, 5.2 Login (+23 more)
 
 ### Community 57 - "Canvas Design System"
 Cohesion: 0.06
 Nodes (35): 1. Visual Communication First, 2. Minimal Text Integration, 3. Expert Craftsmanship, 4. Systematic Patterns, Analog Meditation, Approach, Canvas Boundaries, Canvas Design System (+27 more)
 
 ### Community 59 - "slide_search_core.py"
-Cohesion: 0.08
-Nodes (17): format_context(), format_result(), main(), BM25, calculate_pattern_break(), detect_domain(), get_background_config(), get_color_for_emotion() (+9 more)
+Cohesion: 0.11
+Nodes (16): format_context(), format_result(), main(), calculate_pattern_break(), detect_domain(), get_background_config(), get_color_for_emotion(), get_layout_for_goal() (+8 more)
 
 ### Community 60 - "App.js"
 Cohesion: 0.13
 Nodes (17): App(), expo@~54.0.35, expo-font@~14.0.12, @expo-google-fonts/archivo-black@^0.4.1, @expo-google-fonts/jetbrains-mono@^0.4.1, @expo-google-fonts/josefin-sans@^0.4.2, @expo-google-fonts/manrope@^0.4.2, expo (+9 more)
-
-### Community 61 - "firebase"
-Cohesion: 0.20
-Nodes (7): expo-secure-store@~15.0.8, firebase@^11.10.0, expo-secure-store, firebase, almacenSeguro, persistenciaSesion, persistenciaSesion
 
 ### Community 62 - "Form & Input Components"
 Cohesion: 0.06
@@ -558,8 +559,8 @@ Cohesion: 0.06
 Nodes (32): 10. Logging Sensitive Data (MEDIUM), 1. Hardcoded Secrets (CRITICAL), 1. Initial Scan Phase, 2. OWASP Top 10 Analysis, 2. SQL Injection (CRITICAL), 3. Command Injection (CRITICAL), 3. Example Project-Specific Security Checks, 4. Cross-Site Scripting (XSS) (HIGH) (+24 more)
 
 ### Community 69 - "PerfilFleteroScreen.js"
-Cohesion: 0.18
-Nodes (14): createStyles(), FilaPerfil(), PerfilScreen(), SeccionCard(), USUARIO_MOCK, CampoTexto(), CONDICIONES, CondTag() (+6 more)
+Cohesion: 0.23
+Nodes (10): CampoTexto(), CONDICIONES, CondTag(), createStyles(), FORM_VACIO, PerfilFleteroScreen(), TIPOS_VEHICULO, VehiculoCard() (+2 more)
 
 ### Community 70 - "Logo Usage Rules"
 Cohesion: 0.07
@@ -582,8 +583,8 @@ Cohesion: 0.07
 Nodes (27): 1. Extract Documentation from Code, 1. Repository Structure Analysis, 2. Module Analysis, 2. Update Documentation Files, 3. Documentation Validation, 3. Generate Codemaps, 4. Codemap Format, Analysis Commands (+19 more)
 
 ### Community 76 - "DisponiblesScreen.js"
-Cohesion: 0.24
-Nodes (12): createStyles(), DisponiblesScreen(), ESTADOS_ACTIVOS, mapViaje(), TAG_COLORS(), TAG_LABELS, TagRequisito(), vehiculoPopupKey() (+4 more)
+Cohesion: 0.25
+Nodes (13): createStyles(), DisponiblesScreen(), ESTADOS_ACTIVOS, mapViaje(), TAG_COLORS(), TAG_LABELS, TagRequisito(), vehiculoPopupKey() (+5 more)
 
 ### Community 77 - "Build Error Resolver"
 Cohesion: 0.08
@@ -706,8 +707,8 @@ Cohesion: 0.11
 Nodes (17): Accent, Applying Semantic Tokens, Background & Foreground, Border & Ring, Color Semantics, Dark Mode Overrides, Destructive, Interactive States (+9 more)
 
 ### Community 110 - "test_design_system_mode.py"
-Cohesion: 0.03
-Nodes (34): ansi_ljust(), _button_outline_text_color(), _contrast_ratio(), _derive_dark_palette(), _detect_page_type(), _filter_anti_patterns_for_mode(), format_ascii_box(), add_wrapped() (+26 more)
+Cohesion: 0.06
+Nodes (16): _button_outline_text_color(), _contrast_ratio(), _derive_dark_palette(), _filter_anti_patterns_for_mode(), format_master_md(), _palette_is_dark(), _query_wants_dark(), _relative_luminance() (+8 more)
 
 ### Community 111 - "UI/UX Pro Max - Design Intelligence"
 Cohesion: 0.11
@@ -861,8 +862,12 @@ Nodes (10): Brand, Brand Sync Workflow, Quick Start, References, Routing, Script
 Cohesion: 0.18
 Nodes (10): Bold Dynamic, CIP Design Style Guide, Classic Traditional, Color Psychology, Corporate Minimal, Fresh Modern, Luxury Premium, Modern Tech (+2 more)
 
+### Community 156 - "format_ascii_box"
+Cohesion: 0.13
+Nodes (9): ansi_ljust(), format_ascii_box(), add_wrapped(), wrap_text(), format_markdown(), hex_to_ansi(), _mode_support_labels(), section_header() (+1 more)
+
 ### Community 157 - "cip/generate.py"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
 
 ### Community 159 - "Package Manager Setup"
@@ -898,16 +903,16 @@ Cohesion: 0.22
 Nodes (8): Example Usage, How It Works, Important Notes, Integration with Other Commands, Plan Command, Related Agents, What This Command Does, When to Use
 
 ### Community 170 - "6. Endpoints y eventos que usa la app"
-Cohesion: 0.29
-Nodes (22): 4.14 Pantallas de la empresa (`src/screens/empresa/`), 6. Endpoints y eventos que usa la app, borrarLugar(), cambiarPermisos(), cambiarRol(), crearInvitacion(), desvincularConductor(), editarOrganizacion() (+14 more)
+Cohesion: 0.26
+Nodes (28): 4.14 Pantallas de la empresa (`src/screens/empresa/`), 4.4 Servicios (`src/services/`), 6. Endpoints y eventos que usa la app, borrarLugar(), cambiarPermisos(), cambiarRol(), crearInvitacion(), desvincularConductor() (+20 more)
 
 ### Community 172 - "Pedidos del mobile al backend"
 Cohesion: 0.17
 Nodes (11): 1. Notificaciones push (FCM) — alta, 2. Desvincular sin cancelar un viaje en curso — hecho, 3. Historial de alertas — media, 4. Remito con foto — media, 5. ETA, desvíos y ventana de inicio para el conductor — media, 6. No mandarle el precio al conductor — hecho, 7. Alta con Google — baja, 8. Exponer la configuración que el mobile muestra — baja (+3 more)
 
-### Community 173 - "HojaParada.js"
-Cohesion: 0.21
-Nodes (12): createStyles(), HojaParada(), s, Etiqueta(), DEV_MODE, buscarDirecciones(), BUSQUEDA_DISPONIBLE, EJEMPLOS (+4 more)
+### Community 173 - "conductor/DetalleViajeScreen.js"
+Cohesion: 0.13
+Nodes (28): ConductorStack (Viajes / Historial / Perfil), s, createStyles(), HojaInferior(), textoCondiciones(), ICONOS, Stack, Tab (+20 more)
 
 ### Community 174 - "code-reviewer.md"
 Cohesion: 0.25
@@ -989,17 +994,17 @@ Nodes (5): lg, $type, $value, lg, lg
 Cohesion: 0.60
 Nodes (5): sm, sm, sm, $type, $value
 
-### Community 200 - "MiembroScreen.js"
-Cohesion: 0.15
-Nodes (21): ElegirPermisos(), alertaDeBackend(), EmpresaContext, EmpresaProvider(), EVENTOS_REST, nombreDe(), TIPOS_BACKEND, YA_EN_PENDIENTES (+13 more)
-
-### Community 201 - "search"
-Cohesion: 0.17
-Nodes (9): _exact_match_diagnostic(), _exact_stack_identifier(), _load_rows_or_empty(), _project_row(), search(), search_stack(), _style_search_destination(), _suggest_terms() (+1 more)
-
-### Community 202 - "api.js"
+### Community 200 - "subprocess"
 Cohesion: 0.18
-Nodes (13): axios@^1.15.2, socket.io-client@^4.8.3, axios, socket.io-client, SocketProvider(), alSuspender, baseURL, auth (+5 more)
+Nodes (4): _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation(), _strip_to_object()
+
+### Community 201 - "AlertasScreen.js"
+Cohesion: 0.32
+Nodes (12): 4.9 bis Componentes de la empresa (`src/components/empresa/`), aptitud(), createStyles(), HojaConductor(), ListaConductores(), resumenConductor(), Enlace(), AlertasScreen() (+4 more)
+
+### Community 202 - "AuthContext.js"
+Cohesion: 0.11
+Nodes (25): firebase, DEV_MODE, AuthContext, AuthProvider(), DEV_USERS, alSuspender, api, baseURL (+17 more)
 
 ### Community 203 - "padding-y"
 Cohesion: 0.67
@@ -1014,8 +1019,8 @@ Cohesion: 0.67
 Nodes (4): $type, $value, none, none
 
 ### Community 206 - "Fleter Mobile — Arquitectura y archivos"
-Cohesion: 0.25
-Nodes (7): 10. Registro de cambios de este documento, 1. Qué es la app, 2. Mapa de carpetas, 3. Cómo se conectan las piezas, 7. Reglas para escribir código nuevo, Fleter Mobile — Arquitectura y archivos, Índice
+Cohesion: 0.13
+Nodes (14): 10. Registro de cambios de este documento, 1. Qué es la app, 2. Mapa de carpetas, 3. Cómo se conectan las piezas, 7. Reglas para escribir código nuevo, 8. Código heredado del marketplace, 9.4 Fase 2 — Conductor (pestañas Viajes, Historial, Perfil), 9.6 Fase 4 — Cierre (en curso: hecho lo que no depende del backend) (+6 more)
 
 ### Community 207 - "16"
 Cohesion: 0.67
@@ -1066,8 +1071,12 @@ Cohesion: 0.40
 Nodes (5): browser, @react-native-firebase/app, @react-native-firebase/auth, @react-native-google-signin/google-signin, react-native-keychain
 
 ### Community 230 - "fletero/DetalleViajeScreen.js"
-Cohesion: 0.26
-Nodes (11): COND_COLORS(), COND_LABELS, CondTag(), createStyles(), DetalleViajeScreen(), mapViaje(), regionParaPuntos(), routeToCoords() (+3 more)
+Cohesion: 0.31
+Nodes (10): COND_COLORS(), COND_LABELS, CondTag(), createStyles(), DetalleViajeScreen(), mapViaje(), regionParaPuntos(), routeToCoords() (+2 more)
+
+### Community 231 - "render-html.py"
+Cohesion: 0.23
+Nodes (4): generate_html(), get_deliverable_info(), get_image_base64(), main()
 
 ### Community 233 - "Fleter Mobile — Flujos del código (para el review)"
 Cohesion: 0.20
@@ -1077,69 +1086,61 @@ Nodes (10): 1. Cómo arranca la app, 4. Flujo del conductor (fase 2) — [`Condu
 Cohesion: 0.27
 Nodes (16): api(), BASE, cuenta(), cuitValido(), D, dni(), dormir(), enMin() (+8 more)
 
-### Community 235 - "logo/core.py"
-Cohesion: 0.21
-Nodes (5): detect_domain(), _load_csv(), search(), search_all(), _search_csv()
+### Community 235 - "cip/core.py"
+Cohesion: 0.10
+Nodes (11): detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), detect_domain(), _load_csv() (+3 more)
 
 ### Community 236 - "useGpsViaje.js"
 Cohesion: 0.22
 Nodes (13): GPS background (componente mas critico), 4.6 Tareas (`src/tasks/`), expo-location@~19.0.8, expo-task-manager@~14.0.9, expo-location, expo-task-manager, POS_DEV, useGpsViaje() (+5 more)
 
-### Community 237 - "_normalize"
-Cohesion: 0.25
-Nodes (4): _legacy_successor_guidance(), _normalize(), _stack_query_requests_legacy(), _stack_row_filter()
-
-### Community 238 - "4.4 Servicios (`src/services/`)"
-Cohesion: 0.15
-Nodes (18): 4.12 Pantallas de empresa sin empresa (`src/screens/onboarding/`), 4.13 Pantallas del conductor (`src/screens/conductor/`), 4.1 Entrada y configuración, 4.4 Servicios (`src/services/`), 4.5 Hooks (`src/hooks/`), 4. Archivo por archivo, 9.4 Fase 2 — Conductor (pestañas Viajes, Historial, Perfil), obtenerPerfil() (+10 more)
+### Community 238 - "viajesConductor.js"
+Cohesion: 0.31
+Nodes (10): 4.13 Pantallas del conductor (`src/screens/conductor/`), confirmarLlegada(), confirmarViaje(), desvincularme(), iniciarViaje(), misOrganizaciones(), misVehiculos(), mock (+2 more)
 
 ### Community 239 - "ref_theme"
 Cohesion: 0.13
-Nodes (15): 8. Código heredado del marketplace, FleteroStack(), Stack, Tab, GerenteStack(), AsignadosScreen(), createStyles(), mapViaje() (+7 more)
+Nodes (16): Stack, Tab, AsignadosScreen(), createStyles(), mapViaje(), ViajeCard(), CobroScreen(), createStyles() (+8 more)
 
-### Community 240 - "LocationPickerModal.js"
+### Community 240 - "HomeScreen.js"
 Cohesion: 0.39
-Nodes (8): autocomplete(), createStyles(), fetchDetails(), guardarEnHistorial(), leerHistorial(), LocationPickerModal(), @react-native-async-storage/async-storage@2.2.0, @react-native-async-storage/async-storage
+Nodes (8): createStyles(), ESTADO_ACTIVO_LABELS(), EstadoBadge(), estadoInfo(), ESTADOS_ACTIVOS, formatFecha(), HomeScreen(), ViajeItem()
 
-### Community 241 - "push.js"
-Cohesion: 0.25
-Nodes (8): expo-constants@~18.0.14, expo-device@~8.0.10, expo-notifications@~0.32.17, expo-constants, expo-device, expo-notifications, projectId(), registrarPush()
-
-### Community 243 - "_row_identities"
-Cohesion: 0.25
-Nodes (4): _exact_row_identity(), _row_identities(), _style_identity(), _suggest_identities()
+### Community 241 - "dependencies"
+Cohesion: 0.08
+Nodes (24): dependencies, axios@^1.15.2, expo-constants@~18.0.14, expo-haptics@~15.0.8, expo-notifications@~0.32.17, expo-status-bar@~3.0.9, @expo/vector-icons@^15.0.3, firebase@^11.10.0 (+16 more)
 
 ### Community 244 - "RootNavigator.js"
-Cohesion: 0.57
-Nodes (7): 4.3 Navegación (`src/navigation/`), 9.2 Fase 0 — Base, AuthStack(), ConductorStack(), OnboardingEmpresaStack(), PymeStack(), Stacks()
-
-### Community 245 - "google.js"
-Cohesion: 0.29
-Nodes (6): expo-auth-session@~7.0.11, expo-web-browser@~15.0.11, expo-auth-session, expo-web-browser, GOOGLE_CONFIGURADO, IDS
+Cohesion: 0.36
+Nodes (11): 4.3 Navegación (`src/navigation/`), 9.2 Fase 0 — Base, AuthStack(), ConductorStack(), OnboardingEmpresaStack(), PymeStack(), navRef, RolNoSoportado() (+3 more)
 
 ### Community 246 - "scripts"
 Cohesion: 0.40
 Nodes (5): scripts, android, ios, start, web
 
+### Community 249 - "split_values"
+Cohesion: 0.47
+Nodes (3): split_values(), style_identities(), TestStyleIdentityContract
+
 ## Knowledge Gaps
 - **89 isolated node(s):** `FleteroStack`, `NODE_USE_ENV_PROXY=1 detrás de un proxy`, `useMiEmpresa hook`, `GET /api/viajes/asignados`, `GET /api/viajes/disponibles` (+84 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2399 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2401 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **49 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Issue #1: desvincular a un conductor cancela viajes en curso` connect `Ciclo del viaje interno (ASIGNADO a FINALIZADO)` to `viajes.mjs`, `Plan mobile PyME + conductores por fases (0 a 4)`, `Plan inicial del pivot a panel de empresa (backend)`, `series.mjs`, `react`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Why does `Issue #1: desvincular a un conductor cancela viajes en curso` connect `Ciclo del viaje interno (ASIGNADO a FINALIZADO)` to `viajes.mjs`, `Plan mobile PyME + conductores por fases (0 a 4)`, `Plan inicial del pivot a panel de empresa (backend)`, `conductor/DetalleViajeScreen.js`, `series.mjs`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useThemedStyles()` (e.g. with `Toda pantalla en modo claro y oscuro` and `9.1 Principios y reglas fijas del plan`) actually correct?**
   _`useThemedStyles()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `FleteroStack`, `NODE_USE_ENV_PROXY=1 detrás de un proxy`, `useMiEmpresa hook` to the rest of the system?**
   _89 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ViajeScreen.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07133872416891285 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `ViajeScreen.js`, `Boton`, `GerenteStack.js`, `package.json`, `useTheme`, `ViajeActivoFleteroScreen.js`, `ref_context_themecontext`, `CrearViajeScreen.js`, `NuevoViajeScreen.js`, `formatPrecio`, `cliente/HistorialScreen.js`, `HojaParada.js`, `DisponiblesGerenteScreen.js`, `App.js`, `PerfilFleteroScreen.js`, `MiembroScreen.js`, `DisponiblesScreen.js`, `fletero/DetalleViajeScreen.js`, `useGpsViaje.js`, `ref_theme`, `LocationPickerModal.js`, `google.js`, `HistorialFleteroScreen.js`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+  _Cohesion score 0.08214731585518102 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `ViajeScreen.js`, `Boton`, `GerenteStack.js`, `package.json`, `useTheme`, `ViajeActivoGerenteScreen.js`, `ref_context_themecontext`, `CrearViajeScreen.js`, `NuevoViajeScreen.js`, `formatPrecio`, `cliente/HistorialScreen.js`, `conductor/DetalleViajeScreen.js`, `canjearCodigo`, `DisponiblesGerenteScreen.js`, `App.js`, `PerfilFleteroScreen.js`, `AlertasScreen.js`, `AuthContext.js`, `DisponiblesScreen.js`, `fletero/DetalleViajeScreen.js`, `useGpsViaje.js`, `ref_theme`, `HomeScreen.js`, `dependencies`, `RootNavigator.js`, `HistorialFleteroScreen.js`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useTheme()` (e.g. with `Toda pantalla en modo claro y oscuro` and `4.2 Contextos (`src/context/`)`) actually correct?**
   _`useTheme()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Boton` be split into smaller, more focused modules?**
-  _Cohesion score 0.079956528489365 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11601176156107992 - nodes in this community are weakly interconnected._

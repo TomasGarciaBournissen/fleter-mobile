@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app.json": {
-    "mtime": 1796250565.839637,
-    "seen": 1796250647.5894346,
-    "ast_hash": "d3e0ac1ccb1e300b8d19073283cab92e",
+    "mtime": 1796871268.1031723,
+    "seen": 1796871319.4026268,
+    "ast_hash": "9e892c0aed5300be9e8bd84edb08ff2d",
     "semantic_hash": ""
   },
   "index.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1796793907.195723,
-    "seen": 1796793910.5378761,
-    "ast_hash": "2267e03303d1c72591c8c7a5dbde2dd4",
+    "mtime": 1796871314.1216338,
+    "seen": 1796871319.4029322,
+    "ast_hash": "a2738436a173215bfb4f7a03195c5ea2",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1796793907.1940975,
-    "seen": 1796793910.5378804,
-    "ast_hash": "bee2391ec753c68327884c3b7ff52fbd",
+    "mtime": 1796871314.1207063,
+    "seen": 1796871319.402935,
+    "ast_hash": "619241277aa5c375b1d225f8d8bd592e",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {

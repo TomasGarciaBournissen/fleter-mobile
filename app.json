@@ -13,14 +13,14 @@
       "backgroundColor": "#FAF7F1"
     },
     "ios": {
-      "bundleIdentifier": "com.fleter.app",
+      "bundleIdentifier": "ar.com.fleter",
       "supportsTablet": true,
       "config": {
         "googleMapsApiKey": "AIzaSyDpWEEvdenhCI6cpSvG4Kj3qnITIFDYn04"
       }
     },
     "android": {
-      "package": "com.fleter.app",
+      "package": "ar.com.fleter",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#E85D2A"
