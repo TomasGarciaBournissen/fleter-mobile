@@ -17,7 +17,8 @@
       "supportsTablet": true,
       "config": {
         "googleMapsApiKey": "AIzaSyDpWEEvdenhCI6cpSvG4Kj3qnITIFDYn04"
-      }
+      },
+      "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "package": "ar.com.fleter",
@@ -30,7 +31,8 @@
         "googleMaps": {
           "apiKey": "AIzaSyDpWEEvdenhCI6cpSvG4Kj3qnITIFDYn04"
         }
-      }
+      },
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -65,6 +67,10 @@
         "projectId": "6ef03c34-a890-451b-9c27-c9d09fca2973"
       }
     },
-    "owner": "suavesuavitel"
+    "owner": "suavesuavitel",
+    "scheme": [
+      "fleter",
+      "ar.com.fleter"
+    ]
   }
 }

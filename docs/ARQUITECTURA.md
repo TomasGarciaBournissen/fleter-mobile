@@ -109,7 +109,7 @@ Firebase ni el backend: cada servicio devuelve datos de ejemplo, el login entra 
 «conductor» o «martin» entra como conductor) y el GPS usa una posición fija. Apagado por defecto desde el 15 nov
 2026: un build sin `.env` va contra Firebase y el backend reales, nunca con usuarios de prueba.
 
-**`app.json` / `package.json`** — Configuración de Expo (permisos de ubicación, ícono, splash, plugin de notificaciones) y dependencias. Identificador de la app: `ar.com.fleter` en Android (`android.package`) y en iOS (`ios.bundleIdentifier`; antes `com.movix.fletermobile`).
+**`app.json` / `package.json`** — Configuración de Expo (permisos de ubicación, ícono, splash, plugin de notificaciones) y dependencias. Identificador de la app: `ar.com.fleter` en Android (`android.package`) y en iOS (`ios.bundleIdentifier`; antes `com.movix.fletermobile`). `google-services.json` (Android) y `GoogleService-Info.plist` (iOS) son los de Firebase `fleter-prod` (`android/ios.googleServicesFile`): sin el de Android el celular no consigue el token de push. `scheme`: `fleter` y `ar.com.fleter` (este último es la vuelta del login con Google). Los IDs de OAuth de Google van en `EXPO_PUBLIC_GOOGLE_{WEB,ANDROID,IOS}_CLIENT_ID` (variables de EAS, `production`); el de Android es el de la clave de firma de Google Play.
 `package.json` redirige `@react-native-firebase/*` a `src/mocks/` para que el código heredado compile en web.
 
 **`src/theme.js`** — Única fuente de colores. `palettes.light` y `palettes.dark` tienen las mismas claves:
@@ -712,3 +712,4 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 | 13 nov 2026 | Precio v2 del backend: `estimarViaje` pasa a `POST /api/organizaciones/:id/viajes/estimar-precio` (antes usaba el `estimar-costo` del marketplace, que daba $1.276 para un viaje que en v2 cuesta $84.000); Nuevo viaje y el detalle de la empresa muestran el rango. `scripts/api-tests/precio-v2.mjs` nuevo (54/54 contra staging). |
 | 11 nov 2026 | Fase 4 (lo que no depende del backend): al día con `develop` (motivo e indicaciones obligatorios y sin condiciones; cierre sin «Salir» del lado del conductor; reintento del socket; errores 403/409/429/503). `Campo` acepta `multiline`. `scripts/api-tests/mobile.mjs` nuevo (41/41 contra staging). Pedidos al backend en `docs/PEDIDOS_BACKEND.md`. |
 | 12 dic 2026 | `utils/errores.js`: `pideCompletarRegistro` y el aviso del `409 COMPLETAR_REGISTRO` con botón «Ir a iniciar sesión» en el registro de empresa y de conductor. |
+| 12 dic 2026 | `google-services.json` y `GoogleService-Info.plist` de `fleter-prod` en la raíz y en `app.json`; `scheme` `fleter` + `ar.com.fleter`; IDs de OAuth de Google en EAS. |

@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "35288343011",
+    "project_id": "fleter-prod",
+    "storage_bucket": "fleter-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:35288343011:android:c4bf3385b6822ff67fc0d6",
+        "android_client_info": {
+          "package_name": "ar.com.fleter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "35288343011-6m1epvq4nsu1chl8i2mcbee5cla3a578.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "ar.com.fleter",
+            "certificate_hash": "2c79c55dc59f6789a5bfa8b4cebb867d4840f960"
+          }
+        },
+        {
+          "client_id": "35288343011-mgrjpqhf3n83ujmj1lrss0mvmn6lsfdv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "ar.com.fleter",
+            "certificate_hash": "fb02a8ccf645a238e62c8bf128ddc5034fb943a5"
+          }
+        },
+        {
+          "client_id": "35288343011-o0ijjgtmq0l13g8fiqqjca02k7f1nstv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXgMZ7zyr7PYVxljTAYbpnOd0hHfZIsXM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "35288343011-o0ijjgtmq0l13g8fiqqjca02k7f1nstv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
