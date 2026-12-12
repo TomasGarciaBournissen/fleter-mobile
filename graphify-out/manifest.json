@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1796871314.1216338,
-    "seen": 1796871319.4029322,
-    "ast_hash": "a2738436a173215bfb4f7a03195c5ea2",
+    "mtime": 1797102027.8926241,
+    "seen": 1797102036.959448,
+    "ast_hash": "330080d7933ad0b0f83468fb9127d019",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "src/screens/auth/RegistroEmpresaScreen.js": {
-    "mtime": 1795989251.513554,
-    "seen": 1795989475.2976475,
-    "ast_hash": "dcca203e6e6274a13a0461bf9ba4f4df",
+    "mtime": 1797101981.79458,
+    "seen": 1797102036.9591603,
+    "ast_hash": "d565c076235cc7507102bab0f6216aa5",
     "semantic_hash": ""
   },
   "src/screens/auth/SplashScreen.js": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "src/screens/auth/VehiculoConductorScreen.js": {
-    "mtime": 1795989251.5138128,
-    "seen": 1795989475.297651,
-    "ast_hash": "f9058151890eb2cb7c465b6c10781f62",
+    "mtime": 1797101981.794813,
+    "seen": 1797102036.9591644,
+    "ast_hash": "358b83622d7ffc24d8c213fd74001b4c",
     "semantic_hash": ""
   },
   "src/screens/auth/useDatosPersonales.js": {
@@ -366,9 +366,9 @@
     "semantic_hash": "c0ca792cfe3be7a625c8e0ec27b3b56f"
   },
   "src/utils/errores.js": {
-    "mtime": 1795988914.403409,
-    "seen": 1795989475.297705,
-    "ast_hash": "c7cb50cbd104492b3d9d90433570113c",
+    "mtime": 1797101981.794209,
+    "seen": 1797102036.9592562,
+    "ast_hash": "ef6d88ab879b13f17a0965b4fae61ccc",
     "semantic_hash": ""
   },
   "src/utils/formularios.js": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1796871314.1207063,
-    "seen": 1796871319.402935,
-    "ast_hash": "619241277aa5c375b1d225f8d8bd592e",
+    "mtime": 1797102027.8914812,
+    "seen": 1797102036.9594522,
+    "ast_hash": "e2f9349d25e4962eee3ed5b392ac6f64",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -2445,6 +2445,12 @@
     "mtime": 1796793724.7282999,
     "seen": 1796793910.5374112,
     "ast_hash": "2458f62a4e1eeb1083e604597b9c90af",
+    "semantic_hash": ""
+  },
+  "store/grafico-destacado-1024x500.jpg": {
+    "mtime": 1796873324.0067086,
+    "seen": 1797102036.9594939,
+    "ast_hash": "fd76a584c250a94fad913630105b881e",
     "semantic_hash": ""
   },
   "package-lock.json": {

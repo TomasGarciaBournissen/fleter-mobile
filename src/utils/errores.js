@@ -33,9 +33,19 @@ const BACKEND = {
 // (validaciones, conflictos de estado, empresa suspendida, rate limit con su espera)
 const TAL_CUAL = [400, 403, 409, 429];
 
+// 409 COMPLETAR_REGISTRO: el email ya existe en Firebase pero no en Fleter
+// (entró con Google y no terminó, o un registro que se cortó). Hay que mandarlo
+// a iniciar sesión con ese método: el login lo lleva a completar el registro.
+export function pideCompletarRegistro(err) {
+  return err?.response?.status === 409 && err.response.data?.codigo === 'COMPLETAR_REGISTRO';
+}
+
+export const MENSAJE_COMPLETAR_REGISTRO = 'Ya tenés una cuenta con este email, seguramente de cuando entraste con Google. Iniciá sesión con ese método y terminá el registro desde ahí.';
+
 export function mensajeDeError(err, porDefecto = 'Algo salió mal. Probá de nuevo en unos segundos.') {
   if (!err) return porDefecto;
   if (err.code && FIREBASE[err.code]) return FIREBASE[err.code];
+  if (pideCompletarRegistro(err)) return MENSAJE_COMPLETAR_REGISTRO;
   const api = err?.response?.data?.error;
   if (api) {
     if (BACKEND[api]) return BACKEND[api];

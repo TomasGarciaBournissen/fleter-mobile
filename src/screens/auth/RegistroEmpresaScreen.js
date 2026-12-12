@@ -5,7 +5,7 @@ import { useThemedStyles } from '../../context/ThemeContext';
 import { DEV_MODE } from '../../config';
 import { fonts } from '../../theme';
 import { registroCliente } from '../../services/auth';
-import { mensajeDeError } from '../../utils/errores';
+import { mensajeDeError, pideCompletarRegistro } from '../../utils/errores';
 import { Pantalla, Pasos, Titulo, Boton, Nota, Enlace } from '../../components/ui';
 import CamposPersonales from './CamposPersonales';
 import useDatosPersonales from './useDatosPersonales';
@@ -20,9 +20,11 @@ export default function RegistroEmpresaScreen({ navigation }) {
   const form = useDatosPersonales(conToken ? { email: registroToken.email } : {}, { conToken });
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
+  const [irALogin, setIrALogin] = useState(false);
 
   const crear = async () => {
     setError('');
+    setIrALogin(false);
     if (!form.validar()) return;
     setCargando(true);
     try {
@@ -31,7 +33,8 @@ export default function RegistroEmpresaScreen({ navigation }) {
       else if (conToken) await refrescarUsuario(); // la sesión ya estaba abierta: se pide el perfil
     } catch (err) {
       const msg = mensajeDeError(err);
-      if (/email/i.test(msg)) form.setErrores((e) => ({ ...e, email: msg }));
+      if (pideCompletarRegistro(err)) { setError(msg); setIrALogin(true); }
+      else if (/email/i.test(msg)) form.setErrores((e) => ({ ...e, email: msg }));
       else if (/DNI/.test(msg)) form.setErrores((e) => ({ ...e, dni: msg }));
       else setError(msg);
       setCargando(false);
@@ -55,6 +58,7 @@ export default function RegistroEmpresaScreen({ navigation }) {
       <Titulo>Creá tu cuenta</Titulo>
       <CamposPersonales form={form} />
       {error ? <Nota tipo="error">{error}</Nota> : null}
+      {irALogin ? <Boton titulo="Ir a iniciar sesión" variante="borde" onPress={() => navigation.navigate('Login')} /> : null}
     </Pantalla>
   );
 }

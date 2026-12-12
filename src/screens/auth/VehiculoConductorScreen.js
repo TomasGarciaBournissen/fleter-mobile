@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { registroConductor } from '../../services/auth';
 import { crearVehiculoPropio } from '../../services/vehiculos';
-import { mensajeDeError } from '../../utils/errores';
+import { mensajeDeError, pideCompletarRegistro } from '../../utils/errores';
 import { Pantalla, Pasos, Titulo, Boton, Nota } from '../../components/ui';
 import CamposVehiculo, { useFormVehiculo } from '../../components/FormVehiculo';
 
@@ -14,12 +14,14 @@ export default function VehiculoConductorScreen({ navigation, route }) {
   const { setAltaEnCurso, registroToken } = useAuth();
   const form = useFormVehiculo();
   const [error, setError] = useState('');
+  const [irALogin, setIrALogin] = useState(false);
   const [cargando, setCargando] = useState(null); // 'con' | 'sin'
   // Si la cuenta ya se creó y falló el vehículo, reintentar solo el vehículo
   const [cuentaCreada, setCuentaCreada] = useState(false);
 
   const crear = async (conVehiculo) => {
     setError('');
+    setIrALogin(false);
     if (conVehiculo && !form.validar()) return;
     setCargando(conVehiculo ? 'con' : 'sin');
     let creada = cuentaCreada;
@@ -38,7 +40,8 @@ export default function VehiculoConductorScreen({ navigation, route }) {
     } catch (err) {
       if (!creada) setAltaEnCurso(false);
       const msg = mensajeDeError(err);
-      if (/patente/i.test(msg)) form.setErrores((e) => ({ ...e, patente: msg }));
+      if (pideCompletarRegistro(err)) { setError(msg); setIrALogin(true); }
+      else if (/patente/i.test(msg)) form.setErrores((e) => ({ ...e, patente: msg }));
       else if (creada) setError(`Tu cuenta ya está creada, pero no pudimos guardar el vehículo. ${msg}`);
       else setError(msg);
     } finally {
@@ -61,6 +64,7 @@ export default function VehiculoConductorScreen({ navigation, route }) {
       <Titulo>¿Con qué vehículo trabajás?</Titulo>
       <CamposVehiculo form={form} />
       {error ? <Nota tipo="error">{error}</Nota> : null}
+      {irALogin ? <Boton titulo="Ir a iniciar sesión" variante="borde" onPress={() => navigation.navigate('Login')} /> : null}
     </Pantalla>
   );
 }
