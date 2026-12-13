@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app.json": {
-    "mtime": 1796871268.1031723,
-    "seen": 1796871319.4026268,
-    "ast_hash": "9e892c0aed5300be9e8bd84edb08ff2d",
+    "mtime": 1797102279.2293272,
+    "seen": 1797135722.1619122,
+    "ast_hash": "5461636e942c2ea94a92caa473d548b0",
     "semantic_hash": ""
   },
   "index.js": {
@@ -42,9 +42,9 @@
     "semantic_hash": "8990e1410b2e10d9d424490fb5c47e55"
   },
   "src/context/AuthContext.js": {
-    "mtime": 1796789458.805576,
-    "seen": 1796789829.9566388,
-    "ast_hash": "fb57e2628e5d96c9c88ba3a83a776f77",
+    "mtime": 1797135622.4585211,
+    "seen": 1797135722.1620228,
+    "ast_hash": "165e1830f2cfc11f64b3191135432323",
     "semantic_hash": ""
   },
   "src/context/SocketContext.js": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "src/services/auth.js": {
-    "mtime": 1795989292.5090537,
-    "seen": 1795989475.2976875,
-    "ast_hash": "c5167e1a4065c3b6bf75473330867611",
+    "mtime": 1797135646.2103891,
+    "seen": 1797135722.1620805,
+    "ast_hash": "a8482c586ff80c9a0b6e78edb2d71081",
     "semantic_hash": ""
   },
   "src/services/firebase.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1797102027.8926241,
-    "seen": 1797102036.959448,
-    "ast_hash": "330080d7933ad0b0f83468fb9127d019",
+    "mtime": 1797135714.346598,
+    "seen": 1797135722.1622307,
+    "ast_hash": "6a857ca6860aa79985273d1ee233fa10",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "src/screens/auth/RegistroEmpresaScreen.js": {
-    "mtime": 1797101981.79458,
-    "seen": 1797102036.9591603,
-    "ast_hash": "d565c076235cc7507102bab0f6216aa5",
+    "mtime": 1797135622.4595523,
+    "seen": 1797135722.162045,
+    "ast_hash": "72ccd132005ee54949a61fe4bb2acc8e",
     "semantic_hash": ""
   },
   "src/screens/auth/SplashScreen.js": {
@@ -306,15 +306,15 @@
     "semantic_hash": "deef4c4464ac313092a4079aa9ba09b6"
   },
   "src/screens/auth/TipoCuentaScreen.js": {
-    "mtime": 1795989490.9296274,
-    "seen": 1796061030.432387,
-    "ast_hash": "799461123e565c25a12059b48b115485",
+    "mtime": 1797135622.4598815,
+    "seen": 1797135722.1620471,
+    "ast_hash": "6de27f84bd392a22bdb5599116c0a37f",
     "semantic_hash": ""
   },
   "src/screens/auth/VehiculoConductorScreen.js": {
-    "mtime": 1797101981.794813,
-    "seen": 1797102036.9591644,
-    "ast_hash": "358b83622d7ffc24d8c213fd74001b4c",
+    "mtime": 1797135622.4597335,
+    "seen": 1797135722.1620486,
+    "ast_hash": "c76ded6503b9bd97c5b613141be3784c",
     "semantic_hash": ""
   },
   "src/screens/auth/useDatosPersonales.js": {
@@ -366,9 +366,9 @@
     "semantic_hash": "c0ca792cfe3be7a625c8e0ec27b3b56f"
   },
   "src/utils/errores.js": {
-    "mtime": 1797101981.794209,
-    "seen": 1797102036.9592562,
-    "ast_hash": "ef6d88ab879b13f17a0965b4fae61ccc",
+    "mtime": 1797135622.4586506,
+    "seen": 1797135722.1620975,
+    "ast_hash": "83ff207bcf7e0ab6348360f1d557243f",
     "semantic_hash": ""
   },
   "src/utils/formularios.js": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1797102027.8914812,
-    "seen": 1797102036.9594522,
-    "ast_hash": "e2f9349d25e4962eee3ed5b392ac6f64",
+    "mtime": 1797135714.3450735,
+    "seen": 1797135722.162234,
+    "ast_hash": "c817be4f8af9065de714d88ac9247e4b",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -2451,6 +2451,12 @@
     "mtime": 1796873324.0067086,
     "seen": 1797102036.9594939,
     "ast_hash": "fd76a584c250a94fad913630105b881e",
+    "semantic_hash": ""
+  },
+  "google-services.json": {
+    "mtime": 1797102269.7888694,
+    "seen": 1797135722.161916,
+    "ast_hash": "f9dddbcb411c807b52c3ed811b263569",
     "semantic_hash": ""
   },
   "package-lock.json": {

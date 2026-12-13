@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { registroConductor } from '../../services/auth';
 import { crearVehiculoPropio } from '../../services/vehiculos';
-import { mensajeDeError, pideCompletarRegistro } from '../../utils/errores';
+import { mensajeDeError, pideIniciarSesion } from '../../utils/errores';
 import { Pantalla, Pasos, Titulo, Boton, Nota } from '../../components/ui';
 import CamposVehiculo, { useFormVehiculo } from '../../components/FormVehiculo';
 
@@ -40,7 +40,7 @@ export default function VehiculoConductorScreen({ navigation, route }) {
     } catch (err) {
       if (!creada) setAltaEnCurso(false);
       const msg = mensajeDeError(err);
-      if (pideCompletarRegistro(err)) { setError(msg); setIrALogin(true); }
+      if (pideIniciarSesion(err)) { setError(msg); setIrALogin(true); }
       else if (/patente/i.test(msg)) form.setErrores((e) => ({ ...e, patente: msg }));
       else if (creada) setError(`Tu cuenta ya está creada, pero no pudimos guardar el vehículo. ${msg}`);
       else setError(msg);

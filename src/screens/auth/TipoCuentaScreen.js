@@ -25,9 +25,9 @@ export default function TipoCuentaScreen({ navigation }) {
         />
       }
     >
-      <Titulo>¿Cómo vas a usar Fleter?</Titulo>
+      <Titulo>{registroToken ? 'Completá tu registro' : '¿Cómo vas a usar Fleter?'}</Titulo>
       {registroToken ? (
-        <Bajada>Entraste con {registroToken.email} y todavía no tenés cuenta en Fleter. Elegí el tipo y completá tus datos.</Bajada>
+        <Bajada>Entraste con {registroToken.email} y te falta terminar el registro en Fleter. Elegí cómo la vas a usar y completá tus datos.</Bajada>
       ) : null}
       <View style={{ gap: 12, marginTop: 24 }} accessibilityRole="radiogroup">
         <Opcion

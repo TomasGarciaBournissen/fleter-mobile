@@ -8,6 +8,8 @@ const FIREBASE = {
   'auth/invalid-email': 'Ese email no tiene un formato válido.',
   'auth/too-many-requests': 'Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.',
   'auth/network-request-failed': 'No hay conexión. Revisá internet y probá de nuevo.',
+  'auth/email-already-in-use': 'Ya tenés una cuenta con este mail: iniciá sesión.',
+  'auth/weak-password': 'La contraseña es muy débil: usá al menos 6 caracteres.',
   'auth/user-disabled': 'Esta cuenta está deshabilitada. Escribinos para revisarla.',
 };
 
@@ -38,6 +40,12 @@ const TAL_CUAL = [400, 403, 409, 429];
 // a iniciar sesión con ese método: el login lo lleva a completar el registro.
 export function pideCompletarRegistro(err) {
   return err?.response?.status === 409 && err.response.data?.codigo === 'COMPLETAR_REGISTRO';
+}
+
+// El alta no puede seguir y hay que iniciar sesión: email ya usado en Firebase
+// (auth/email-already-in-use) o 409 COMPLETAR_REGISTRO del backend.
+export function pideIniciarSesion(err) {
+  return err?.code === 'auth/email-already-in-use' || pideCompletarRegistro(err);
 }
 
 export const MENSAJE_COMPLETAR_REGISTRO = 'Ya tenés una cuenta con este email, seguramente de cuando entraste con Google. Iniciá sesión con ese método y terminá el registro desde ahí.';

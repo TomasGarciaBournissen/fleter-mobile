@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { logout as firebaseLogout, obtenerPerfil } from '../services/auth';
+import { logout as firebaseLogout, obtenerPerfil, altaConEmail } from '../services/auth';
 import api from '../services/api';
 import { DEV_MODE } from '../config';
 import { mensajeDeError } from '../utils/errores';
@@ -63,6 +63,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (DEV_MODE) return;
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
+      // Alta con email en curso: la pantalla de registro termina y pide el perfil
+      if (fbUser && altaConEmail.enCurso) { setLoading(false); return; }
       if (fbUser) {
         try {
           setUser(await cargarUsuario());
@@ -101,6 +103,8 @@ export function AuthProvider({ children }) {
     }
     setUser(await cargarUsuario());
     setRegistroToken(null);
+    setErrorSesion('');
+    registrarPush(); // recién registrado: el alta no pasa por onAuthStateChanged
   }, [cargarUsuario]);
 
   const mockLogin = useCallback((rol = 'CLIENTE') => {

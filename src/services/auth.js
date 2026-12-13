@@ -1,5 +1,6 @@
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signInWithCredential,
   GoogleAuthProvider,
   sendPasswordResetEmail,
@@ -11,14 +12,23 @@ import { auth } from './firebase';
 import api from './api';
 import { DEV_MODE } from '../config';
 
+// Si quedó abierta la sesión de un alta a medias (p. ej. DNI repetido y volvió
+// al login), se cierra antes: si no, entrar con la misma cuenta no avisa el
+// cambio de sesión y la pantalla queda esperando.
+async function cerrarSesionColgada() {
+  if (auth.currentUser) await signOut(auth);
+}
+
 // Login con email y contraseña
 export async function loginEmail(email, password) {
+  await cerrarSesionColgada();
   await signInWithEmailAndPassword(auth, email, password);
   // onAuthStateChanged en AuthContext se dispara solo → /api/auth/login + /me → setUser
 }
 
 // Login con Google: el idToken lo consigue useGoogleLogin (services/google.js)
 export async function loginGoogle(idToken) {
+  await cerrarSesionColgada();
   await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
 }
 
@@ -28,35 +38,49 @@ export async function recuperarContrasena(email) {
   await sendPasswordResetEmail(auth, email);
 }
 
-// Registro de usuario de empresa (rol CLIENTE). La empresa se crea aparte
-// con POST /api/organizaciones o se entra con un código de miembro.
-// Con `conToken` (entró con Google y no tenía cuenta) no van email ni
-// contraseña: la sesión de Firebase ya está abierta y el interceptor manda su
-// token en Authorization. Después hay que pedir el perfil (refrescarUsuario).
-export async function registroCliente(datos, { conToken = false } = {}) {
-  // datos: { nombre, apellido, dni, email, contrasena, telefono? }
-  if (DEV_MODE) return;
-  if (conToken) {
-    const { email, contrasena, ...resto } = datos;
-    await api.post('/api/auth/registro-cliente', resto);
-    return;
-  }
-  await api.post('/api/auth/registro-cliente', datos);
-  // Activar sesión Firebase en el dispositivo para obtener token
-  await signInWithEmailAndPassword(auth, datos.email, datos.contrasena);
+// Alta con email y contraseña: mientras dura, AuthContext ignora el cambio de
+// sesión de Firebase (si no, /api/auth/login daría 404 a mitad del alta).
+export const altaConEmail = { enCurso: false };
+
+// Abre la sesión de Firebase de la cuenta nueva. Si ya está abierta con ese
+// mismo email (reintento después de un 409, p. ej. DNI repetido), la reusa.
+async function sesionNueva(email, contrasena) {
+  const actual = auth.currentUser;
+  if (actual?.email && actual.email.toLowerCase() === email.trim().toLowerCase()) return;
+  await createUserWithEmailAndPassword(auth, email.trim(), contrasena);
 }
 
-// Registro de conductor
-export async function registroConductor(datos, { conToken = false } = {}) {
-  // datos: { nombre, apellido, dni, email, contrasena, telefono?, nro_licencia, licencia_vencimiento }
+// Las dos altas van igual: con email, primero se crea el usuario de Firebase
+// (queda la sesión abierta) y después se registra en Fleter con ese token
+// (el interceptor lo manda en Authorization). Con `conToken` (entró con Google
+// o dejó un alta a medias) la sesión ya está abierta. El body nunca lleva email
+// ni contraseña. Después hay que pedir el perfil (refrescarUsuario).
+async function registrar(ruta, datos, conToken) {
   if (DEV_MODE) return;
+  const { email, contrasena, ...resto } = datos;
   if (conToken) {
-    const { email, contrasena, ...resto } = datos;
-    await api.post('/api/auth/registro-conductor', resto);
+    await api.post(ruta, resto);
     return;
   }
-  await api.post('/api/auth/registro-conductor', datos);
-  await signInWithEmailAndPassword(auth, datos.email, datos.contrasena);
+  altaConEmail.enCurso = true;
+  try {
+    await sesionNueva(email, contrasena);
+    await api.post(ruta, resto);
+  } finally {
+    altaConEmail.enCurso = false;
+  }
+}
+
+// Usuario de empresa (rol CLIENTE). La empresa se crea aparte con
+// POST /api/organizaciones o se entra con un código de miembro.
+// datos: { nombre, apellido, dni, email, contrasena, telefono? }
+export function registroCliente(datos, { conToken = false } = {}) {
+  return registrar('/api/auth/registro-cliente', datos, conToken);
+}
+
+// Conductor. datos: lo mismo + nro_licencia y licencia_vencimiento (obligatorias)
+export function registroConductor(datos, { conToken = false } = {}) {
+  return registrar('/api/auth/registro-conductor', datos, conToken);
 }
 
 // Registro de gerente (marketplace, guardado en legacy/marketplace)

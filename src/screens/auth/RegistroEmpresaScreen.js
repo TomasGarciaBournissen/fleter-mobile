@@ -5,7 +5,7 @@ import { useThemedStyles } from '../../context/ThemeContext';
 import { DEV_MODE } from '../../config';
 import { fonts } from '../../theme';
 import { registroCliente } from '../../services/auth';
-import { mensajeDeError, pideCompletarRegistro } from '../../utils/errores';
+import { mensajeDeError, pideIniciarSesion } from '../../utils/errores';
 import { Pantalla, Pasos, Titulo, Boton, Nota, Enlace } from '../../components/ui';
 import CamposPersonales from './CamposPersonales';
 import useDatosPersonales from './useDatosPersonales';
@@ -30,10 +30,10 @@ export default function RegistroEmpresaScreen({ navigation }) {
     try {
       await registroCliente(form.body(), { conToken });
       if (DEV_MODE) mockLogin('CLIENTE_SIN_EMPRESA');
-      else if (conToken) await refrescarUsuario(); // la sesión ya estaba abierta: se pide el perfil
+      else await refrescarUsuario(); // sesión abierta y cuenta creada: entra directo a «¿Tu empresa ya usa Fleter?»
     } catch (err) {
       const msg = mensajeDeError(err);
-      if (pideCompletarRegistro(err)) { setError(msg); setIrALogin(true); }
+      if (pideIniciarSesion(err)) { setError(msg); setIrALogin(true); }
       else if (/email/i.test(msg)) form.setErrores((e) => ({ ...e, email: msg }));
       else if (/DNI/.test(msg)) form.setErrores((e) => ({ ...e, dni: msg }));
       else setError(msg);

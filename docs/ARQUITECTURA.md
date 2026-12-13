@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Se actualiza en el mismo commit que cualquier cambio de código que agregue, borre o
 > cambie la responsabilidad de un archivo, un endpoint, un evento o un flujo (regla en `CLAUDE.md`).
-> Última actualización: 12 dic 2026 · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
+> Última actualización: 13 dic 2026 · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
 >
 > Otros documentos: `PROGRESO.md` (estado y commits), `ISSUES.md` (problemas abiertos con el backend),
 > `docs/FLUJOS_MOBILE.md` (resumen para el review), `UXUI.md` (sistema de diseño), `API.md` del backend
@@ -229,7 +229,10 @@ viaje (`data.id_viaje`) o la pestaña de alertas / viajes. Sin permiso, en simul
 `app.json` no hace nada.
 
 **`auth.js`** — `loginEmail`, `loginGoogle(idToken)`, `recuperarContrasena`, `registroCliente`,
-`registroConductor` (los dos registran en el backend y después abren sesión en Firebase), `obtenerPerfil`
+`registroConductor` (con email: primero `createUserWithEmailAndPassword` deja la sesión abierta y después
+`POST /api/auth/registro-*` va con ese token y sin email ni contraseña; con `conToken` la sesión ya estaba abierta.
+Mientras dura el alta con email, `altaConEmail.enCurso` hace que `AuthContext` ignore el cambio de sesión; si el
+backend devuelve 409 (DNI repetido) el reintento reusa el mismo usuario de Firebase), `obtenerPerfil`
 (`/api/auth/me`), `logout`. `registroGerente` es heredado.
 
 **`google.js`** — `useGoogleLogin({ onError })`: hook que abre el selector de Google con `expo-auth-session`, recibe
@@ -384,7 +387,7 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 | `LoginScreen` | Email y contraseña o Google. Muestra `errorSesion`. En DEV entra sin contraseña. | `loginEmail`, `useGoogleLogin` |
 | `RecuperarContrasenaScreen` | Manda el link; «Volver a enviar» con cuenta regresiva. | `recuperarContrasena` |
 | `TipoCuentaScreen` | Empresa o conductor; guarda `rolEnAlta`. | — |
-| `RegistroEmpresaScreen` | Datos de la persona. Al crearla, Firebase abre la sesión y el router pasa al onboarding. Errores de email/DNI van al campo. | `registroCliente` |
+| `RegistroEmpresaScreen` | Datos de la persona. Al crearla, la sesión queda abierta y `refrescarUsuario` pasa directo al onboarding. `auth/email-already-in-use` o `409 COMPLETAR_REGISTRO` → botón «Ir a iniciar sesión». Errores de email/DNI van al campo. | `registroCliente` |
 | `RegistroConductorScreen` | Datos personales; solo valida y pasa al siguiente paso. | — |
 | `LicenciaConductorScreen` | Número y vencimiento (calendario). Solo pasa datos. | — |
 | `VehiculoConductorScreen` | **Crea la cuenta**: prende `altaEnCurso`, registra, abre sesión y, si cargó, crea el vehículo. Si el vehículo falla, el reintento no repite la cuenta. | `registroConductor`, `crearVehiculoPropio` |
@@ -448,7 +451,7 @@ Todas en claro (default de la empresa) y oscuro, con tokens. La empresa **sí** 
 Con Google: `useGoogleLogin` → `id_token` → `loginGoogle` → mismo camino. 404 en `/login` → `errorSesion`.
 
 ### 5.3 Alta de empresa
-`TipoCuenta` (rolEnAlta = CLIENTE) → `RegistroEmpresa` → `registroCliente` (backend + Firebase) → `user` con
+`TipoCuenta` (rolEnAlta = CLIENTE) → `RegistroEmpresa` → `registroCliente` (Firebase + backend) → `refrescarUsuario` (entra directo, sin pasar por el login) → `user` con
 `organizacion: null` → `OnboardingEmpresaStack` → `SinEmpresa` →
 - `CrearEmpresa` → `crearOrganizacion` → `EmpresaRegistrada` → «Empezar» → `refrescarUsuario` → stack de empresa.
 - `CodigoMiembro` → `canjearCodigo` → `refrescarUsuario` → stack de empresa.
@@ -634,7 +637,7 @@ datos de ejemplo (`viajesConductor.js`, `mockEmpresa.js`) que imitan las respues
 | 1.1 | Splash / carga de sesión | `screens/auth/SplashScreen.js` (naranja, isotipo que se estiba con `IsotipoAnimado`) + `RootNavigator` (espera animación **y** sesión) + `AuthContext` (`onAuthStateChanged` → `/login` + `/me`). | ✅ |
 | 1.2 | Login (email + Google, recuperar contraseña) | `LoginScreen.js` (`auth.loginEmail`, `google.useGoogleLogin`; muestra `errorSesion` de una cuenta de Google sin registro), `RecuperarContrasenaScreen.js` (link y reenvío a los 60 s). Google necesita los client IDs en `.env` (pendiente de configuración, avisa en pantalla). | ✅ |
 | 1.3 | Elegir tipo de cuenta | `TipoCuentaScreen.js`: Empresa o Conductor; guarda `rolEnAlta`, que pone el alta del conductor en oscuro. | ✅ |
-| 1.4 | Registro de empresa (usuario `CLIENTE`) | `RegistroEmpresaScreen.js` + `CamposPersonales.js` + `useDatosPersonales.js` → `auth.registroCliente` (backend + Firebase). Errores de email/DNI en su campo. | ✅ |
+| 1.4 | Registro de empresa (usuario `CLIENTE`) | `RegistroEmpresaScreen.js` + `CamposPersonales.js` + `useDatosPersonales.js` → `auth.registroCliente` (Firebase + backend con el token). Errores de email/DNI en su campo. | ✅ |
 | 1.5 | Registro de conductor (+ primer vehículo y condiciones) | `RegistroConductorScreen` → `LicenciaConductorScreen` (vencimiento con `HojaCalendario`) → `VehiculoConductorScreen` (crea la cuenta y el vehículo con `FormVehiculo`; `altaEnCurso` deja el alta montada). Se puede saltear el vehículo. | ✅ |
 | 1.6 | Empresa sin organización: crear o unirse con código | `screens/onboarding/`: `SinEmpresaScreen` («¿Tu empresa ya usa Fleter?»), `CrearEmpresaScreen` (CUIT validado → `crearOrganizacion`), `CodigoMiembroScreen` (`canjearCodigo` + `refrescarUsuario`), `EmpresaRegistradaScreen` (cierre con próximos pasos). | ✅ |
 | 1.7 | Conductor: canjear código de una empresa (opcional) | `CodigoConductorScreen` (después de crear la cuenta) → `ConductorListoScreen`. Más tarde, desde Perfil → `SumarEmpresaScreen`. | ✅ |
@@ -713,3 +716,4 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 | 11 nov 2026 | Fase 4 (lo que no depende del backend): al día con `develop` (motivo e indicaciones obligatorios y sin condiciones; cierre sin «Salir» del lado del conductor; reintento del socket; errores 403/409/429/503). `Campo` acepta `multiline`. `scripts/api-tests/mobile.mjs` nuevo (41/41 contra staging). Pedidos al backend en `docs/PEDIDOS_BACKEND.md`. |
 | 12 dic 2026 | `utils/errores.js`: `pideCompletarRegistro` y el aviso del `409 COMPLETAR_REGISTRO` con botón «Ir a iniciar sesión» en el registro de empresa y de conductor. |
 | 12 dic 2026 | `google-services.json` y `GoogleService-Info.plist` de `fleter-prod` en la raíz y en `app.json`; `scheme` `fleter` + `ar.com.fleter`; IDs de OAuth de Google en EAS. |
+| 13 dic 2026 | Alta con email: la app crea el usuario de Firebase y registra en el backend con ese token (sin email ni contraseña en el body), y entra directo. `altaConEmail` en `services/auth.js`, `refrescarUsuario` registra el push, `loginEmail`/`loginGoogle` cierran una sesión de alta a medias antes de entrar. «Completá tu registro» en `TipoCuenta` con `registroToken`. |
