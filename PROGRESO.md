@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
-> Última actualización: 2026-12-13  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 125
+> Última actualización: 2026-12-14  
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 126
 
 ---
 
@@ -119,7 +119,8 @@
 | `570a34f` | 10 Dic 2026 | Play — versión 3 (1.0.0) publicada en prueba interna. Clave de firma de apps de Google Play: SHA-1 `2C:79:C5:5D:C5:9F:67:89:A5:BF:A8:B4:CE:BB:86:7D:48:40:F9:60`, SHA-256 `B8:F5:0A:E4:21:5B:CA:5C:70:05:E9:24:F5:8B:B2:37:CA:B0:7A:3F:23:DC:B2:D7:2B:D6:22:A4:AD:D4:6E:49` (pasar a Samuel junto con la de subida `FB:02…` para Firebase `fleter-prod` y la key de Maps). |
 | `738f3e7` | 12 Dic 2026 | Registro — `409 COMPLETAR_REGISTRO` (el email ya está en Firebase pero no en Fleter): el registro de empresa y el de conductor muestran el aviso y un botón «Ir a iniciar sesión» en vez del error crudo. |
 | `4b7a5df` | 12 Dic 2026 | Push y Google — `google-services.json` y `GoogleService-Info.plist` de `fleter-prod` (sin el de Android no hay token de push), `scheme` `ar.com.fleter` para la vuelta del login con Google, IDs de OAuth (web, Android con la clave de Play, iOS) en EAS `production`. Credencial FCM V1 de `fleter-prod` subida a Expo. |
-| _(este)_ | 13 Dic 2026 | Registro — después de crear la cuenta se entra directo a la app. Con email: la app crea el usuario de Firebase (`createUserWithEmailAndPassword`) y llama a `registro-cliente`/`registro-conductor` con ese token, sin email ni contraseña; el 409 de DNI se reintenta con el mismo usuario; `auth/email-already-in-use` → «Ya tenés una cuenta con este mail: iniciá sesión». «Completá tu registro» si quedó a medias. Contrato probado en staging (cliente 201, conductor 201, DNI 409 y reintento 201). La sesión ya persistía en el llavero (`persistenciaSesion.js`). |
+| `dbe52d2` | 13 Dic 2026 | Registro — después de crear la cuenta se entra directo a la app. Con email: la app crea el usuario de Firebase (`createUserWithEmailAndPassword`) y llama a `registro-cliente`/`registro-conductor` con ese token, sin email ni contraseña; el 409 de DNI se reintenta con el mismo usuario; `auth/email-already-in-use` → «Ya tenés una cuenta con este mail: iniciá sesión». «Completá tu registro» si quedó a medias. Contrato probado en staging (cliente 201, conductor 201, DNI 409 y reintento 201). La sesión ya persistía en el llavero (`persistenciaSesion.js`). |
+| _(este)_ | 14 Dic 2026 | Build 5 (versionCode 5, `87cafd15`) para Play: registro que entra directo, push con `google-services.json`, login con Google de `fleter-prod`. Pendiente: prueba completa en prod con dos celulares. |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
