@@ -86,7 +86,45 @@ export function ChipOpcion({ titulo, activo, deshabilitado, onPress, style }) {
   );
 }
 
+// Interruptor grande para prender y apagar (factura A, permisos, avisos)
+export function Interruptor({ valor, onCambiar, deshabilitado, accessibilityLabel }) {
+  const s = useThemedStyles(createStyles);
+  return (
+    <Pressable onPress={() => onCambiar(!valor)} disabled={deshabilitado} hitSlop={8}
+      accessibilityRole="switch" accessibilityState={{ checked: !!valor, disabled: !!deshabilitado }} accessibilityLabel={accessibilityLabel}
+      style={[s.interruptor, valor && s.interruptorOn, deshabilitado && { opacity: 0.5 }]}>
+      <View style={[s.perilla, valor && s.perillaOn]} />
+    </Pressable>
+  );
+}
+
+// Contador con − y + (pisos, bultos)
+export function Contador({ valor, onCambiar, minimo = 0, maximo = 99, accessibilityLabel }) {
+  const { colors } = useTheme();
+  const s = useThemedStyles(createStyles);
+  const boton = (icono, nuevo, off, etiqueta) => (
+    <Pressable onPress={() => onCambiar(nuevo)} disabled={off} accessibilityRole="button" accessibilityLabel={etiqueta}
+      style={({ pressed }) => [s.contadorBoton, off && { opacity: 0.4 }, pressed && { backgroundColor: colors.surface2 }]}>
+      <MaterialCommunityIcons name={icono} size={18} color={colors.ink} />
+    </Pressable>
+  );
+  return (
+    <View style={s.contador} accessibilityLabel={accessibilityLabel}>
+      {boton('minus', valor - 1, valor <= minimo, 'Uno menos')}
+      <Text style={s.contadorValor}>{valor}</Text>
+      {boton('plus', valor + 1, valor >= maximo, 'Uno más')}
+    </View>
+  );
+}
+
 const createStyles = (c) => StyleSheet.create({
+  interruptor:    { width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: c.lineStrong, justifyContent: 'center' },
+  interruptorOn:  { backgroundColor: c.accent },
+  perilla:        { width: 26, height: 26, borderRadius: 13, backgroundColor: c.surface, shadowColor: c.sombra, shadowOpacity: 0.2, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  perillaOn:      { alignSelf: 'flex-end' },
+  contador:       { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  contadorBoton:  { width: 42, height: 38, borderRadius: 10, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
+  contadorValor:  { minWidth: 36, textAlign: 'center', fontFamily: fonts.display, fontSize: 18, color: c.ink },
   chip:           { height: 38, paddingHorizontal: 15, borderRadius: 19, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
   chipOn:         { borderColor: c.accent, backgroundColor: c.accentSofter },
   chipOff:        { borderColor: c.lineSoft, backgroundColor: c.surface2 },

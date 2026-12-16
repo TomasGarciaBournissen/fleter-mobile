@@ -47,7 +47,7 @@ let lugares = [
   { id_lugar: 2, nombre: 'Cliente Almagro', direccion: 'Av. Corrientes 3200, Almagro, CABA', lat: -34.6037, lng: -58.4110 },
   { id_lugar: 3, nombre: 'Sucursal Vicente López', direccion: 'Av. Mitre 1450, Vicente López', lat: -34.5266, lng: -58.4728 },
   { id_lugar: 4, nombre: 'Mercado Central', direccion: 'Autopista Ricchieri y Boulogne Sur Mer, Tapiales', lat: -34.6969, lng: -58.5085 },
-].map((l) => ({ ...l, id_organizacion: 1, activo: true, creado_en: en(-15, 10, 0), actualizado_en: en(-15, 10, 0) }));
+].map((l) => ({ acceso_por_defecto: l.id_lugar === 2 ? 'ESCALERA' : 'PLANTA_BAJA', pisos_por_defecto: l.id_lugar === 2 ? 1 : 0, ...l, id_organizacion: 1, activo: true, creado_en: en(-15, 10, 0), actualizado_en: en(-15, 10, 0) }));
 const alertasHist = [
   { id_alerta: 31, id_organizacion: 1, id_viaje: 2422, id_parada: null, tipo: 'VIAJE_RECHAZADO', mensaje: 'Lucía Benítez rechazó el viaje. Asignalo a otro chofer.', datos: null, fecha: masMin(ahoraIso(), -40), vista: false },
   { id_alerta: 30, id_organizacion: 1, id_viaje: 2419, id_parada: null, tipo: 'DESVIO', mensaje: 'Martín Gómez se desvió 450 m de la ruta.', datos: { distancia_metros: 450 }, fecha: masMin(ahoraIso(), -95), vista: false },
@@ -153,8 +153,10 @@ function resumen(id) {
 }
 
 // Estimación inventada para DEV: en la app real la devuelve
-// POST /api/organizaciones/:id/viajes/estimar-precio (precio v2, con rango)
-function estimarDev(paradas, fecha) {
+// POST /api/organizaciones/:id/viajes/estimar-precio (precio v3, con rango).
+// Imita los números de la tabla v3 por servicio para que cambien los precios.
+const V3 = { LIVIANO: [11500, 1370, 350, 45000], EQUIPO: [35000, 1800, 1400, 150000], CAMION: [40000, 2500, 930, 260000] };
+function estimarDev(paradas, fecha, d = {}) {
   let km = 0;
   for (let i = 1; i < paradas.length; i += 1) {
     const a = paradas[i - 1]; const b = paradas[i];
@@ -173,7 +175,13 @@ function estimarDev(paradas, fecha) {
     t = masMin(t, 15);
     return tramo;
   });
-  const total = Math.max(84000, Math.round((km * 4500) / 1000) * 1000);
+  const servicio = V3[d.tipo_servicio] ? d.tipo_servicio : 'LIVIANO';
+  const [bandera, porKm, porMin, minimo] = V3[servicio];
+  const horas = manejo + peon;
+  const ayudantes = servicio === 'EQUIPO' ? 0 : (d.ayudantes ?? 0) * 12000 * Math.max(2, horas);
+  const escalera = paradas.reduce((n, p) => n + (p.acceso === 'ESCALERA' ? (p.pisos ?? 1) * 10000 : 0), 0);
+  const base = Math.max(minimo, bandera + km * porKm + horas * 60 * porMin) + ayudantes + escalera;
+  const total = Math.round((base * (d.factura_a ? 1.21 : 1)) / 1000) * 1000;
   return {
     version_precio: 3,
     zona: 'PROVINCIA',
@@ -191,9 +199,9 @@ function resolverParadas(lista) {
     if (p.id_lugar != null) {
       const l = lugares.find((x) => x.id_lugar === p.id_lugar && x.activo);
       if (!l) throw error(400, `El lugar ${p.id_lugar} no existe o no esta activo`);
-      return { direccion: l.direccion, lat: l.lat, lng: l.lng, id_lugar: l.id_lugar };
+      return { direccion: l.direccion, lat: l.lat, lng: l.lng, id_lugar: l.id_lugar, acceso: p.acceso ?? l.acceso_por_defecto, pisos: p.pisos ?? l.pisos_por_defecto };
     }
-    return { direccion: p.direccion, lat: p.lat, lng: p.lng, id_lugar: null };
+    return { direccion: p.direccion, lat: p.lat, lng: p.lng, id_lugar: null, acceso: p.acceso, pisos: p.pisos };
   });
 }
 
@@ -214,16 +222,16 @@ function validarTextos({ motivo, descripcion }, { parcial = false } = {}) {
   });
 }
 
-function nuevoViaje({ id_conductor, fecha_programada, paradas, motivo, descripcion }, idSerieViaje = null) {
+function nuevoViaje({ id_conductor, fecha_programada, paradas, motivo, descripcion, ...declarado }, idSerieViaje = null) {
   validarTextos({ motivo, descripcion });
   if (paradas.length > 10) throw error(400, 'Un viaje puede tener como máximo 10 paradas');
   if (new Date(fecha_programada) < new Date(Date.now() + 60 * 60000)) throw error(400, 'fecha_programada debe ser una fecha ISO futura (al menos 60 minutos desde ahora)');
   validarConductor(id_conductor);
   const resueltas = resolverParadas(paradas);
-  const est = estimarDev(resueltas, fecha_programada);
+  const est = estimarDev(resueltas, fecha_programada, declarado);
   const v = viaje(idViaje++, fecha_programada, 'ASIGNADO', Number(id_conductor),
     resueltas.map((p, i) => parada(i + 1, p, est.tramos[i].llegada_estimada, 15)),
-    { motivo: motivo.trim(), descripcion: descripcion.trim(), precio_estimado: est.precio_estimado, estimado: { ...est.estimado }, id_serie: idSerieViaje, creado_en: ahoraIso() });
+    { motivo: motivo.trim(), descripcion: descripcion.trim(), precio_estimado: est.precio_estimado, estimado: { ...est.estimado }, id_serie: idSerieViaje, creado_en: ahoraIso(), tipo_servicio: declarado.tipo_servicio ?? null, ayudantes: declarado.ayudantes ?? null, factura_a: declarado.factura_a ?? null, tipo_carga: declarado.tipo_carga ?? null, bultos: declarado.bultos ?? null });
   delete v.estimado.inicio_estimado; delete v.estimado.fin_estimado;
   return v;
 }
@@ -474,7 +482,7 @@ export const mock = {
   },
   obtener: (id) => copia(conRuta(buscar(id))),
   // Los lugares guardados llegan solo con su id (como al backend): se resuelven antes de estimar
-  estimar: ({ paradas, fecha_programada }) => estimarDev(resolverParadas(paradas), fecha_programada),
+  estimar: ({ paradas, fecha_programada, ...d }) => estimarDev(resolverParadas(paradas), fecha_programada, d),
   crear(body) { const v = nuevoViaje(body); viajes.push(v); return copia(v); },
   editar(id, body) {
     const v = buscar(id);

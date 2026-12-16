@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-16  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 128
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 129
 
 ---
 
@@ -122,7 +122,8 @@
 | `dbe52d2` | 13 Dic 2026 | Registro — después de crear la cuenta se entra directo a la app. Con email: la app crea el usuario de Firebase (`createUserWithEmailAndPassword`) y llama a `registro-cliente`/`registro-conductor` con ese token, sin email ni contraseña; el 409 de DNI se reintenta con el mismo usuario; `auth/email-already-in-use` → «Ya tenés una cuenta con este mail: iniciá sesión». «Completá tu registro» si quedó a medias. Contrato probado en staging (cliente 201, conductor 201, DNI 409 y reintento 201). La sesión ya persistía en el llavero (`persistenciaSesion.js`). |
 | `49bd304` | 14 Dic 2026 | Build 5 (versionCode 5, `87cafd15`) para Play: registro que entra directo, push con `google-services.json`, login con Google de `fleter-prod`. Pendiente: prueba completa en prod con dos celulares. |
 | `729f63f` | 16 Dic 2026 | Diseño de celular de la empresa, fase 1 — barra de abajo propia (`BarraPestanas`: Inicio · Viajes con cuántos activos · Asignar redondo naranja · En curso con punto · Más), pantalla nueva `EnCursoScreen`, Más con tarjeta de perfil y listas agrupadas, campanita de alertas en Inicio (Alertas pasa a ser pantalla del stack), kit `Tarjeta`/`Grupo`/`FilaGrupo`/`SelectorSegmentado` y tokens `sombraTarjeta`, `radius.tarjeta`, `lineSoft`, `chevron`, `ink5`. CLAUDE.md y UXUI.md: excepción de sombra y radio 18 para las pantallas de empresa rediseñadas. Verificado en claro y oscuro a 390 px. |
-| _(este)_ | 16 Dic 2026 | Diseño de celular de la empresa, fase 2 — Inicio con estadísticas (`GET /organizaciones/:id/analytics`, permiso ANALYTICS): saludo que rota, período con flechas y Hoy/Semana/Mes/Año/Todo, lo gastado con la comparación contra los mismos días del período anterior (segundo pedido), seis números con su comparación (verde si mejora, rojo si empeora), gráfico con cuatro vistas (gasto por día con la punteada del período anterior, pedidos y terminados por semana, lo hecho y lo que faltó, avance acumulado) y viajes destacados. Sin ANALYTICS queda el resumen del día (`ResumenDelDia`). Contrato probado en staging (empresa demo, 6 rangos, todos 200). |
+| `2b8a2c4` | 16 Dic 2026 | Diseño de celular de la empresa, fase 2 — Inicio con estadísticas (`GET /organizaciones/:id/analytics`, permiso ANALYTICS): saludo que rota, período con flechas y Hoy/Semana/Mes/Año/Todo, lo gastado con la comparación contra los mismos días del período anterior (segundo pedido), seis números con su comparación (verde si mejora, rojo si empeora), gráfico con cuatro vistas (gasto por día con la punteada del período anterior, pedidos y terminados por semana, lo hecho y lo que faltó, avance acumulado) y viajes destacados. Sin ANALYTICS queda el resumen del día (`ResumenDelDia`). Contrato probado en staging (empresa demo, 6 rangos, todos 200). |
+| _(este)_ | 16 Dic 2026 | Diseño de celular de la empresa, fase 3 — Asignar un viaje (`AsignarViajeScreen`): mapa arriba y hoja paso por paso (recorrido con acceso y pisos por parada, vehículo Liviano/Mediano/Pesado con el precio y la duración de cada uno desde `estimar-precio`, ayudantes, conductor Libre/En viaje/No disponible, día y hora con cuartos, detalles con qué lleva, bultos y cuidados, revisión con rango, ⓘ y Factura A). `viajesEmpresa` manda los datos declarados del precio v3. Contrato probado en staging (LIVIANO/EQUIPO/CAMION 200; sin ayudantes con escalera 400, que la app evita). Verificado en claro y oscuro a 390 px. |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
@@ -170,7 +171,8 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | `InicioScreen` | ✅ | Diseño dic-2026: saludo, campanita y avatar; con ANALYTICS, estadísticas del período (`PanelAnalytics` + `GraficoInicio`); sin ANALYTICS, el resumen del día (`ResumenDelDia`): números del día (viajes, en curso, estimado), «En curso» con tabla de paradas estimado/real y llegada de `eta:actualizar`, próximos y terminados de hoy, estado vacío |
 | `AlertasScreen` | ✅ | Pantalla del stack que se abre desde la campanita de Inicio (ya no es pestaña). «Para resolver» (rechazado → asignar a otro; por vencer → llamar / reasignar; cierre habilitado → finalizar) y «Hoy» (desvíos, salidas tarde, entregas, confirmaciones) con punto de no visto; contador en la pestaña. Sin historial en el backend (ISSUES.md #4) |
 | `ViajesScreen` | ✅ | Por día, filtros Activos / En curso / Terminados, marca de la serie |
-| `NuevoViajeScreen` | ✅ | 4 pasos (recorrido con lugares guardados y Places, cuándo + repetición, motivo e indicaciones obligatorios, conductor con vehículo) + revisión con precio, rango y horas de `estimar-precio` (precio v2). Crea viaje o serie. También edita (`params.editar`) y copia (`params.copiar`) |
+| `AsignarViajeScreen` | ✅ | Diseño de celular dic-2026: mapa + hoja por pasos (recorrido con acceso y pisos, vehículo con precio por tipo, ayudantes, conductor, día y hora, detalles, revisar con Factura A). Lo abre la pestaña Asignar |
+| `NuevoViajeScreen` | ✅ | Queda para editar, copiar y viajes repetidos (pasa al diseño nuevo en la fase 4). 4 pasos (recorrido con lugares guardados y Places, cuándo + repetición, motivo e indicaciones obligatorios, conductor con vehículo) + revisión con precio, rango y horas de `estimar-precio` (precio v2). Crea viaje o serie. También edita (`params.editar`) y copia (`params.copiar`) |
 | `ViajeScreen` | ✅ | Según estado: en vivo (mapa, desvío, llegada, llamar, cancelar, finalizar), programado (editar, reasignar, cancelar), rechazado (asignar a otro), terminado (estimado vs. real con precio, puntualidad, remito) |
 | `MasScreen` | ✅ | Diseño de celular dic-2026: tarjeta de perfil, grupos «Viajes» (Series, Lugares guardados) y «Tu empresa» (Conductores, Equipo, Datos de la empresa), Apariencia, cerrar sesión. Facturación no existe todavía en la app |
 | `EnCursoScreen` | ✅ | Pestaña nueva (dic-2026): viajes andando con tabla de paradas y llegada estimada (`eta:actualizar`) |
@@ -284,6 +286,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 
 | Problema | Causa | Estado |
 |----------|-------|--------|
+| Asignar: Liviano / Mediano / Pesado ↔ `tipo_servicio` | El diseño dice Liviano / Mediano / Pesado y el backend tiene LIVIANO / EQUIPO / CAMION. Se tomó Mediano = EQUIPO (siempre con 2 ayudantes). El conductor sale «No disponible» solo si no tiene vehículos: el backend no compara el tipo de vehículo. El rango del precio es el del backend (−20 % / +30 %), no el ±4 % del prototipo | ⚠️ Confirmar con Samuel |
 | Login web no funciona | Firebase web SDK vs React Native Firebase SDK se comportan diferente | ❌ Sin resolver |
 | Entrar con Google sin configurar | Faltan `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `_IOS_` / `_ANDROID_` en `.env` y habilitar Google en Firebase Auth. El alta con Google ya está (29 nov: una cuenta de Google nueva completa sus datos con el mismo token) | ⚠️ Pendiente de config |
 | Push sin `projectId` de EAS | `getExpoPushTokenAsync` necesita el `projectId` del proyecto de EAS (`eas init` lo agrega a `app.json` → `extra.eas.projectId`). Sin él la app sigue sin push y lo avisa en consola. Además el backend lo tiene apagado (`PUSH_HABILITADO`) y solo anda en un build o en un teléfono real (no en el simulador) | ✅ Resuelto (9 dic: `6ef03c34…` en `app.json`) |
@@ -346,7 +349,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 Paquete «Fleter · pantallas nuevas de la PyME» (carpetas `celular/`). Decisiones del dueño: estilo del diseño nuevo (sombra suave, radio 18), «empresa»/«conductor» en el texto, alertas en una campanita de Inicio.
 - [x] Fase 1: barra de abajo, Más, En curso, campanita, kit base
 - [x] Fase 2: Inicio con analytics (`GET /organizaciones/:id/analytics`)
-- [ ] Fase 3: Asignar un viaje (mapa arriba y hoja por pasos; precio por tipo de vehículo)
+- [x] Fase 3: Asignar un viaje (mapa arriba y hoja por pasos; precio por tipo de vehículo)
 - [ ] Fase 4: Editar viaje (arranca en el resumen) y programar serie
 - [ ] Fase 5: Conductores, Lugares, Equipo, Perfil, Acceso
 

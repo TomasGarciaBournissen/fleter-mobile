@@ -78,7 +78,7 @@ export default function ResumenDelDia() {
 
       {!enCurso.length && !proximos.length && !terminados.length ? (
         <Vacio icono="calendar-blank-outline" titulo="Hoy no hay viajes" texto={puede('GESTIONAR_VIAJES') ? 'Cargá uno y asignáselo a un conductor: lo vas a poder seguir acá en vivo.' : 'Cuando el equipo cargue uno, lo vas a poder seguir acá en vivo.'}>
-          {puede('GESTIONAR_VIAJES') ? <View style={{ marginTop: 18, alignSelf: 'stretch' }}><Boton titulo="Cargar un viaje" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('NuevoViaje')} /></View> : null}
+          {puede('GESTIONAR_VIAJES') ? <View style={{ marginTop: 18, alignSelf: 'stretch' }}><Boton titulo="Cargar un viaje" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('AsignarViaje')} /></View> : null}
         </Vacio>
       ) : null}
     </>

@@ -23,14 +23,26 @@ export async function obtenerViaje(idOrg, id) {
 // Parada para crear, editar o estimar: un lugar guardado va por su id (la empresa
 // ve su nombre después y el backend copia su acceso y pisos); una dirección
 // suelta, con coordenadas.
-export const paradaParaApi = (p) => (p.id_lugar ? { id_lugar: p.id_lugar } : { lat: p.lat, lng: p.lng, direccion: p.direccion });
+// Acceso, pisos y qué se hace en la parada son opcionales (precio v3): con un
+// lugar guardado y sin acceso, el backend copia el del lugar.
+export const paradaParaApi = (p) => ({
+  ...(p.id_lugar ? { id_lugar: p.id_lugar } : { lat: p.lat, lng: p.lng, direccion: p.direccion }),
+  ...(p.acceso ? { acceso: p.acceso } : {}),
+  ...(p.acceso === 'ESCALERA' || p.acceso === 'ASCENSOR' ? { pisos: p.pisos ?? 1 } : {}),
+  ...(p.operacion ? { operacion: p.operacion } : {}),
+});
 
-// Precio y tiempos antes de crear, con la fórmula del precio v2 (la misma con la
+// Lo que declara la empresa (todo opcional, API.md «Datos que declara la PyME»):
+// solo se mandan los campos que vinieron
+const DECLARADOS = ['tipo_servicio', 'ayudantes', 'factura_a', 'tipo_carga', 'bultos'];
+const declarados = (d) => Object.fromEntries(DECLARADOS.filter((k) => d[k] != null).map((k) => [k, d[k]]));
+
+// Precio y tiempos antes de crear, con la fórmula del precio v3 (la misma con la
 // que el backend crea el viaje): `total` y el rango `bajo` / `alto` (−20 % / +30 %),
 // más `estimado` y `tramos`. No crea nada. El `/api/viajes/estimar-costo` viejo es
 // del marketplace y da otro número: no se usa para viajes de empresa.
-export async function estimarViaje(idOrg, { paradas, fecha_programada }) {
-  const body = { paradas: paradas.map(paradaParaApi), fecha_programada };
+export async function estimarViaje(idOrg, { paradas, fecha_programada, ...resto }) {
+  const body = { paradas: paradas.map(paradaParaApi), fecha_programada, ...declarados(resto) };
   if (DEV_MODE) return mock.estimar(body);
   const { data } = await api.post(`${base(idOrg)}/estimar-precio`, body);
   return data;
@@ -39,8 +51,8 @@ export async function estimarViaje(idOrg, { paradas, fecha_programada }) {
 // `motivo` (para qué es, 1 a 120) y `descripcion` (indicaciones, 1 a 500) son
 // obligatorios desde el pedido del 20-10-2026. Los viajes de PyME ya no tienen
 // condiciones especiales: el conductor confirma con cualquier vehículo propio.
-export async function crearViaje(idOrg, { id_conductor, fecha_programada, paradas, motivo, descripcion }) {
-  const body = { id_conductor, fecha_programada, paradas: paradas.map(paradaParaApi), motivo: motivo?.trim(), descripcion: descripcion?.trim() };
+export async function crearViaje(idOrg, { id_conductor, fecha_programada, paradas, motivo, descripcion, ...resto }) {
+  const body = { id_conductor, fecha_programada, paradas: paradas.map(paradaParaApi), motivo: motivo?.trim(), descripcion: descripcion?.trim(), ...declarados(resto) };
   if (DEV_MODE) return mock.crear(body);
   const { data } = await api.post(base(idOrg), body);
   return data;
