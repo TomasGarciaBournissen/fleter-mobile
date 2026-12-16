@@ -68,7 +68,7 @@ const createStyles = (c) => StyleSheet.create({
   safe:     { flex: 1, backgroundColor: c.bg },
   flex:     { flex: 1 },
   cuerpo:   { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, flexGrow: 1 },
-  arriba:   { height: 44, marginLeft: -10, marginBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  arriba:   { minHeight: 44, marginLeft: -10, marginBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   volver:   { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   barra:    { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 8, paddingRight: 16, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: c.lineSoft, backgroundColor: c.bg },
   barraTextos: { flex: 1, minWidth: 0 },

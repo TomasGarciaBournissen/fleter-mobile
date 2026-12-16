@@ -123,7 +123,7 @@ const createStyles = (c) => StyleSheet.create({
   pasosTexto: { fontFamily: fonts.uiSemiBold, fontSize: 12, color: c.ink3 },
   nota:       { flexDirection: 'row', gap: 10, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, marginTop: 18 },
   notaTexto:  { flex: 1, fontFamily: fonts.uiMedium, fontSize: 13, lineHeight: 19 },
-  chip:       { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chip:       { minHeight: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipActivo: { backgroundColor: c.ink, borderColor: c.ink },
   chipTexto:  { fontFamily: fonts.uiSemiBold, fontSize: 13, color: c.ink2 },
   chipTextoActivo: { color: c.onInk },
@@ -139,6 +139,6 @@ const createStyles = (c) => StyleSheet.create({
   numTextoActual: { color: c.onAccent },
   pasoTitulo: { fontFamily: fonts.uiBold, fontSize: 14, color: c.ink },
   pasoDesc:   { fontFamily: fonts.ui, fontSize: 13, lineHeight: 18, color: c.ink3, marginTop: 1 },
-  pastilla:   { height: 24, paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center', alignSelf: 'flex-start' },
+  pastilla:   { minHeight: 24, paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center', alignSelf: 'flex-start' },
   pastillaTexto: { fontFamily: fonts.uiBold, fontSize: 11 },
 });

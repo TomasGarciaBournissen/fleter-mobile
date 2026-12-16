@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import { useThemedStyles } from '../../context/ThemeContext';
 import { fonts } from '../../theme';
 import { hora } from '../../utils/fechas';
@@ -29,6 +29,10 @@ export function paradaActual(v) {
 // (`diferencia_min` lo calcula el backend). `eta` = minutos a la próxima.
 export default function TablaParadas({ viaje: v, eta, style }) {
   const s = useThemedStyles(createStyles);
+  // Las columnas de hora crecen con el tamaño de letra del teléfono: con letra
+  // grande, «12:31» no entraba en 50px y se partía en dos renglones.
+  const { fontScale } = useWindowDimensions();
+  const col = { width: Math.ceil(52 * Math.max(1, fontScale)) };
   const ps = v.paradas ?? [];
   const actual = paradaActual(v);
   const ultima = ps.length - 1;
@@ -38,8 +42,8 @@ export default function TablaParadas({ viaje: v, eta, style }) {
     <View style={[s.tabla, style]}>
       <View style={[s.fila, s.cabecera]}>
         <Text style={[s.cab, s.colParada]}>Parada</Text>
-        <Text style={[s.cab, s.colHora]}>Estim.</Text>
-        <Text style={[s.cab, s.colHora]}>Real</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.cab, s.colHora, col]}>Estim.</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.cab, s.colHora, col]}>Real</Text>
       </View>
       {ps.map((p, i) => {
         const [titulo, sub] = tituloParada(p);
@@ -54,8 +58,8 @@ export default function TablaParadas({ viaje: v, eta, style }) {
               <Text style={[s.titulo, hecha && s.tituloHecha]}>{titulo}</Text>
               {sub ? <Text style={s.sub}>{sub}</Text> : null}
             </View>
-            <Text style={[s.hora, s.colHora]}>{p.llegada_estimada ? hora(p.llegada_estimada) : '–'}</Text>
-            <Text style={[s.hora, s.colHora, tarde && s.tarde]}>{real}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.hora, s.colHora, col]}>{p.llegada_estimada ? hora(p.llegada_estimada) : '–'}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.hora, s.colHora, col, tarde && s.tarde]}>{real}</Text>
           </View>
         );
       })}
@@ -71,7 +75,7 @@ const createStyles = (c) => StyleSheet.create({
   prox:       { backgroundColor: c.accentSofter },
   cab:        { fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 0.7, textTransform: 'uppercase', color: c.ink3 },
   colParada:  { flex: 1, minWidth: 0, paddingLeft: 16 },
-  colHora:    { width: 50, textAlign: 'right' },
+  colHora:    { flexShrink: 0, textAlign: 'right' },
   marca:      { position: 'absolute', left: 0, top: 5, width: 8, height: 8, borderRadius: 4, backgroundColor: c.ink3 },
   origen:     { backgroundColor: c.accent },
   destino:    { borderRadius: 2, backgroundColor: c.ink },

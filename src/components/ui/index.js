@@ -10,4 +10,6 @@ export { Marca, Pasos, Nota, Chip, Separador, ProximosPasos, Pastilla } from './
 export { default as HojaInferior } from './HojaInferior';
 export { Lista, Fila, Avatar, Seccion, Vacio, Filtros, iniciales } from './Listas';
 export { default as HojaHora } from './HojaHora';
+export { default as CalendarioMes } from './CalendarioMes';
+export { default as RuedaHora, ajustarHora } from './RuedaHora';
 export { Tarjeta, Grupo, FilaGrupo, SelectorSegmentado, ChipOpcion, Interruptor, Contador, FilaDato, AvatarIniciales, BotonBarra } from './Agrupado';

@@ -61,7 +61,7 @@ export default function Boton({ titulo, onPress, variante = 'primario', cargando
 }
 
 const createStyles = (c) => StyleSheet.create({
-  base:  { height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  base:  { minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   fila:  { flexDirection: 'row', alignItems: 'center', gap: 10 },
   texto: { fontFamily: fonts.uiSemiBold, fontSize: 15 },
   deshabilitado:      { backgroundColor: c.surface3, borderColor: c.surface3 },

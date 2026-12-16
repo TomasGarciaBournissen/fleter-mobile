@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, Linking, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, Linking, StyleSheet, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import { fonts } from '../../theme';
@@ -15,6 +15,9 @@ export default function ViajeTerminadoScreen({ navigation, route }) {
   const { id } = route.params;
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
+  // Ancho de columna que crece con el tamaño de letra del teléfono
+  const { fontScale } = useWindowDimensions();
+  const col = { width: Math.ceil(96 * Math.max(1, fontScale)) };
   const [v, setV] = useState(null);
   const [error, setError] = useState('');
 
@@ -71,14 +74,14 @@ export default function ViajeTerminadoScreen({ navigation, route }) {
       <View style={s.tabla}>
         <View style={[s.fila, s.cabecera]}>
           <Text style={[s.celda, s.label]} />
-          <Text style={[s.num, s.label]}>Estimado</Text>
-          <Text style={[s.num, s.label]}>Real</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.num, col, s.label]}>Estimado</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.num, col, s.label]}>Real</Text>
         </View>
         {filas.map(([nombre, est, real], i) => (
           <View key={nombre} style={[s.fila, s.borde]}>
             <Text style={[s.celda, i === filas.length - 1 && s.fuerte]}>{nombre}</Text>
-            <Text style={s.num}>{est}</Text>
-            <Text style={[s.num, i === filas.length - 1 && s.fuerte]}>{real}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.num, col]}>{est}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.num, col, i === filas.length - 1 && s.fuerte]}>{real}</Text>
           </View>
         ))}
       </View>
@@ -92,7 +95,7 @@ const createStyles = (c) => StyleSheet.create({
   cabecera: { paddingVertical: 8 },
   borde:    { borderTopWidth: 1, borderTopColor: c.line },
   celda:    { flex: 1, fontFamily: fonts.ui, fontSize: 13, color: c.ink },
-  num:      { width: 96, textAlign: 'right', fontFamily: fonts.mono, fontSize: 12.5, color: c.ink },
+  num:      { flexShrink: 0, textAlign: 'right', fontFamily: fonts.mono, fontSize: 12.5, color: c.ink },
   label:    { fontFamily: fonts.uiSemiBold, fontSize: 11.5, letterSpacing: 0.7, textTransform: 'uppercase', color: c.ink3 },
   fuerte:   { fontFamily: fonts.uiBold },
 });

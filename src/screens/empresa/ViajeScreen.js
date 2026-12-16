@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, Pressable, ActivityIndicator, Linking, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, Linking, StyleSheet, useWindowDimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
@@ -287,6 +287,9 @@ function Conductor({ v }) {
 // Estimado vs. real con precio (la empresa sí lo ve) y cómo se cerró
 function EstimadoVsReal({ v }) {
   const s = useThemedStyles(createStyles);
+  // Ancho de columna que crece con el tamaño de letra del teléfono
+  const { fontScale } = useWindowDimensions();
+  const col = { width: Math.ceil(84 * Math.max(1, fontScale)) };
   const e = v.estimado ?? {};
   const r = v.real ?? {};
   const filas = [
@@ -299,12 +302,12 @@ function EstimadoVsReal({ v }) {
   return (
     <>
       <View style={s.tabla}>
-        <View style={s.tablaFila}><Text style={[s.tablaCab, { flex: 1 }]} /><Text style={[s.tablaCab, s.tablaCol]}>Estimado</Text><Text style={[s.tablaCab, s.tablaCol]}>Real</Text></View>
+        <View style={s.tablaFila}><Text style={[s.tablaCab, { flex: 1 }]} /><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tablaCab, s.tablaCol, col]}>Estimado</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tablaCab, s.tablaCol, col]}>Real</Text></View>
         {filas.map(([label, est, real], i) => (
           <View key={label} style={[s.tablaFila, s.tablaBorde]}>
             <Text style={[s.tablaLabel, i === 3 && s.negrita]}>{label}</Text>
-            <Text style={[s.tablaValor, s.tablaCol]}>{est}</Text>
-            <Text style={[s.tablaValor, s.tablaCol, i === 3 && s.negrita]}>{real}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tablaValor, s.tablaCol, col]}>{est}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tablaValor, s.tablaCol, col, i === 3 && s.negrita]}>{real}</Text>
           </View>
         ))}
       </View>
@@ -373,7 +376,7 @@ const createStyles = (c) => StyleSheet.create({
   tablaFila:     { flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingVertical: 10, paddingHorizontal: 14 },
   tablaBorde:    { borderTopWidth: 1, borderTopColor: c.line },
   tablaCab:      { fontFamily: fonts.uiSemiBold, fontSize: 11.5, letterSpacing: 0.7, textTransform: 'uppercase', color: c.ink3 },
-  tablaCol:      { width: 84, textAlign: 'right' },
+  tablaCol:      { flexShrink: 0, textAlign: 'right' },
   tablaLabel:    { flex: 1, fontFamily: fonts.ui, fontSize: 13, color: c.ink },
   tablaValor:    { fontFamily: fonts.mono, fontSize: 13, color: c.ink },
   negrita:       { fontFamily: fonts.uiBold },

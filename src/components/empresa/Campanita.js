@@ -21,6 +21,6 @@ export default function Campanita({ onPress }) {
 
 const createStyles = (c) => StyleSheet.create({
   boton:      { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
-  badge:      { position: 'absolute', top: 4, right: 3, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: c.error, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' },
+  badge:      { position: 'absolute', top: 4, right: 3, minWidth: 18, minHeight: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: c.error, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' },
   badgeTexto: { fontFamily: fonts.uiExtraBold, fontSize: 10.5, lineHeight: 13, color: c.onAccentLarge },
 });

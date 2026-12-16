@@ -90,7 +90,7 @@ export default function HistorialScreen({ navigation }) {
 
 const createStyles = (c) => StyleSheet.create({
   filtros:       { marginTop: 14, flexGrow: 0, marginHorizontal: -20, paddingHorizontal: 20 },
-  filtro:        { height: 32, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, justifyContent: 'center' },
+  filtro:        { minHeight: 32, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, justifyContent: 'center' },
   filtroOn:      { backgroundColor: c.ink, borderColor: c.ink },
   filtroTexto:   { fontFamily: fonts.uiSemiBold, fontSize: 13, color: c.ink2 },
   filtroTextoOn: { color: c.onInk },

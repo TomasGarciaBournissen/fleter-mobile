@@ -194,7 +194,7 @@ const createStyles = (c) => StyleSheet.create({
   hora:       { fontFamily: fonts.mono, fontSize: 12, color: c.ink3 },
   texto:      { fontFamily: fonts.ui, fontSize: 13, lineHeight: 18, color: c.ink2, marginTop: 2 },
   acciones:   { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  boton:      { height: 36, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, justifyContent: 'center' },
+  boton:      { minHeight: 36, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, justifyContent: 'center' },
   botonPri:   { backgroundColor: c.accent, borderColor: c.accent },
   botonTexto: { fontFamily: fonts.uiBold, fontSize: 13, color: c.ink },
 });

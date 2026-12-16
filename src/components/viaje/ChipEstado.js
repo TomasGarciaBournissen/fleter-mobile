@@ -32,7 +32,7 @@ export default function ChipEstado({ estado, style }) {
 }
 
 const s = StyleSheet.create({
-  chip:  { flexDirection: 'row', alignItems: 'center', gap: 6, height: 22, paddingHorizontal: 9, borderRadius: 999, alignSelf: 'flex-start' },
+  chip:  { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 22, paddingHorizontal: 9, borderRadius: 999, alignSelf: 'flex-start' },
   punto: { width: 6, height: 6, borderRadius: 3 },
   texto: { fontFamily: fonts.uiBold, fontSize: 11 },
 });

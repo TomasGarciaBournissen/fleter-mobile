@@ -87,7 +87,7 @@ export default function TarjetaViajeEmpresa({ viaje: v, onPress, conTabla, eta, 
 
 const createStyles = (c) => StyleSheet.create({
   derecha:      { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  alertas:      { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, height: 20, borderRadius: 6, backgroundColor: c.warningSoft },
+  alertas:      { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, minHeight: 20, borderRadius: 6, backgroundColor: c.warningSoft },
   alertasTexto: { fontFamily: fonts.mono, fontSize: 11, color: c.warningInk },
   card:        { backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: 10, padding: 16 },
   arriba:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -96,7 +96,7 @@ const createStyles = (c) => StyleSheet.create({
   cuando:      { fontFamily: fonts.uiBold, fontSize: 15, color: c.ink },
   quienFila:   { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 1 },
   quien:       { fontFamily: fonts.uiMedium, fontSize: 12, color: c.ink3 },
-  serie:       { flexDirection: 'row', alignItems: 'center', gap: 3, height: 20, paddingHorizontal: 7, borderRadius: 5, backgroundColor: c.surface2 },
+  serie:       { flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 20, paddingHorizontal: 7, borderRadius: 5, backgroundColor: c.surface2 },
   serieTexto:  { fontFamily: fonts.uiBold, fontSize: 11, color: c.ink2 },
   precio:      { fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.4, color: c.ink },
   precioChico: { fontSize: 17 },

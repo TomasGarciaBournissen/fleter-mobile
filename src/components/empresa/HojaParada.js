@@ -161,7 +161,7 @@ const createStyles = (c) => StyleSheet.create({
   elegidaTitulo: { fontFamily: fonts.uiBold, fontSize: 15, color: c.ink },
   elegidaSub:    { fontFamily: fonts.ui, fontSize: 13, color: c.ink3, marginTop: 2 },
   chips:         { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip:          { height: 34, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chip:          { minHeight: 34, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipActivo:    { borderColor: c.accent },
   chipTexto:     { fontFamily: fonts.uiSemiBold, fontSize: 13, color: c.ink2 },
 });

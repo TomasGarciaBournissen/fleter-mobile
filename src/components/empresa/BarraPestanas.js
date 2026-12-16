@@ -74,7 +74,7 @@ const createStyles = (c) => StyleSheet.create({
   asignar:    { width: 58, height: 58, marginTop: -26, borderRadius: 29, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center',
                 borderWidth: 4, borderColor: c.surface,
                 shadowColor: c.accent, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-  badge:      { position: 'absolute', top: -4, left: 16, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.surface, alignItems: 'center', justifyContent: 'center' },
+  badge:      { position: 'absolute', top: -4, left: 16, minWidth: 18, minHeight: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.surface, alignItems: 'center', justifyContent: 'center' },
   badgeTexto: { fontFamily: fonts.uiExtraBold, fontSize: 10.5, lineHeight: 13, color: c.onAccent },
   punto:      { position: 'absolute', top: 0, left: 18, width: 11, height: 11, borderRadius: 6, backgroundColor: c.accent, borderWidth: 2, borderColor: c.surface },
 });

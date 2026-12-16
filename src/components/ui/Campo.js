@@ -90,8 +90,8 @@ const createStyles = (c) => StyleSheet.create({
   // El halo es un borde externo de 3px que solo se pinta con foco
   halo:     { margin: -3, padding: 3, borderRadius: 9 },
   haloFoco: { backgroundColor: c.accentSoft },
-  caja:     { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
-  cajaVarias: { height: 88, alignItems: 'flex-start', paddingVertical: 10 },
+  caja:     { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
+  cajaVarias: { minHeight: 88, alignItems: 'flex-start', paddingVertical: 10 },
   cajaFoco: { borderColor: c.accent },
   cajaFija: { backgroundColor: c.surface2 },
   cajaError:{ borderColor: c.error },

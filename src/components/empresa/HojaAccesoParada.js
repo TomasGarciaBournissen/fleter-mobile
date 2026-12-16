@@ -63,7 +63,7 @@ export default function HojaAccesoParada({ parada, onListo, onCambiarLugar, onSa
 
 const createStyles = (c) => StyleSheet.create({
   etiqueta:  { fontFamily: fonts.uiBold, fontSize: 13, color: c.ink3 },
-  selector:  { height: 44 },
+  selector:  { minHeight: 44 },
   piso:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   pisoTexto: { fontFamily: fonts.uiBold, fontSize: 15, color: c.ink },
   enlaces:   { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 2 },

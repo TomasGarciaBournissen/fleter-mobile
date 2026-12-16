@@ -122,7 +122,7 @@ const createStyles = (c) => StyleSheet.create({
   vacioTitulo:   { fontFamily: fonts.display, fontSize: 18, color: c.ink },
   vacioTexto:    { fontFamily: fonts.ui, fontSize: 13, lineHeight: 19, color: c.ink3, marginTop: 6, maxWidth: 320 },
   filtros:       { flexDirection: 'row', gap: 8, paddingVertical: 2 },
-  filtro:        { height: 32, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, justifyContent: 'center' },
+  filtro:        { minHeight: 32, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface, justifyContent: 'center' },
   filtroOn:      { backgroundColor: c.ink, borderColor: c.ink },
   filtroTexto:   { fontFamily: fonts.uiSemiBold, fontSize: 13, color: c.ink2 },
   filtroTextoOn: { color: c.onInk },

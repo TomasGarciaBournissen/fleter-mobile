@@ -14,7 +14,7 @@ import { pesos } from '../../utils/dinero';
 import { mensajeDeError } from '../../utils/errores';
 import { formatearPatente } from '../../utils/formularios';
 import { EN_CURSO } from '../../utils/estados';
-import { Boton, Campo, Nota, Enlace, Avatar, Vacio, SelectorSegmentado, ChipOpcion, Interruptor, Contador } from '../../components/ui';
+import { Boton, Campo, Nota, Enlace, Avatar, Vacio, SelectorSegmentado, ChipOpcion, Interruptor, Contador, CalendarioMes, RuedaHora, ajustarHora } from '../../components/ui';
 import MapaRecorrido from '../../components/viaje/MapaRecorrido';
 import { partirDireccion } from '../../components/viaje/Recorrido';
 import HojaParada from '../../components/empresa/HojaParada';
@@ -56,7 +56,6 @@ const CUIDADOS = [
   { id: 'REFRIGERADA', titulo: 'Refrigerado' },
   { id: 'PELIGROSA', titulo: 'Peligroso' },
 ];
-const DOW = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
 const anticipacionMin = () => configPublica().anticipacion_minima_minutos;
@@ -68,6 +67,12 @@ function franjaMinima() {
   return d;
 }
 const inicioDia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+// Hasta cuántos días para adelante deja elegir el calendario
+const DIAS_ADELANTE = 90;
+// (h, m) => si ese horario del día `d` llega a la anticipación mínima
+const libreDesde = (d, min) => (h, m) => { const x = new Date(d); x.setHours(h, m, 0, 0); return x >= min; };
+const DIAS_SEMANA_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const mismoDia = (a, b) => a.toDateString() === b.toDateString();
 const ayudantesTexto = (n) => (n === 0 ? 'sin ayudantes' : n === 1 ? '1 ayudante' : `${n} ayudantes`);
 
@@ -138,8 +143,8 @@ export default function AsignarViajeScreen({ navigation, route }) {
   const [conductor, setConductor] = useState(editar?.conductor ?? null);
   const [minimo] = useState(franjaMinima);
   const [dia, setDia] = useState(() => inicioDia(inicial.fecha ?? minimo));
-  const [tarde, setTarde] = useState((inicial.fecha ?? minimo).getHours() >= 12);
-  const [horaSel, setHoraSel] = useState(inicial.fecha ? inicial.fecha.getHours() : null); // abre los cuartos
+  // Hora de la rueda ('HH:MM'); se pasa a `fecha` al tocar «Seguir»
+  const [horaRueda, setHoraRueda] = useState(() => (inicial.fecha ? hora(inicial.fecha) : ajustarHora('08:00', libreDesde(inicioDia(minimo), minimo))));
   const [fecha, setFecha] = useState(inicial.fecha); // Date elegida (hora y cuarto)
   const [motivo, setMotivo] = useState(inicial.motivo);
   const [indicaciones, setIndicaciones] = useState(inicial.indicaciones);
@@ -151,7 +156,7 @@ export default function AsignarViajeScreen({ navigation, route }) {
   const [modoSerie, setModoSerie] = useState('semana');
   const [diasSemana, setDiasSemana] = useState([]);
   const [diaMes, setDiaMes] = useState(null);
-  const [horaSerie, setHoraSerie] = useState(null); // 'HH:MM'
+  const [horaSerie, setHoraSerie] = useState(serie ? '08:00' : null); // 'HH:MM'
   const [info, setInfo] = useState(null);          // ⓘ abierto: 'ayudantes' | 'precio'
 
   const [lugares, setLugares] = useState([]);
@@ -244,13 +249,23 @@ export default function AsignarViajeScreen({ navigation, route }) {
   const tituloLista = (i) => (i === 0 ? 'Elegí de dónde sale' : i === ps.length - 1 ? 'Elegí a dónde va' : 'Elegí dónde para');
 
   // ── Cuándo
-  const dias = useMemo(() => Array.from({ length: 14 }, (_, i) => { const d = inicioDia(minimo); d.setDate(d.getDate() + i); return d; }), [minimo]);
-  const hoy = inicioDia(new Date());
+  const maxDia = useMemo(() => { const d = inicioDia(minimo); d.setDate(d.getDate() + DIAS_ADELANTE); return d; }, [minimo]);
   const enHora = (h, m) => { const d = new Date(dia); d.setHours(h, m, 0, 0); return d; };
-  const horaLibre = (h) => enHora(h, 45) >= minimo;
-  const elegirCuarto = (m) => {
-    if (serie) setHoraSerie(`${String(horaSel).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-    else setFecha(enHora(horaSel, m));
+  const libreHoy = libreDesde(dia, minimo);
+  // Un día se puede elegir si le queda al menos la última franja (23:45)
+  const diaSinHorario = (d) => !libreDesde(d, minimo)(23, 45);
+  const elegirDia = (d) => { setDia(d); setHoraRueda((t) => ajustarHora(t, libreDesde(d, minimo))); };
+  const textoCuando = (() => {
+    const n = Math.round((dia - inicioDia(new Date())) / 86400000);
+    const nombre = n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `El ${DIAS_SEMANA_LARGOS[dia.getDay()]}`;
+    return `${nombre} ${dia.getDate()} de ${MESES_LARGOS[dia.getMonth()]}, a las ${horaRueda}`;
+  })();
+  const confirmarCuando = () => {
+    const [h, m] = horaRueda.split(':').map(Number);
+    const d = enHora(h, m);
+    if (d < minimo) { setError('Ese horario ya quedó muy cerca. Elegí otro más tarde.'); return; }
+    setError('');
+    setFecha(d);
     avanzar(4);
   };
 
@@ -341,6 +356,7 @@ export default function AsignarViajeScreen({ navigation, route }) {
   const pie = paso === 0 ? (recorridoListo && campo == null ? <Boton titulo={alResumen ? 'Volver al resumen' : 'Elegir el vehículo'} onPress={() => avanzar(1)} /> : null)
     : paso === 1 ? (servicio ? <Boton titulo={`Elegir ${vehiculo.titulo}`} onPress={() => avanzar(conductor ? (tieneCuando ? RESUMEN : 3) : 2)} /> : null)
     : paso === 3 && serie && horaSerie && fechasSerie.length ? <Boton titulo={alResumen ? 'Volver al resumen' : 'Seguir con los detalles'} onPress={() => avanzar(4)} />
+    : paso === 3 && !serie ? <Boton titulo={alResumen ? 'Volver al resumen' : 'Seguir con los detalles'} onPress={confirmarCuando} />
     : paso === 4 ? <Boton titulo={alResumen ? 'Volver al resumen' : serie ? 'Revisar la serie' : 'Revisar el viaje'} deshabilitado={!!faltanDetalles} motivo={faltanDetalles} onPress={() => avanzar(RESUMEN)} />
     : paso === RESUMEN ? <Boton titulo={tituloFinal} deshabilitado={!final || sinCambios || (serie && !serieLista)} cargando={creando} onPress={confirmar} />
     : null;
@@ -476,7 +492,7 @@ export default function AsignarViajeScreen({ navigation, route }) {
                   opciones={[{ id: 0, titulo: 'Sin ayudantes' }, { id: 1, titulo: '1 ayudante' }]}
                   valor={ayudantesDe(servicio ?? 'LIVIANO')}
                   onCambiar={(n) => setAyu(n)}
-                  style={{ height: 44 }}
+                  style={{ minHeight: 44 }}
                 />
               )}
               {hayEscalera && servicio !== 'EQUIPO' ? <Nota>Hay pisos por escalera: va al menos un ayudante.</Nota> : null}
@@ -506,7 +522,7 @@ export default function AsignarViajeScreen({ navigation, route }) {
           {paso === 3 && serie ? (
             <>
               <SelectorSegmentado opciones={[{ id: 'semana', titulo: 'Días de la semana' }, { id: 'mes', titulo: 'Día del mes' }]}
-                valor={modoSerie} onCambiar={setModoSerie} style={{ height: 44 }} />
+                valor={modoSerie} onCambiar={setModoSerie} style={{ minHeight: 44 }} />
               {modoSerie === 'semana' ? (
                 <View style={[s.horas, { flexWrap: 'nowrap' }]}>
                   {LETRAS_DIAS.map((l, i) => {
@@ -531,61 +547,16 @@ export default function AsignarViajeScreen({ navigation, route }) {
               ) : (modoSerie === 'semana' ? diasSemana.length : diaMes) ? <Text style={s.ayuda}>Con esos días no sale ningún viaje en los próximos 30 días.</Text> : null}
               {info === 'serie' ? <Nota style={{ marginTop: 0 }}>Se crean los viajes de los próximos 30 días, todos para el mismo conductor, que los confirma uno por uno. Cada viaje se puede cambiar por separado y la serie no se renueva sola.</Nota> : null}
               <Text style={[s.etiqueta, { marginTop: 14, marginBottom: 8 }]}>¿A qué hora sale cada viaje?</Text>
-              <SelectorSegmentado opciones={[{ id: false, titulo: 'Mañana · 0 a 11 h' }, { id: true, titulo: 'Tarde y noche · 12 a 23 h' }]}
-                valor={tarde} onCambiar={(t) => { setTarde(t); setHoraSel(null); }} style={{ height: 44 }} />
-              <View style={s.horas}>
-                {Array.from({ length: 12 }, (_, i) => i + (tarde ? 12 : 0)).map((h) => (
-                  <ChipOpcion key={h} titulo={`${h} h`} activo={horaSel === h} onPress={() => setHoraSel(h)} style={s.hora} />
-                ))}
-              </View>
-              {horaSel != null ? (
-                <View style={s.horas}>
-                  {[0, 15, 30, 45].map((m) => {
-                    const t = `${String(horaSel).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-                    return <ChipOpcion key={m} titulo={t} activo={horaSerie === t} onPress={() => elegirCuarto(m)} style={s.cuarto} />;
-                  })}
-                </View>
-              ) : null}
+              <RuedaHora valor={horaSerie ?? '08:00'} onCambiar={setHoraSerie} />
             </>
           ) : null}
 
           {paso === 3 && !serie ? (
             <>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dias}>
-                {dias.map((d) => {
-                  const on = mismoDia(d, dia);
-                  const n = Math.round((d - hoy) / 86400000);
-                  const libre = Array.from({ length: 24 }, (_, h) => h).some((h) => { const x = new Date(d); x.setHours(h, 45, 0, 0); return x >= minimo; });
-                  return (
-                    <Pressable key={d.toISOString()} disabled={!libre} onPress={() => { setDia(d); setHoraSel(null); }}
-                      accessibilityRole="radio" accessibilityState={{ checked: on, disabled: !libre }}
-                      style={[s.dia, on && s.diaOn, !libre && s.diaOff]}>
-                      <Text style={[s.diaNombre, on && { color: colors.accentInk }, !libre && { color: colors.ink4 }]}>{n === 0 ? 'HOY' : n === 1 ? 'MAÑANA' : DOW[d.getDay()]}</Text>
-                      <Text style={[s.diaNumero, on && { color: colors.accentInk }, !libre && { color: colors.ink4 }]}>{d.getDate()}</Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-              <Text style={[s.etiqueta, { marginTop: 14, marginBottom: 8 }]}>¿A qué hora?</Text>
-              <SelectorSegmentado opciones={[{ id: false, titulo: 'Mañana · 0 a 11 h' }, { id: true, titulo: 'Tarde y noche · 12 a 23 h' }]}
-                valor={tarde} onCambiar={(t) => { setTarde(t); setHoraSel(null); }} style={{ height: 44 }} />
-              <View style={s.horas}>
-                {Array.from({ length: 12 }, (_, i) => i + (tarde ? 12 : 0)).map((h) => (
-                  <ChipOpcion key={h} titulo={`${h} h`} activo={horaSel === h} deshabilitado={!horaLibre(h)} onPress={() => setHoraSel(h)} style={s.hora} />
-                ))}
-              </View>
-              {horaSel != null ? (
-                <>
-                  <Text style={[s.etiqueta, { marginTop: 14, marginBottom: 8 }]}>¿A qué minuto?</Text>
-                  <View style={s.horas}>
-                    {[0, 15, 30, 45].map((m) => {
-                      const d = enHora(horaSel, m);
-                      const on = fecha && fecha.getTime() === d.getTime();
-                      return <ChipOpcion key={m} titulo={hora(d)} activo={on} deshabilitado={d < minimo} onPress={() => elegirCuarto(m)} style={s.cuarto} />;
-                    })}
-                  </View>
-                </>
-              ) : null}
+              <CalendarioMes valor={dia} minimo={minimo} maximo={maxDia} deshabilitado={diaSinHorario} onElegir={elegirDia} style={s.calendario} />
+              <Text style={[s.etiqueta, { marginTop: 18, marginBottom: 8 }]}>¿A qué hora sale?</Text>
+              <RuedaHora valor={horaRueda} onCambiar={setHoraRueda} libre={libreHoy} />
+              <Text style={s.cuandoTexto} accessibilityLiveRegion="polite">{textoCuando}</Text>
             </>
           ) : null}
 
@@ -744,9 +715,9 @@ const createStyles = (c) => StyleSheet.create({
   mapaRelleno:    { flex: 1, borderRadius: 0, borderWidth: 0 },
   arriba:         { position: 'absolute', left: 14, right: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
   cerrar:         { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', ...sombraTarjeta(c) },
-  tituloMapa:     { height: 42, paddingHorizontal: 16, borderRadius: 21, justifyContent: 'center', ...sombraTarjeta(c) },
+  tituloMapa:     { minHeight: 42, paddingHorizontal: 16, borderRadius: 21, justifyContent: 'center', ...sombraTarjeta(c) },
   tituloMapaTexto:{ fontFamily: fonts.uiExtraBold, fontSize: 16, color: c.ink },
-  eta:            { position: 'absolute', left: 14, bottom: 32, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.ink, justifyContent: 'center' },
+  eta:            { position: 'absolute', left: 14, bottom: 32, minHeight: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.ink, justifyContent: 'center' },
   etaTexto:       { fontFamily: fonts.uiBold, fontSize: 13, color: c.bg },
   hoja:           { flex: 1, backgroundColor: c.surface, borderTopLeftRadius: 22, borderTopRightRadius: 22, marginTop: -18, paddingTop: 8, borderTopWidth: c.sombraOpacidad ? 0 : 1, borderColor: c.line, shadowColor: c.sombra, shadowOpacity: c.sombraOpacidad * 1.4, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
   agarre:         { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: c.lineStrong, marginBottom: 12 },
@@ -796,15 +767,8 @@ const createStyles = (c) => StyleSheet.create({
   conductorSub:   { fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink3, marginTop: 1 },
   pastilla:       { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   pastillaTexto:  { fontFamily: fonts.uiExtraBold, fontSize: 12 },
-  dias:           { gap: 8, paddingVertical: 2 },
-  dia:            { width: 62, height: 66, borderRadius: 14, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
-  diaOn:          { borderColor: c.accent, backgroundColor: c.accentSofter },
-  diaOff:         { borderColor: c.lineSoft, backgroundColor: c.surface2 },
-  diaNombre:      { fontFamily: fonts.uiExtraBold, fontSize: 11.5, color: c.ink2 },
-  diaNumero:      { fontFamily: fonts.display, fontSize: 20, color: c.ink, marginTop: 2 },
-  horas:          { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  hora:           { width: '14.6%', minWidth: 48, paddingHorizontal: 0, borderRadius: 10 },
-  cuarto:         { flex: 1, minWidth: 64, paddingHorizontal: 0, borderRadius: 10 },
+  calendario:     { marginTop: -4 },
+  cuandoTexto:    { fontFamily: fonts.uiBold, fontSize: 14, color: c.accentInk, textAlign: 'center', marginTop: 12 },
   chips:          { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   filaContador:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 },
   contadorTexto:  { fontFamily: fonts.uiBold, fontSize: 15, color: c.ink },
