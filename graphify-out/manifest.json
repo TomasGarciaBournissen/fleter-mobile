@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1797435060.724706,
-    "seen": 1797435073.5165443,
-    "ast_hash": "e29b93fa6829a63ab80ee637fa8701ec",
+    "mtime": 1797435596.2517297,
+    "seen": 1797435600.5831425,
+    "ast_hash": "81a7b850e0cda23ef842e50386ec944a",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "src/components/viaje/MapaRecorrido.js": {
-    "mtime": 1797434698.387873,
-    "seen": 1797435073.5162911,
-    "ast_hash": "a1b0723bf79481a9a2a905e3ef3936ce",
+    "mtime": 1797435559.9673164,
+    "seen": 1797435600.5827966,
+    "ast_hash": "119396cf6061b1fca3ccff029935b387",
     "semantic_hash": ""
   },
   "src/components/viaje/Recorrido.js": {
@@ -504,9 +504,9 @@
     "semantic_hash": "03d1704200be4fac8de0b6b4c9d3221e"
   },
   "src/screens/conductor/ViajeActivoScreen.js": {
-    "mtime": 1797434481.0419059,
-    "seen": 1797435073.516331,
-    "ast_hash": "5860ab1cb012f75247f68bf210d2b481",
+    "mtime": 1797435559.9684377,
+    "seen": 1797435600.5828948,
+    "ast_hash": "29f98ab9e8e78dea72fe5a6cf7c43cef",
     "semantic_hash": ""
   },
   "src/screens/conductor/ViajeTerminadoScreen.js": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1797435060.7233543,
-    "seen": 1797435073.516548,
-    "ast_hash": "a03ec4730c6f420ccc0788c266e91b1f",
+    "mtime": 1797435596.2491415,
+    "seen": 1797435600.5831456,
+    "ast_hash": "cc7a73bf144eee2a09d38a78598df93c",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -1962,9 +1962,9 @@
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajeScreen.js": {
-    "mtime": 1797433432.992365,
-    "seen": 1797435073.5163553,
-    "ast_hash": "39b4acad0c54018ffa2f07dd10ebd8ca",
+    "mtime": 1797435559.967898,
+    "seen": 1797435600.5829275,
+    "ast_hash": "52e12e0e2ffbaac3aac63b08fdfc3552",
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajesScreen.js": {

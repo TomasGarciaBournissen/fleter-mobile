@@ -168,7 +168,7 @@ export default function ViajeScreen({ navigation, route }) {
       {enCurso ? (
         <>
           <View>
-            <MapaRecorrido paradas={v.paradas} rutaPlaneada={vivo.ruta ?? v.ruta_planeada} posicion={vivo.posicion} alto={240} />
+            <MapaRecorrido paradas={v.paradas} rutaPlaneada={vivo.ruta ?? v.ruta_planeada} posicion={vivo.posicion} seguible alto={240} />
             <View style={s.chipMapa}><ChipEstado estado={v.estado} /></View>
           </View>
           {vivo.desvio ? (
