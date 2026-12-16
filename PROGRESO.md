@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-16  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 133
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 135
 
 ---
 
@@ -127,6 +127,7 @@
 | `a345756` | 16 Dic 2026 | Diseño de celular de la empresa, fase 4 — Editar viaje y Programar una serie en `AsignarViajeScreen` (modos `editar`, `copiar`, `serie`): editar arranca en el resumen y manda solo lo que cambió; la serie pide días de la semana o día del mes y hora, muestra los próximos 30 días y el total. Se borra `NuevoViajeScreen` |
 | `23edf63` | 16 Dic 2026 | Diseño de celular de la empresa, fase 5 — Conductores (lista agrupada con filtro por vehículo, hoja «Invitá a un conductor», ficha con patente y desvincular), Lugares (alta con «Ponele un nombre», detalle editable), Equipo y Miembro (permisos con interruptores, transferir, sacar), `HistorialPermisosScreen` (`GET /permisos/historial`), `PerfilScreen` nuevo (tus datos, tu empresa, plan, cuenta, tema, borrar cuenta), Datos de la empresa (Factura A por defecto), Login con selector Iniciar sesión / Crear cuenta. Kit: `Pantalla` con barra de título, `FilaDato`, `AvatarIniciales`, `BotonBarra`, `Boton` `peligroLleno`, token `onError` |
 | `5fb71c1` | 16 Dic 2026 | iOS usa Google Maps en vez de Apple Maps (`MapViewWrapper`) |
+| `974abf1` | 16 Dic 2026 | Asignar: «¿Cuándo sale?» con `CalendarioMes` (hasta 90 días) y `RuedaHora` (hora + franjas de 15 min, botón Seguir); la serie usa la misma rueda. Letra grande del teléfono: horas de `TablaParadas`, estimado vs. real y viaje terminado ya no se parten en dos renglones; chips, pastillas, botones y campos del kit con `minHeight` |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
