@@ -9,7 +9,6 @@ import ViajesScreen from '../screens/empresa/ViajesScreen';
 import AlertasScreen from '../screens/empresa/AlertasScreen';
 import MasScreen from '../screens/empresa/MasScreen';
 import EnCursoScreen from '../screens/empresa/EnCursoScreen';
-import NuevoViajeScreen from '../screens/empresa/NuevoViajeScreen';
 import AsignarViajeScreen from '../screens/empresa/AsignarViajeScreen';
 import ViajeScreen from '../screens/empresa/ViajeScreen';
 import ConductoresScreen from '../screens/empresa/ConductoresScreen';
@@ -70,7 +69,6 @@ export default function PymeStack() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Pestanas" component={Pestanas} />
         <Stack.Screen name="AsignarViaje" component={AsignarViajeScreen} options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="NuevoViaje" component={NuevoViajeScreen} />
         <Stack.Screen name="Viaje" component={ViajeScreen} />
         <Stack.Screen name="Alertas" component={AlertasScreen} />
         <Stack.Screen name="Conductores" component={ConductoresScreen} />

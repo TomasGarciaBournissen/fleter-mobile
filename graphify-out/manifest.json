@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1797392203.6055062,
-    "seen": 1797392218.4934518,
-    "ast_hash": "9cce86732cba82b278a6e201c62578df",
+    "mtime": 1797393155.5526657,
+    "seen": 1797393180.8487923,
+    "ast_hash": "c1c43d79455e1bc081da30e439657fe2",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1797392190.0094523,
-    "seen": 1797392218.4934542,
-    "ast_hash": "c70687a9345ecbb4b244f8deb92cc3e7",
+    "mtime": 1797393164.043374,
+    "seen": 1797393180.8487952,
+    "ast_hash": "6586143d7d040807db28af8b69aec44c",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -1878,9 +1878,9 @@
     "semantic_hash": ""
   },
   "src/navigation/PymeStack.js": {
-    "mtime": 1797391826.7915719,
-    "seen": 1797392218.4932492,
-    "ast_hash": "53cf6f8f0ecc8692850eb7a26c607b0e",
+    "mtime": 1797392479.6233737,
+    "seen": 1797393180.8485703,
+    "ast_hash": "a762b06183f8a36382737ae53404cd8c",
     "semantic_hash": ""
   },
   "src/screens/empresa/AlertasScreen.js": {
@@ -1949,12 +1949,6 @@
     "ast_hash": "bd9f67b36b2da1889e1bb63d29ec91d4",
     "semantic_hash": ""
   },
-  "src/screens/empresa/NuevoViajeScreen.js": {
-    "mtime": 1796789440.8024356,
-    "seen": 1796789829.9566913,
-    "ast_hash": "f29d7d6a4e5b8eaf52143d3cac86322f",
-    "semantic_hash": ""
-  },
   "src/screens/empresa/SerieScreen.js": {
     "mtime": 1795988914.4014738,
     "seen": 1795989475.2976778,
@@ -1962,15 +1956,15 @@
     "semantic_hash": ""
   },
   "src/screens/empresa/SeriesScreen.js": {
-    "mtime": 1796789421.844515,
-    "seen": 1796789829.9566932,
-    "ast_hash": "7e04e73b9ee390616f03986585ef7d00",
+    "mtime": 1797392479.623092,
+    "seen": 1797393180.848615,
+    "ast_hash": "548ef2c67b742053bf678912d2352ecc",
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajeScreen.js": {
-    "mtime": 1796789421.8482347,
-    "seen": 1796789829.9566941,
-    "ast_hash": "dacd440f47baa9e18e76c0a4112da5d4",
+    "mtime": 1797392479.6226301,
+    "seen": 1797393180.8486164,
+    "ast_hash": "770b2ce296d23a973377a4e09ac8752a",
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajesScreen.js": {
@@ -2514,9 +2508,9 @@
     "semantic_hash": ""
   },
   "src/screens/empresa/AsignarViajeScreen.js": {
-    "mtime": 1797392020.4910972,
-    "seen": 1797392218.4932752,
-    "ast_hash": "8e9d22536641a491793b7614a5f57ec9",
+    "mtime": 1797393164.0411394,
+    "seen": 1797393180.8485975,
+    "ast_hash": "2e54bb7b46beffe4c88f70dc2c81b10c",
     "semantic_hash": ""
   },
   "package-lock.json": {

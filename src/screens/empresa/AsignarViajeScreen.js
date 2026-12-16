@@ -6,7 +6,8 @@ import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { fonts, sombraTarjeta } from '../../theme';
 import { listarConductores, listarLugares } from '../../services/empresa';
-import { estimarViaje, crearViaje } from '../../services/viajesEmpresa';
+import { estimarViaje, crearViaje, editarViaje, crearSerie, paradaParaApi } from '../../services/viajesEmpresa';
+import { LETRAS_DIAS, DIAS_MAXIMOS_SERIE, diaSemanaIso, fechaIso, textoFrecuencia } from '../../utils/series';
 import { configPublica } from '../../services/configPublica';
 import { hora, km, duracionHoras } from '../../utils/fechas';
 import { pesos } from '../../utils/dinero';
@@ -27,9 +28,14 @@ import AvisoSuscripcion from '../../components/empresa/AvisoSuscripcion';
 // viajes. Recorrido → Vehículo (con el precio de cada uno) → Conductor → Cuándo
 // → Detalles → Revisar. El precio y los tiempos los da el backend
 // (`estimar-precio`, uno por tipo de servicio): el teléfono no calcula nada.
-// Editar un viaje y programar una serie siguen en NuevoViajeScreen.
+// Con `params.editar` edita un viaje programado: arranca en el resumen, cada
+// fila lleva a su paso y vuelve; el conductor no se cambia acá (es «Reasignar»).
+// Con `params.copiar` arranca con los datos de otro viaje. Con `params.serie`
+// programa viajes repetidos: el paso «Cuándo» elige días de la semana o un día
+// del mes y la hora, y se crean los viajes de los próximos 30 días.
 
 const PREGUNTAS = ['¿Por dónde pasa?', '¿Qué vehículo?', '¿Quién lo lleva?', '¿Cuándo sale?', 'Detalles para el conductor', 'Revisá y confirmá'];
+const DIAS_LARGOS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const RESUMEN = 5;
 // Parte de la pantalla que ocupa el mapa en cada paso (como en las capturas)
 const ALTO_MAPA = [0.45, 0.4, 0.46, 0.36, 0.28, 0.26];
@@ -72,34 +78,80 @@ const desdeLugar = (l) => ({
 });
 const operacionPorDefecto = (i, total) => (i === 0 ? 'CARGA' : i === total - 1 ? 'DESCARGA' : 'DESCARGA');
 
-export default function AsignarViajeScreen({ navigation }) {
+// Parada de un viaje (forma del backend) → parada del formulario. Un viaje viejo
+// puede no tener acceso ni operación: quedan sin declarar.
+const desdeViaje = (p) => ({
+  direccion: p.direccion, lat: Number(p.latitud ?? p.lat), lng: Number(p.longitud ?? p.lng),
+  id_lugar: p.lugar?.activo ? p.id_lugar : null, nombre: p.lugar?.activo ? p.lugar.nombre : null,
+  acceso: p.acceso ?? undefined, pisos: p.pisos ?? undefined, operacion: p.operacion ?? undefined,
+});
+// «Lleva: cajas, pallets.» al final de las indicaciones → chips de «Qué lleva»
+function separarLleva(texto = '') {
+  const lineas = texto.split('\n');
+  const ultima = lineas[lineas.length - 1] ?? '';
+  if (!ultima.startsWith('Lleva: ')) return [texto, []];
+  const items = ultima.slice(7).replace(/\.$/, '').split(', ').map((x) => CARGAS.find((c) => c.toLowerCase() === x)).filter(Boolean);
+  return [lineas.slice(0, -1).join('\n'), items];
+}
+const diasLargos = (lista) => {
+  const t = lista.map((n) => DIAS_LARGOS[n - 1]);
+  const texto = t.length <= 1 ? t.join('') : `${t.slice(0, -1).join(', ')} y ${t[t.length - 1]}`;
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
+const ddmm = (d) => `${DIAS_CORTOS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
+
+export default function AsignarViajeScreen({ navigation, route }) {
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { height: altoPantalla } = useWindowDimensions();
   const { idOrg, organizacion, recargar, puede, suspendida, viajes } = useEmpresa();
 
-  const [paso, setPaso] = useState(0);
+  const editar = route?.params?.editar ?? null;
+  const serie = !!route?.params?.serie;
+  const base = editar ?? route?.params?.copiar ?? null;
+  const facturaDefecto = !!organizacion?.factura_a_por_defecto;
+  // Valores con los que arranca (los del viaje que se edita o copia)
+  const [inicial] = useState(() => {
+    const [ind, lleva] = separarLleva(base?.descripcion ?? '');
+    const tipo = base?.tipo_servicio ?? null;
+    return {
+      ps: base?.paradas?.length ? base.paradas.map(desdeViaje) : [null, null],
+      servicio: tipo ?? (editar ? 'LIVIANO' : null),
+      ayu: base?.ayudantes ?? 0,
+      fecha: editar ? new Date(editar.fecha_programada) : null,
+      motivo: base?.motivo ?? '', indicaciones: ind, carga: lleva,
+      bultos: base?.bultos ?? 0, cuidado: base?.tipo_carga ?? 'GENERAL',
+      facturaA: base?.factura_a ?? facturaDefecto,
+    };
+  });
+
+  const [paso, setPaso] = useState(editar ? RESUMEN : 0);
   const [desdeResumen, setDesdeResumen] = useState(false);
   // Recorrido: [origen, …paradas en el medio, destino]; null = falta elegir
-  const [ps, setPs] = useState([null, null]);
-  const [campo, setCampo] = useState(0);           // índice que se está eligiendo (o null)
+  const [ps, setPs] = useState(inicial.ps);
+  const [campo, setCampo] = useState(base ? null : 0); // índice que se está eligiendo (o null)
   const [buscar, setBuscar] = useState(null);      // índice para HojaParada (buscar dirección)
   const [detalle, setDetalle] = useState(null);    // índice para HojaAccesoParada
-  const [servicio, setServicio] = useState(null);
-  const [ayu, setAyu] = useState(0);
-  const [conductor, setConductor] = useState(null);
+  const [servicio, setServicio] = useState(inicial.servicio);
+  const [ayu, setAyu] = useState(inicial.ayu);
+  const [conductor, setConductor] = useState(editar?.conductor ?? null);
   const [minimo] = useState(franjaMinima);
-  const [dia, setDia] = useState(() => inicioDia(minimo));
-  const [tarde, setTarde] = useState(minimo.getHours() >= 12);
-  const [horaSel, setHoraSel] = useState(null);    // hora 0–23 (abre los cuartos)
-  const [fecha, setFecha] = useState(null);        // Date elegida (hora y cuarto)
-  const [motivo, setMotivo] = useState('');
-  const [indicaciones, setIndicaciones] = useState('');
-  const [carga, setCarga] = useState([]);
-  const [bultos, setBultos] = useState(0);
-  const [cuidado, setCuidado] = useState('GENERAL');
-  const [facturaA, setFacturaA] = useState(!!organizacion?.factura_a_por_defecto);
+  const [dia, setDia] = useState(() => inicioDia(inicial.fecha ?? minimo));
+  const [tarde, setTarde] = useState((inicial.fecha ?? minimo).getHours() >= 12);
+  const [horaSel, setHoraSel] = useState(inicial.fecha ? inicial.fecha.getHours() : null); // abre los cuartos
+  const [fecha, setFecha] = useState(inicial.fecha); // Date elegida (hora y cuarto)
+  const [motivo, setMotivo] = useState(inicial.motivo);
+  const [indicaciones, setIndicaciones] = useState(inicial.indicaciones);
+  const [carga, setCarga] = useState(inicial.carga);
+  const [bultos, setBultos] = useState(inicial.bultos);
+  const [cuidado, setCuidado] = useState(inicial.cuidado);
+  const [facturaA, setFacturaA] = useState(inicial.facturaA);
+  // Serie: días de la semana (1 = lunes … 7 = domingo) o un día del mes, y la hora
+  const [modoSerie, setModoSerie] = useState('semana');
+  const [diasSemana, setDiasSemana] = useState([]);
+  const [diaMes, setDiaMes] = useState(null);
+  const [horaSerie, setHoraSerie] = useState(null); // 'HH:MM'
   const [info, setInfo] = useState(null);          // ⓘ abierto: 'ayudantes' | 'precio'
 
   const [lugares, setLugares] = useState([]);
@@ -120,10 +172,35 @@ export default function AsignarViajeScreen({ navigation }) {
   // y al menos 1 si alguna parada es por escalera
   const ayudantesDe = (serv) => (serv === 'EQUIPO' ? 2 : Math.min(1, Math.max(ayu, hayEscalera ? 1 : 0)));
 
+  // ── Serie: los viajes de los próximos 30 días (el backend saltea los que
+  // no llegan a la anticipación mínima; esto es solo para mostrar)
+  const desdeSerie = inicioDia(new Date());
+  const hastaSerie = new Date(desdeSerie); hastaSerie.setDate(hastaSerie.getDate() + DIAS_MAXIMOS_SERIE);
+  const ventana = useMemo(() => Array.from({ length: DIAS_MAXIMOS_SERIE }, (_, i) => { const d = inicioDia(new Date()); d.setDate(d.getDate() + i + 1); return d; }), []);
+  const salePorDia = (d) => (modoSerie === 'semana' ? diasSemana.includes(diaSemanaIso(d))
+    : diaMes != null && d.getDate() === Math.min(diaMes, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  const fechasSerie = (() => {
+    if (!serie) return [];
+    const lista = [];
+    for (let d = new Date(desdeSerie); d <= hastaSerie; d.setDate(d.getDate() + 1)) {
+      if (!salePorDia(d)) continue;
+      const x = new Date(d);
+      if (horaSerie) { const [h, m] = horaSerie.split(':').map(Number); x.setHours(h, m, 0, 0); if (x < minimo) continue; }
+      lista.push(x);
+    }
+    return lista;
+  })();
+  const reglaSerie = modoSerie === 'semana'
+    ? (diasSemana.length === 7 ? { frecuencia: 'DIARIA' } : { frecuencia: 'DIAS_SEMANA', dias_semana: [...diasSemana].sort() })
+    : { frecuencia: 'MENSUAL', dia_mes: diaMes };
+  const serieLista = serie && horaSerie && fechasSerie.length > 0;
+  // La fecha con la que se estima y se muestra: en una serie, la del primer viaje
+  const fechaEf = serie ? (serieLista ? fechasSerie[0] : null) : fecha;
+
   // ── Estimaciones: una por servicio, guardadas por clave para no repetir
   // pedidos (el backend limita las consultas de rutas)
   const cuerpo = (serv) => ({
-    paradas, fecha_programada: (fecha ?? minimo).toISOString(), tipo_servicio: serv,
+    paradas, fecha_programada: (fechaEf ?? minimo).toISOString(), tipo_servicio: serv,
     ayudantes: ayudantesDe(serv), factura_a: facturaA,
   });
   const claveDe = (serv) => JSON.stringify(cuerpo(serv));
@@ -151,7 +228,8 @@ export default function AsignarViajeScreen({ navigation }) {
 
   // ── Navegación
   const ir = (n) => { setError(''); setPaso(n); };
-  const avanzar = (n) => { if (desdeResumen) { setDesdeResumen(false); ir(RESUMEN); } else ir(n); };
+  // Editando, cada paso vuelve al resumen
+  const avanzar = (n) => { if (desdeResumen || editar) { setDesdeResumen(false); ir(RESUMEN); } else ir(n); };
   const anterior = () => { setError(''); setDesdeResumen(false); setPaso((p) => Math.max(0, p - 1)); };
   const abrirPaso = (n) => { setDesdeResumen(true); ir(n); };
 
@@ -170,26 +248,65 @@ export default function AsignarViajeScreen({ navigation }) {
   const hoy = inicioDia(new Date());
   const enHora = (h, m) => { const d = new Date(dia); d.setHours(h, m, 0, 0); return d; };
   const horaLibre = (h) => enHora(h, 45) >= minimo;
-  const elegirCuarto = (m) => { setFecha(enHora(horaSel, m)); avanzar(4); };
+  const elegirCuarto = (m) => {
+    if (serie) setHoraSerie(`${String(horaSel).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    else setFecha(enHora(horaSel, m));
+    avanzar(4);
+  };
 
   // ── Detalles y confirmación
   const descripcion = () => [indicaciones.trim(), carga.length ? `Lleva: ${carga.map((c) => c.toLowerCase()).join(', ')}.` : ''].filter(Boolean).join('\n');
   const final = est(servicio);
+  const declarado = () => ({
+    tipo_servicio: servicio, ayudantes: ayudantesDe(servicio), factura_a: facturaA,
+    tipo_carga: cuidado, bultos: bultos > 0 ? bultos : undefined,
+  });
+  // Editando: solo se manda lo que cambió (cualquier cambio hace que el
+  // conductor tenga que volver a confirmar un viaje confirmado)
+  const cambios = (() => {
+    if (!editar) return null;
+    const c = {};
+    const original = (editar.paradas ?? []).map(desdeViaje);
+    if (JSON.stringify(paradas.map(paradaParaApi)) !== JSON.stringify(original.map(paradaParaApi))) c.paradas = paradas;
+    if (fecha && fecha.getTime() !== new Date(editar.fecha_programada).getTime()) c.fecha_programada = fecha.toISOString();
+    if (motivo.trim() !== (editar.motivo ?? '').trim()) c.motivo = motivo.trim();
+    if (descripcion() !== (editar.descripcion ?? '').trim()) c.descripcion = descripcion();
+    const d = declarado();
+    const antes = {
+      tipo_servicio: inicial.servicio, ayudantes: editar.ayudantes ?? (inicial.servicio === 'EQUIPO' ? 2 : 0),
+      factura_a: inicial.facturaA, tipo_carga: inicial.cuidado, bultos: inicial.bultos > 0 ? inicial.bultos : undefined,
+    };
+    Object.keys(d).forEach((k) => { if (d[k] !== antes[k]) c[k] = d[k] ?? null; });
+    return c;
+  })();
+  const sinCambios = editar && !Object.keys(cambios).length;
   const confirmar = async () => {
     setError('');
-    if (fecha < new Date(Date.now() + anticipacionMin() * 60000)) { setError('Ese horario ya quedó muy cerca. Elegí otro más tarde.'); return; }
+    if (!serie && (!editar || cambios.fecha_programada) && fecha < new Date(Date.now() + anticipacionMin() * 60000)) { setError('Ese horario ya quedó muy cerca. Elegí otro más tarde.'); return; }
     setCreando(true);
     try {
-      const v = await crearViaje(idOrg, {
-        id_conductor: conductor.id_conductor, fecha_programada: fecha.toISOString(), paradas,
-        motivo, descripcion: descripcion(),
-        tipo_servicio: servicio, ayudantes: ayudantesDe(servicio), factura_a: facturaA,
-        tipo_carga: cuidado, bultos: bultos > 0 ? bultos : undefined,
-      });
-      await recargar();
-      navigation.replace('Viaje', { id: v.id_viaje });
+      if (editar) {
+        await editarViaje(idOrg, editar.id_viaje, cambios);
+        await recargar();
+        navigation.goBack();
+      } else if (serie) {
+        const r = await crearSerie(idOrg, {
+          id_conductor: conductor.id_conductor, ...reglaSerie, hora: horaSerie,
+          fecha_desde: fechaIso(desdeSerie), fecha_hasta: fechaIso(hastaSerie),
+          paradas, motivo, descripcion: descripcion(), ...declarado(),
+        });
+        await recargar();
+        navigation.replace('Serie', { id: r.serie.id_serie, creada: { viajes: r.viajes.length, salteadas: r.salteadas?.length ?? 0, ajustadas: r.ajustadas?.length ?? 0 } });
+      } else {
+        const v = await crearViaje(idOrg, {
+          id_conductor: conductor.id_conductor, fecha_programada: fecha.toISOString(), paradas,
+          motivo, descripcion: descripcion(), ...declarado(),
+        });
+        await recargar();
+        navigation.replace('Viaje', { id: v.id_viaje });
+      }
     } catch (e) {
-      setError(mensajeDeError(e, 'No pudimos asignar el viaje. Probá de nuevo.'));
+      setError(mensajeDeError(e, editar ? 'No pudimos guardar los cambios. Probá de nuevo.' : 'No pudimos asignar el viaje. Probá de nuevo.'));
     } finally {
       setCreando(false);
     }
@@ -199,7 +316,7 @@ export default function AsignarViajeScreen({ navigation }) {
   if (suspendida) {
     return (
       <View style={[s.pantalla, { paddingTop: insets.top + 16, paddingHorizontal: 16 }]}>
-        <Vacio icono="lock-outline" titulo="No se pueden cargar viajes" texto="Mientras la cuenta esté suspendida, podés ver los viajes pero no cargar ni cambiar nada." />
+        <Vacio icono="lock-outline" titulo={editar ? 'No se puede editar el viaje' : 'No se pueden cargar viajes'} texto="Mientras la cuenta esté suspendida, podés ver los viajes pero no cargar ni cambiar nada." />
         <AvisoSuscripcion style={{ marginTop: 18 }} />
         <Boton titulo="Volver" variante="borde" onPress={() => navigation.goBack()} />
       </View>
@@ -210,17 +327,25 @@ export default function AsignarViajeScreen({ navigation }) {
   const vehiculo = VEHICULOS.find((v) => v.id === servicio);
   const dur = est(servicio)?.estimado?.total_horas;
   const etiquetaMapa = !estActual ? null
-    : fecha && est(servicio)
-      ? `Sale ${hora(fecha)} · llega ${hora(est(servicio).estimado?.fin_estimado)} · ${duracionHoras(dur)}`
+    : fechaEf && est(servicio)
+      ? `${serie ? 'El primero sale' : 'Sale'} ${hora(fechaEf)} · llega ${hora(est(servicio).estimado?.fin_estimado)} · ${duracionHoras(dur)}`
       : `${km(estActual.estimado?.distancia_km)} por calle${servicio && dur != null ? ` · ${duracionHoras(dur)}` : ''}`;
 
   // ── Botón de abajo según el paso
   const faltanDetalles = !motivo.trim() ? 'Completá para qué es.' : !indicaciones.trim() ? 'Completá las indicaciones para el conductor.' : null;
-  const pie = paso === 0 ? (recorridoListo && campo == null ? <Boton titulo={desdeResumen ? 'Volver al resumen' : 'Elegir el vehículo'} onPress={() => avanzar(1)} /> : null)
-    : paso === 1 ? (servicio ? <Boton titulo={`Elegir ${vehiculo.titulo}`} onPress={() => avanzar(conductor ? (fecha ? RESUMEN : 3) : 2)} /> : null)
-    : paso === 4 ? <Boton titulo="Revisar el viaje" deshabilitado={!!faltanDetalles} motivo={faltanDetalles} onPress={() => avanzar(RESUMEN)} />
-    : paso === RESUMEN ? <Boton titulo={final ? `Asignar a ${conductor?.nombre} · ${pesos(final.total)}` : `Asignar a ${conductor?.nombre}`} deshabilitado={!final} cargando={creando} onPress={confirmar} />
+  const alResumen = desdeResumen || !!editar;
+  const tieneCuando = serie ? serieLista : !!fecha;
+  const tituloFinal = editar ? (sinCambios ? 'No cambiaste nada' : 'Guardar cambios')
+    : serie ? `Crear la serie · ${fechasSerie.length} ${fechasSerie.length === 1 ? 'viaje' : 'viajes'}`
+    : final ? `Asignar a ${conductor?.nombre} · ${pesos(final.total)}` : `Asignar a ${conductor?.nombre}`;
+  const pie = paso === 0 ? (recorridoListo && campo == null ? <Boton titulo={alResumen ? 'Volver al resumen' : 'Elegir el vehículo'} onPress={() => avanzar(1)} /> : null)
+    : paso === 1 ? (servicio ? <Boton titulo={`Elegir ${vehiculo.titulo}`} onPress={() => avanzar(conductor ? (tieneCuando ? RESUMEN : 3) : 2)} /> : null)
+    : paso === 3 && serie && horaSerie && fechasSerie.length ? <Boton titulo={alResumen ? 'Volver al resumen' : 'Seguir con los detalles'} onPress={() => avanzar(4)} />
+    : paso === 4 ? <Boton titulo={alResumen ? 'Volver al resumen' : serie ? 'Revisar la serie' : 'Revisar el viaje'} deshabilitado={!!faltanDetalles} motivo={faltanDetalles} onPress={() => avanzar(RESUMEN)} />
+    : paso === RESUMEN ? <Boton titulo={tituloFinal} deshabilitado={!final || sinCambios || (serie && !serieLista)} cargando={creando} onPress={confirmar} />
     : null;
+  const tituloPantalla = editar ? `Editar VJ-${editar.id_viaje}` : serie ? 'Programar una serie' : 'Asignar un viaje';
+  const preguntas = PREGUNTAS.map((q, i) => (i === 3 && serie ? '¿Qué días y a qué hora?' : i === RESUMEN && editar ? 'Revisá los cambios' : q));
 
   return (
     <View style={s.pantalla}>
@@ -234,11 +359,11 @@ export default function AsignarViajeScreen({ navigation }) {
           style={s.mapaRelleno}
         />
         <View style={[s.arriba, { top: insets.top + 10 }]}>
-          <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Salir sin asignar" hitSlop={6}
+          <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={editar ? 'Salir sin guardar' : 'Salir sin asignar'} hitSlop={6}
             style={({ pressed }) => [s.cerrar, pressed && { transform: [{ scale: 0.95 }] }]}>
             <MaterialCommunityIcons name="close" size={22} color={colors.ink} />
           </Pressable>
-          <View style={s.tituloMapa}><Text style={s.tituloMapaTexto}>Asignar un viaje</Text></View>
+          <View style={s.tituloMapa}><Text style={s.tituloMapaTexto}>{tituloPantalla}</Text></View>
         </View>
         {etiquetaMapa ? <View style={s.eta}><Text style={s.etaTexto}>{etiquetaMapa}</Text></View> : null}
       </View>
@@ -247,8 +372,9 @@ export default function AsignarViajeScreen({ navigation }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.hoja}>
         <View style={s.agarre} />
         <View style={s.cabeza}>
-          <Text style={s.eyebrow}>{paso === RESUMEN ? 'ÚLTIMO PASO' : `PASO ${paso + 1} DE 5`}</Text>
-          {paso > 0 ? <Text onPress={anterior} accessibilityRole="button" style={s.anterior}>← Anterior</Text> : null}
+          <Text style={s.eyebrow}>{paso === RESUMEN ? (editar ? `VJ-${editar.id_viaje} · ${ddmm(new Date(editar.fecha_programada)).toUpperCase()}` : 'ÚLTIMO PASO') : `PASO ${paso + 1} DE 5`}</Text>
+          {editar && paso !== RESUMEN ? <Text onPress={() => ir(RESUMEN)} accessibilityRole="button" style={s.anterior}>← Volver al resumen</Text>
+            : !editar && paso > 0 ? <Text onPress={anterior} accessibilityRole="button" style={s.anterior}>← Anterior</Text> : null}
         </View>
         <View style={s.progreso}>
           {[0, 1, 2, 3, 4].map((i) => (
@@ -256,7 +382,7 @@ export default function AsignarViajeScreen({ navigation }) {
           ))}
         </View>
         <ScrollView style={s.cuerpo} contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <Text style={s.pregunta} accessibilityRole="header">{PREGUNTAS[paso]}</Text>
+          <Text style={s.pregunta} accessibilityRole="header">{preguntas[paso]}</Text>
 
           {paso === 0 ? (
             <>
@@ -369,7 +495,7 @@ export default function AsignarViajeScreen({ navigation }) {
                     <FilaConductor key={c.id_conductor} conductor={c} primero={j === 0}
                       elegido={conductor?.id_conductor === c.id_conductor}
                       enViaje={(viajes ?? []).some((v) => EN_CURSO.includes(v.estado) && v.conductor?.id_conductor === c.id_conductor)}
-                      onPress={() => { setConductor(c); avanzar(fecha ? RESUMEN : 3); }} />
+                      onPress={() => { setConductor(c); avanzar((serie ? serieLista : fecha) ? RESUMEN : 3); }} />
                   ))}
                 </View>
               ) : null}
@@ -377,7 +503,53 @@ export default function AsignarViajeScreen({ navigation }) {
             </>
           ) : null}
 
-          {paso === 3 ? (
+          {paso === 3 && serie ? (
+            <>
+              <SelectorSegmentado opciones={[{ id: 'semana', titulo: 'Días de la semana' }, { id: 'mes', titulo: 'Día del mes' }]}
+                valor={modoSerie} onCambiar={setModoSerie} style={{ height: 44 }} />
+              {modoSerie === 'semana' ? (
+                <View style={[s.horas, { flexWrap: 'nowrap' }]}>
+                  {LETRAS_DIAS.map((l, i) => {
+                    const n = i + 1;
+                    const on = diasSemana.includes(n);
+                    return <ChipOpcion key={n} titulo={l} activo={on} onPress={() => setDiasSemana((d) => (on ? d.filter((x) => x !== n) : [...d, n]))} style={s.letra} />;
+                  })}
+                </View>
+              ) : (
+                <View style={s.horas}>
+                  {Array.from({ length: 31 }, (_, i) => i + 1).map((n) => (
+                    <ChipOpcion key={n} titulo={String(n)} activo={diaMes === n} onPress={() => setDiaMes(n)} style={s.numeroMes} />
+                  ))}
+                </View>
+              )}
+              {modoSerie === 'mes' ? <Text style={s.ayuda}>Un día por mes. Si el mes no tiene ese día, va el último.</Text> : null}
+              {fechasSerie.length ? (
+                <View style={s.infoFila}>
+                  <Text style={s.cuenta}>Se {fechasSerie.length === 1 ? 'crea 1 viaje' : `crean ${fechasSerie.length} viajes`}: {fechasSerie.length === 1 ? `el ${ddmm(fechasSerie[0])}` : `del ${ddmm(fechasSerie[0])} al ${ddmm(fechasSerie[fechasSerie.length - 1])}`}</Text>
+                  <BotonInfo abierto={info === 'serie'} onPress={() => setInfo(info === 'serie' ? null : 'serie')} />
+                </View>
+              ) : (modoSerie === 'semana' ? diasSemana.length : diaMes) ? <Text style={s.ayuda}>Con esos días no sale ningún viaje en los próximos 30 días.</Text> : null}
+              {info === 'serie' ? <Nota style={{ marginTop: 0 }}>Se crean los viajes de los próximos 30 días, todos para el mismo conductor, que los confirma uno por uno. Cada viaje se puede cambiar por separado y la serie no se renueva sola.</Nota> : null}
+              <Text style={[s.etiqueta, { marginTop: 14, marginBottom: 8 }]}>¿A qué hora sale cada viaje?</Text>
+              <SelectorSegmentado opciones={[{ id: false, titulo: 'Mañana · 0 a 11 h' }, { id: true, titulo: 'Tarde y noche · 12 a 23 h' }]}
+                valor={tarde} onCambiar={(t) => { setTarde(t); setHoraSel(null); }} style={{ height: 44 }} />
+              <View style={s.horas}>
+                {Array.from({ length: 12 }, (_, i) => i + (tarde ? 12 : 0)).map((h) => (
+                  <ChipOpcion key={h} titulo={`${h} h`} activo={horaSel === h} onPress={() => setHoraSel(h)} style={s.hora} />
+                ))}
+              </View>
+              {horaSel != null ? (
+                <View style={s.horas}>
+                  {[0, 15, 30, 45].map((m) => {
+                    const t = `${String(horaSel).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                    return <ChipOpcion key={m} titulo={t} activo={horaSerie === t} onPress={() => elegirCuarto(m)} style={s.cuarto} />;
+                  })}
+                </View>
+              ) : null}
+            </>
+          ) : null}
+
+          {paso === 3 && !serie ? (
             <>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dias}>
                 {dias.map((d) => {
@@ -440,34 +612,57 @@ export default function AsignarViajeScreen({ navigation }) {
 
           {paso === RESUMEN ? (
             <>
+              {editar?.estado === 'CONFIRMADO' ? (
+                <Nota tipo="aviso" style={{ marginTop: 0, marginBottom: 12 }}>Ya está confirmado: si guardás cambios, {editar.conductor?.nombre ?? 'el conductor'} lo tiene que confirmar de nuevo.</Nota>
+              ) : null}
               <View style={s.tarjeta}>
                 {[
                   ['Recorrido', `${paradas.map((p) => p.nombre ?? partirDireccion(p.direccion)[0]).join(' → ')}${final ? ` · ${km(final.estimado?.distancia_km)}` : ''}`, 0],
                   ['Vehículo', `${vehiculo?.titulo} · ${ayudantesTexto(ayudantesDe(servicio))}`, 1],
-                  ['Conductor', nombreConductor(conductor), 2],
-                  ['Cuándo', `${DIAS_CORTOS[fecha.getDay()]} ${fecha.getDate()}/${fecha.getMonth() + 1} · sale ${hora(fecha)}${final ? `, llega ${hora(final.estimado?.fin_estimado)}` : ''}`, 3],
+                  ['Conductor', editar ? `${nombreConductor(conductor)} · para cambiarlo, usá «Reasignar»` : nombreConductor(conductor), editar ? null : 2],
+                  serie
+                    ? ['Se repite', serieLista ? `${modoSerie === 'semana' && reglaSerie.frecuencia === 'DIAS_SEMANA' ? diasLargos(reglaSerie.dias_semana) : textoFrecuencia({ ...reglaSerie, hora: '' })} a las ${horaSerie} · ${fechasSerie.length} ${fechasSerie.length === 1 ? 'viaje' : 'viajes'} en 30 días` : 'A confirmar', 3]
+                    : ['Cuándo', fecha ? `${ddmm(fecha)} · sale ${hora(fecha)}${final ? `, llega ${hora(final.estimado?.fin_estimado)}` : ''}` : 'A confirmar', 3],
                   ['Para qué es', motivo.trim() || '—', 4],
                 ].map(([k, v, n], j) => (
-                  <Pressable key={k} onPress={() => abrirPaso(n)} accessibilityRole="button" accessibilityLabel={`${k}: ${v}. Cambiar`}
+                  <Pressable key={k} onPress={n == null ? undefined : () => abrirPaso(n)} disabled={n == null}
+                    accessibilityRole={n == null ? 'text' : 'button'} accessibilityLabel={n == null ? `${k}: ${v}` : `${k}: ${v}. Cambiar`}
                     style={({ pressed }) => [s.resumenFila, j > 0 && s.separador, pressed && { backgroundColor: colors.surface2 }]}>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.resumenClave}>{k}</Text>
                       <Text style={s.resumenValor}>{v}</Text>
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={22} color={colors.chevron} />
+                    {n == null ? null : <MaterialCommunityIcons name="chevron-right" size={22} color={colors.chevron} />}
                   </Pressable>
                 ))}
               </View>
+              {serie ? (
+                <>
+                  <Text style={[s.etiqueta, { marginTop: 16, marginBottom: 8 }]}>Los próximos 30 días</Text>
+                  <View style={s.tira}>
+                    {ventana.map((d) => {
+                      const sale = fechasSerie.some((f) => mismoDia(f, d));
+                      return (
+                        <View key={d.toISOString()} style={[s.tiraDia, sale && s.tiraSale]}>
+                          <Text style={[s.tiraTexto, sale && { color: colors.onAccent }]}>{d.getDate()}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </>
+              ) : null}
               <View style={s.precio}>
                 <View style={{ flex: 1 }}>
                   <View style={s.infoFila}>
-                    <Text style={s.etiqueta}>Precio estimado de Fleter</Text>
+                    <Text style={s.etiqueta}>{serie ? 'Precio estimado por viaje' : 'Precio estimado de Fleter'}</Text>
                     <BotonInfo abierto={info === 'precio'} onPress={() => setInfo(info === 'precio' ? null : 'precio')} />
                   </View>
                   {final ? (
                     <>
                       <Text style={s.precioValor}>{pesos(final.total)}</Text>
-                      <Text style={s.precioRango}>{pesos(final.bajo)} a {pesos(final.alto)}</Text>
+                      <Text style={s.precioRango}>{serie && serieLista
+                        ? `Total de la serie: unos ${pesos(final.total * fechasSerie.length)} (${fechasSerie.length} ${fechasSerie.length === 1 ? 'viaje' : 'viajes'})`
+                        : `${pesos(final.bajo)} a ${pesos(final.alto)}`}</Text>
                     </>
                   ) : <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start', marginTop: 8 }} />}
                 </View>
@@ -619,5 +814,13 @@ const createStyles = (c) => StyleSheet.create({
   precio:         { flexDirection: 'row', alignItems: 'flex-start', marginTop: 4 },
   precioValor:    { fontFamily: fonts.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.6, color: c.accentInk },
   precioRango:    { fontFamily: fonts.uiBold, fontSize: 13, color: c.accentInk, marginTop: 2 },
+  letra:          { flex: 1, minWidth: 0, paddingHorizontal: 0, borderRadius: 10, height: 44 },
+  numeroMes:      { width: '12.1%', minWidth: 38, paddingHorizontal: 0, borderRadius: 10, height: 40 },
+  cuenta:         { flex: 1, fontFamily: fonts.uiBold, fontSize: 14, color: c.accentInk },
+  ayuda:          { fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink3, marginTop: 10 },
+  tira:           { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  tiraDia:        { width: '5.9%', minWidth: 18, aspectRatio: 1, borderRadius: 4, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' },
+  tiraSale:       { backgroundColor: c.accent },
+  tiraTexto:      { fontFamily: fonts.uiBold, fontSize: 9.5, color: c.ink4 },
   pie:            { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.lineSoft, backgroundColor: c.surface },
 });

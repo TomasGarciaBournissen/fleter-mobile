@@ -62,12 +62,12 @@ export default function SeriesScreen({ navigation }) {
   };
 
   return (
-    <Pantalla onVolver={() => navigation.goBack()} pie={puede('GESTIONAR_VIAJES') ? <Boton titulo="Cargar un viaje repetido" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('NuevoViaje')} /> : null}>
+    <Pantalla onVolver={() => navigation.goBack()} pie={puede('GESTIONAR_VIAJES') ? <Boton titulo="Programar una serie" deshabilitado={suspendida} motivo={MOTIVO_SUSPENDIDA} onPress={() => navigation.navigate('AsignarViaje', { serie: true })} /> : null}>
       <Titulo>Viajes repetidos</Titulo>
       {error ? <Nota tipo="error">{error}</Nota> : null}
       {series === null && !error ? <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} /> : null}
       {series && !series.length ? (
-        <Vacio icono="repeat" titulo="No hay viajes repetidos" texto="Al cargar un viaje, en «¿Se repite?» elegí los días: se crean de una vez los viajes de hasta 30 días." />
+        <Vacio icono="repeat" titulo="No hay viajes repetidos" texto="Con «Programar una serie» elegís los días y la hora: se crean de una vez los viajes de los próximos 30 días." />
       ) : null}
       {activas.length ? <View style={s.grupo}>{activas.map(tarjeta)}</View> : null}
       {series?.length ? <Nota>Una serie no se renueva sola. Cancelarla no cambia los viajes ya creados: esos se cancelan uno por uno.</Nota> : null}
