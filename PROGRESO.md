@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-16  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 137
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 139
 
 ---
 
@@ -129,6 +129,7 @@
 | `5fb71c1` | 16 Dic 2026 | iOS usa Google Maps en vez de Apple Maps (`MapViewWrapper`) |
 | `f4f5a55` | 16 Dic 2026 | Mapa con botones agrandar (pantalla completa) y centrar en el conductor; la app pide la ubicación al entrar (empresa y conductor) y centra los mapas ahí (GPS, o aproximada por IP con la Geolocation API de Google); el buscador de direcciones sugiere primero lo cercano; rueda de hora con renglones de 44 px |
 | `5e1f8e9` | 16 Dic 2026 | Mapa: camioncito para el conductor; botón de centrar siempre en un viaje en curso (apagado hasta que llega la posición); tu ubicación solo en mapas sin recorrido |
+| (este commit) | 16 Dic 2026 | Viaje de la empresa: usa `ultima_posicion` del detalle si el backend la manda y avisa cuando todavía no llegó la ubicación del conductor |
 | `974abf1` | 16 Dic 2026 | Asignar: «¿Cuándo sale?» con `CalendarioMes` (hasta 90 días) y `RuedaHora` (hora + franjas de 15 min, botón Seguir); la serie usa la misma rueda. Letra grande del teléfono: horas de `TablaParadas`, estimado vs. real y viaje terminado ya no se parten en dos renglones; chips, pastillas, botones y campos del kit con `minHeight` |
 | `d2cb804` | 16 Dic 2026 | `RuedaHora` compacta: 3 renglones a la vista, al lado de «¿A qué hora sale?» |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
@@ -312,6 +313,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | MapView no disponible en Expo Go | `react-native-maps` requiere módulo nativo — MapViewWrapper muestra placeholder | ⚠️ Funciona en build nativa |
 | Mapa en blanco en iOS | Desde el 16 dic iOS usa Google Maps (`MapViewWrapper`). La key de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` tiene que aceptar apps iOS con el bundle `ar.com.fleter` y tener «Maps SDK for iOS» habilitado; si no, el mapa sale en blanco | ⏳ Pedir a Samuel que habilite iOS en la key |
 | Ubicación por IP | Sin permiso de ubicación, `services/ubicacion.js` usa la Geolocation API de Google con la key de Places: Samuel tiene que habilitar esa API en la key; si no, simplemente no hay ubicación aproximada | ⏳ Pedir a Samuel |
+| Última ubicación del conductor | El backend guarda la última posición en Redis pero no la devuelve por REST: al abrir un viaje en curso la empresa no ve nada hasta el próximo `mapa:actualizar`. La app ya lee `ultima_posicion: { lat, lng, timestamp }` en `GET /organizaciones/:id/viajes/:idViaje` | ⏳ Pedir a Samuel |
 | Perfil de aprovisionamiento vencido | El "iOS Team Provisioning Profile" del Apple ID gratuito caducó el 21 Ago 2026 y `expo run:ios` no lo renueva solo | ✅ Resuelto — compilar con `xcodebuild … -allowProvisioningUpdates` lo regenera (ver comando en Variables de Entorno) |
 | Transición CARGANDO → EN_RUTA | Confirmado en api.md nuevo: es manual, vía `PATCH /api/viajes/:id/estado` con `estado: 'EN_RUTA'` (agregado a la lista de estados válidos de ese endpoint) | ✅ Resuelto — ya lo hace `ViajeActivoFleteroScreen` |
 | `id_usuario_conductor` removido del payload | API nueva no incluye ese campo en `viaje:conductor_asignado` — lógica de navegación actualizada para no depender de él | ✅ Resuelto |

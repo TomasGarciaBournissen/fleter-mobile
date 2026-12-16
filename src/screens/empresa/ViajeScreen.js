@@ -46,12 +46,18 @@ export default function ViajeScreen({ navigation, route }) {
   const [motivo, setMotivo] = useState('');
   const [accion, setAccion] = useState(null);
   const [conductores, setConductores] = useState(null);
-  const [vivo, setVivo] = useState({ posicion: null, minutos: null, desvio: null, ruta: null });
+  const [vivo, setVivo] = useState({ posicion: null, desde: null, minutos: null, desvio: null, ruta: null });
 
   const cargar = useCallback(async () => {
     try {
       const viaje = await obtenerViaje(idOrg, id);
       setV(viaje);
+      // Última posición guardada (pedido al backend: `ultima_posicion` en el detalle). Sirve para
+      // ver dónde quedó el conductor al abrir el viaje, antes de que llegue el próximo ping.
+      const u = viaje.ultima_posicion;
+      if (u?.lat != null && u?.lng != null) {
+        setVivo((x) => (x.posicion ? x : { ...x, posicion: { latitude: Number(u.lat), longitude: Number(u.lng) }, desde: u.timestamp ?? null }));
+      }
       const ej = vivoDeEjemplo(viaje);
       if (ej) setVivo((x) => ({ ...x, posicion: x.posicion ?? ej.posicion, minutos: x.minutos ?? ej.minutos, desvio: x.desvio ?? ej.desvio ?? null }));
     } catch (e) {
@@ -67,7 +73,7 @@ export default function ViajeScreen({ navigation, route }) {
     if (!socket) return undefined;
     const esEste = (d) => Number(d?.id_viaje) === Number(id);
     const h = {
-      'mapa:actualizar': (d) => esEste(d) && setVivo((x) => ({ ...x, posicion: { latitude: Number(d.lat), longitude: Number(d.lng) } })),
+      'mapa:actualizar': (d) => esEste(d) && setVivo((x) => ({ ...x, posicion: { latitude: Number(d.lat), longitude: Number(d.lng) }, desde: d.timestamp ?? Date.now() })),
       'eta:actualizar': (d) => esEste(d) && setVivo((x) => ({ ...x, minutos: d.minutos_restantes })),
       'alerta:desvio': (d) => esEste(d) && setVivo((x) => ({ ...x, desvio: { fecha: new Date().toISOString(), metros: d.distancia_metros } })),
       'ruta:recalculada': (d) => esEste(d) && setVivo((x) => ({ ...x, ruta: d.nueva_ruta ?? x.ruta })),
@@ -133,6 +139,8 @@ export default function ViajeScreen({ navigation, route }) {
   const programado = ['ASIGNADO', 'CONFIRMADO'].includes(v.estado);
   const final = FINALES.includes(v.estado);
   const nombre = v.conductor?.nombre ?? 'El conductor';
+  const deQuien = v.conductor?.nombre ?? 'el conductor';
+  const fechaPos = vivo.desde != null ? new Date(Number.isNaN(Number(vivo.desde)) ? vivo.desde : Number(vivo.desde)) : null;
   const actual = paradaActual(v);
   const llegada = vivo.minutos != null ? new Date(Date.now() + vivo.minutos * 60000) : null;
 
@@ -171,6 +179,11 @@ export default function ViajeScreen({ navigation, route }) {
             <MapaRecorrido paradas={v.paradas} rutaPlaneada={vivo.ruta ?? v.ruta_planeada} posicion={vivo.posicion} seguible alto={240} />
             <View style={s.chipMapa}><ChipEstado estado={v.estado} /></View>
           </View>
+          {!vivo.posicion ? (
+            <Nota>Todavía no llegó la ubicación de {deQuien}. Aparece cuando tiene el viaje iniciado y la app con la ubicación permitida.</Nota>
+          ) : fechaPos && Date.now() - fechaPos.getTime() > 2 * 60000 ? (
+            <Text style={s.ultimaPos}>Última ubicación de {deQuien}: {hora(fechaPos)}</Text>
+          ) : null}
           {vivo.desvio ? (
             <Nota tipo="aviso">{nombre} se desvió de la ruta a las {hora(vivo.desvio.fecha)}{vivo.desvio.metros ? ` (${Math.round(vivo.desvio.metros)} m)` : ''}. El sistema la recalculó.</Nota>
           ) : null}
@@ -363,6 +376,7 @@ function RecorridoEmpresa({ v, llegada }) {
 const createStyles = (c) => StyleSheet.create({
   id:            { fontFamily: fonts.mono, fontSize: 12, color: c.ink3, marginRight: -10 },
   cuando:        { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, letterSpacing: -0.5, color: c.ink, marginTop: 8 },
+  ultimaPos:     { marginTop: 8, fontSize: 13, color: c.ink3 },
   chipMapa:      { position: 'absolute', left: 10, top: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, borderRadius: 999, padding: 3 },
   llega:         { fontFamily: fonts.display, fontSize: 20, lineHeight: 25, letterSpacing: -0.4, color: c.ink, marginTop: 14 },
   conductor:     { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: c.line },

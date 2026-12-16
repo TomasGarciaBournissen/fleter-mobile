@@ -1,7 +1,7 @@
 # Graph Report - fleter-mobile  (2026-12-16)
 
 ## Corpus Check
-- 369 files · ~495,346 words
+- 369 files · ~495,645 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 111 file(s) not represented in the graph (top: .ttf 54, .csv 53, (none) 2)
 - WARNING: 111 of 536 files seen (21%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 290,713 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `567cdd03`
+- Built from commit: `b78ca22d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1131,7 +1131,7 @@ Cohesion: 0.40
 Nodes (5): scripts, android, ios, start, web
 
 ## Knowledge Gaps
-- **89 isolated node(s):** `FleteroStack`, `QREntregaScreen`, `useMiEmpresa hook`, `Vista previa de desvinculación (simular=true)`, `GET /api/viajes/asignados` (+84 more)
+- **89 isolated node(s):** `FleteroStack`, `QREntregaScreen`, `Push notifications (FCM) sin integrar`, `Evento viaje:por_vencer`, `useMiEmpresa hook` (+84 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2443 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **46 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1139,15 +1139,15 @@ Nodes (5): scripts, android, ios, start, web
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Issue #1: desvincular a un conductor cancela viajes en curso` connect `Issue #1: desvincular a un conductor cancela viajes en curso` to `Boton`, `viajes.mjs`, `Plan mobile PyME + conductores por fases (0 a 4)`, `Sistema de diseño`, `series.mjs`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useThemedStyles()` (e.g. with `Toda pantalla en modo claro y oscuro` and `9.1 Principios y reglas fijas del plan`) actually correct?**
   _`useThemedStyles()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `FleteroStack`, `QREntregaScreen`, `useMiEmpresa hook` to the rest of the system?**
+- **What connects `FleteroStack`, `QREntregaScreen`, `Push notifications (FCM) sin integrar` to the rest of the system?**
   _89 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ViajeScreen.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05406301824212272 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `ViajeScreen.js`, `Boton`, `GerenteStack.js`, `ref_context_themecontext`, `SeriesScreen.js`, `HomeScreen.js`, `ref_theme`, `CrearViajeScreen.js`, `Nota`, `useThemedStyles`, `PanelAnalytics.js`, `formatPrecio`, `fletero/DetalleViajeScreen.js`, `formatPrecio`, `package.json`, `RuedaHora.js`, `AuthContext.js`, `ubicacion.js`, `HistorialFleteroScreen.js`, `DisponiblesScreen.js`, `SeriesScreen.js`, `DisponiblesGerenteScreen.js`, `useGpsViaje.js`, `PerfilFleteroScreen.js`, `ViajeActivoGerenteScreen.js`, `socket.js`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useTheme()` (e.g. with `Toda pantalla en modo claro y oscuro` and `4.2 Contextos (`src/context/`)`) actually correct?**
   _`useTheme()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Boton` be split into smaller, more focused modules?**
