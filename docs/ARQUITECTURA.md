@@ -388,7 +388,7 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 | `GoogleLogo.js` | Logo de Google para el botón de login. |
 | `FormVehiculo.js` | `useFormVehiculo()` (estado y validación del vehículo) y `CamposVehiculo` (los campos). Lo usan el alta y «Agregar vehículo». |
 | `SelectorApariencia.js` | Claro / Oscuro / Sistema; guarda con `setMode`. |
-| `MapViewWrapper.js` | Carga `react-native-maps` si existe; si no, muestra un recuadro. En iOS usa Apple Maps hasta tener la clave de Google. |
+| `MapViewWrapper.js` | Carga `react-native-maps` si existe; si no, muestra un recuadro. Google Maps en Android y en iOS (en iOS la key tiene que aceptar el bundle `ar.com.fleter` con «Maps SDK for iOS»). |
 | `MapViewWrapper.web.js` | Misma API para web, sin importar `react-native-maps` (rompería el bundle). |
 
 ### 4.11 Pantallas de entrada y alta (`src/screens/auth/`)
@@ -738,3 +738,4 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 | 16 dic 2026 | Fase 3 del diseño de celular: `screens/empresa/AsignarViajeScreen.js` (mapa + hoja por pasos, ruta `AsignarViaje`; la pestaña Asignar y «Cargar un viaje» la abren), `components/empresa/HojaAccesoParada.js`, `Interruptor` y `Contador` en el kit. `viajesEmpresa.js`: `paradaParaApi` manda `acceso`/`pisos`/`operacion`; `estimarViaje` y `crearViaje` aceptan `tipo_servicio`, `ayudantes`, `factura_a`, `tipo_carga` y `bultos` (precio v3). |
 | 16 dic 2026 | Fase 4 del diseño de celular: `AsignarViajeScreen` suma los modos editar (arranca en el resumen, manda solo lo cambiado), copiar y serie (días de la semana o día del mes, tira de 30 días, total); `ViajeScreen` y `SeriesScreen` navegan a `AsignarViaje`; se borra `screens/empresa/NuevoViajeScreen.js` y su ruta. |
 | 16 dic 2026 | Fase 5 del diseño de celular: `PerfilScreen`, `HistorialPermisosScreen` (`historialPermisos`, `GET /permisos/historial`) y `components/empresa/HojaInvitarConductor.js` nuevos; Conductores, Conductor, Invitar, Lugares, Lugar, Equipo, Miembro, Datos de la empresa, Mis datos y Login rehechos; rutas `Perfil` y `HistorialPermisos`; kit: `Pantalla` con `titulo`, `FilaDato`, `AvatarIniciales`, `BotonBarra`, `Boton` `peligroLleno`, token `onError`; `ElegirPermisos` con interruptores. |
+| 16 dic 2026 | `MapViewWrapper.js`: iOS también usa Google Maps (antes Apple Maps). |

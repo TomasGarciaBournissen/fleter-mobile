@@ -30,10 +30,10 @@
     "semantic_hash": "81636bf8ac5d0bcb9823a43003f4899f"
   },
   "src/components/MapViewWrapper.js": {
-    "mtime": 1795046360.1652648,
-    "seen": 1795989475.2975929,
-    "ast_hash": "e9d9d23be85eefe42b088fe8d8c9662f",
-    "semantic_hash": "e9d9d23be85eefe42b088fe8d8c9662f"
+    "mtime": 1797429489.83387,
+    "seen": 1797429547.2765667,
+    "ast_hash": "602b0b841da4d7ec55c6f081c2d48bf0",
+    "semantic_hash": ""
   },
   "src/components/SelectorApariencia.js": {
     "mtime": 1795046360.1652648,
@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1797394575.58424,
-    "seen": 1797394625.0261576,
-    "ast_hash": "ab43a8ca0111d17e52d89cb6be48af54",
+    "mtime": 1797429489.8463016,
+    "seen": 1797429547.2769473,
+    "ast_hash": "537c2821777369b64f4b60c5252c0acd",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1797394615.5501251,
-    "seen": 1797394625.0261664,
-    "ast_hash": "d24f28e740013f43c69b314e88ef8102",
+    "mtime": 1797429479.332028,
+    "seen": 1797429547.2769508,
+    "ast_hash": "e223e782d17145639641d4bb8ac48b65",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {

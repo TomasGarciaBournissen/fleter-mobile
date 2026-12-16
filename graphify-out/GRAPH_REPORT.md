@@ -1,7 +1,7 @@
 # Graph Report - fleter-mobile  (2026-12-16)
 
 ## Corpus Check
-- 366 files · ~492,190 words
+- 366 files · ~492,198 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 111 file(s) not represented in the graph (top: .ttf 54, .csv 53, (none) 2)
 - WARNING: 111 of 533 files seen (21%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 290,713 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `987242f0`
+- Built from commit: `4250e1aa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1133,7 +1133,7 @@ Nodes (5): scripts, android, ios, start, web
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `ViajeScreen.js`, `Boton`, `GerenteStack.js`, `package.json`, `ref_context_themecontext`, `EmpresaContext.js`, `ref_theme`, `CrearViajeScreen.js`, `useThemedStyles`, `AsignarViajeScreen.js`, `PanelAnalytics.js`, `formatPrecio`, `fletero/DetalleViajeScreen.js`, `formatPrecio`, `6. Endpoints y eventos que usa la app`, `auth.js`, `dependencies`, `AuthContext.js`, `HistorialFleteroScreen.js`, `DisponiblesScreen.js`, `MiembroScreen.js`, `DisponiblesGerenteScreen.js`, `useGpsViaje.js`, `PerfilFleteroScreen.js`, `LocationPickerModal.js`, `ViajeActivoFleteroScreen.js`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useThemedStyles()` (e.g. with `Toda pantalla en modo claro y oscuro` and `9.1 Principios y reglas fijas del plan`) actually correct?**
   _`useThemedStyles()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `FleteroStack`, `QREntregaScreen`, `Push notifications (FCM) sin integrar` to the rest of the system?**
@@ -1141,7 +1141,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `ViajeScreen.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06243662175865566 - nodes in this community are weakly interconnected._
 - **Why does `Issue #1: desvincular a un conductor cancela viajes en curso` connect `Issue #1: desvincular a un conductor cancela viajes en curso` to `ViajeScreen.js`, `viajes.mjs`, `Plan mobile PyME + conductores por fases (0 a 4)`, `Sistema de diseño`, `series.mjs`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useTheme()` (e.g. with `Toda pantalla en modo claro y oscuro` and `4.2 Contextos (`src/context/`)`) actually correct?**
   _`useTheme()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Boton` be split into smaller, more focused modules?**

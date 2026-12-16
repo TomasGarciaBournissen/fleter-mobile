@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-16  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 132
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 133
 
 ---
 
@@ -126,6 +126,7 @@
 | `e55a0d6` | 16 Dic 2026 | Diseño de celular de la empresa, fase 3 — Asignar un viaje (`AsignarViajeScreen`): mapa arriba y hoja paso por paso (recorrido con acceso y pisos por parada, vehículo Liviano/Mediano/Pesado con el precio y la duración de cada uno desde `estimar-precio`, ayudantes, conductor Libre/En viaje/No disponible, día y hora con cuartos, detalles con qué lleva, bultos y cuidados, revisión con rango, ⓘ y Factura A). `viajesEmpresa` manda los datos declarados del precio v3. Contrato probado en staging (LIVIANO/EQUIPO/CAMION 200; sin ayudantes con escalera 400, que la app evita). Verificado en claro y oscuro a 390 px. |
 | `a345756` | 16 Dic 2026 | Diseño de celular de la empresa, fase 4 — Editar viaje y Programar una serie en `AsignarViajeScreen` (modos `editar`, `copiar`, `serie`): editar arranca en el resumen y manda solo lo que cambió; la serie pide días de la semana o día del mes y hora, muestra los próximos 30 días y el total. Se borra `NuevoViajeScreen` |
 | `23edf63` | 16 Dic 2026 | Diseño de celular de la empresa, fase 5 — Conductores (lista agrupada con filtro por vehículo, hoja «Invitá a un conductor», ficha con patente y desvincular), Lugares (alta con «Ponele un nombre», detalle editable), Equipo y Miembro (permisos con interruptores, transferir, sacar), `HistorialPermisosScreen` (`GET /permisos/historial`), `PerfilScreen` nuevo (tus datos, tu empresa, plan, cuenta, tema, borrar cuenta), Datos de la empresa (Factura A por defecto), Login con selector Iniciar sesión / Crear cuenta. Kit: `Pantalla` con barra de título, `FilaDato`, `AvatarIniciales`, `BotonBarra`, `Boton` `peligroLleno`, token `onError` |
+| (este commit) | 16 Dic 2026 | iOS usa Google Maps en vez de Apple Maps (`MapViewWrapper`) |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
@@ -305,7 +306,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | Acceptance flow no responde | Backend no procesa `viaje:aceptar` — frontend ya tiene timeout 10s como safety net | ❌ Requiere fix en backend |
 | GPS background en Expo Go | `startLocationUpdatesAsync` requiere build nativa — fallback a interval foreground activo | ⚠️ Funciona en foreground, background requiere build nativa |
 | MapView no disponible en Expo Go | `react-native-maps` requiere módulo nativo — MapViewWrapper muestra placeholder | ⚠️ Funciona en build nativa |
-| Mapa en blanco en iOS | La `googleMapsApiKey` de `app.json` / `AppDelegate.swift` es la misma que la de Firebase (`AIzaSyDpWE…`) y no tiene habilitado **Maps SDK for iOS** → Google Maps carga el tile vacío | ⚠️ Workaround: `MapViewWrapper` deja `PROVIDER_GOOGLE` en `undefined` en iOS, así usa Apple Maps (sin key). Al llegar la key nueva: ponerla en `app.json` + `AppDelegate.swift`, revertir esa línea y recompilar |
+| Mapa en blanco en iOS | Desde el 16 dic iOS usa Google Maps (`MapViewWrapper`). La key de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` tiene que aceptar apps iOS con el bundle `ar.com.fleter` y tener «Maps SDK for iOS» habilitado; si no, el mapa sale en blanco | ⏳ Pedir a Samuel que habilite iOS en la key |
 | Perfil de aprovisionamiento vencido | El "iOS Team Provisioning Profile" del Apple ID gratuito caducó el 21 Ago 2026 y `expo run:ios` no lo renueva solo | ✅ Resuelto — compilar con `xcodebuild … -allowProvisioningUpdates` lo regenera (ver comando en Variables de Entorno) |
 | Transición CARGANDO → EN_RUTA | Confirmado en api.md nuevo: es manual, vía `PATCH /api/viajes/:id/estado` con `estado: 'EN_RUTA'` (agregado a la lista de estados válidos de ese endpoint) | ✅ Resuelto — ya lo hace `ViajeActivoFleteroScreen` |
 | `id_usuario_conductor` removido del payload | API nueva no incluye ese campo en `viaje:conductor_asignado` — lógica de navegación actualizada para no depender de él | ✅ Resuelto |
