@@ -546,16 +546,20 @@ export default function AsignarViajeScreen({ navigation, route }) {
                 </View>
               ) : (modoSerie === 'semana' ? diasSemana.length : diaMes) ? <Text style={s.ayuda}>Con esos días no sale ningún viaje en los próximos 30 días.</Text> : null}
               {info === 'serie' ? <Nota style={{ marginTop: 0 }}>Se crean los viajes de los próximos 30 días, todos para el mismo conductor, que los confirma uno por uno. Cada viaje se puede cambiar por separado y la serie no se renueva sola.</Nota> : null}
-              <Text style={[s.etiqueta, { marginTop: 14, marginBottom: 8 }]}>¿A qué hora sale cada viaje?</Text>
-              <RuedaHora valor={horaSerie ?? '08:00'} onCambiar={setHoraSerie} />
+              <View style={s.filaHora}>
+                <Text style={[s.etiqueta, { flex: 1 }]}>¿A qué hora sale cada viaje?</Text>
+                <RuedaHora valor={horaSerie ?? '08:00'} onCambiar={setHoraSerie} />
+              </View>
             </>
           ) : null}
 
           {paso === 3 && !serie ? (
             <>
               <CalendarioMes valor={dia} minimo={minimo} maximo={maxDia} deshabilitado={diaSinHorario} onElegir={elegirDia} style={s.calendario} />
-              <Text style={[s.etiqueta, { marginTop: 18, marginBottom: 8 }]}>¿A qué hora sale?</Text>
-              <RuedaHora valor={horaRueda} onCambiar={setHoraRueda} libre={libreHoy} />
+              <View style={s.filaHora}>
+                <Text style={[s.etiqueta, { flex: 1 }]}>¿A qué hora sale?</Text>
+                <RuedaHora valor={horaRueda} onCambiar={setHoraRueda} libre={libreHoy} />
+              </View>
               <Text style={s.cuandoTexto} accessibilityLiveRegion="polite">{textoCuando}</Text>
             </>
           ) : null}
@@ -768,6 +772,7 @@ const createStyles = (c) => StyleSheet.create({
   pastilla:       { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   pastillaTexto:  { fontFamily: fonts.uiExtraBold, fontSize: 12 },
   calendario:     { marginTop: -4 },
+  filaHora:       { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
   cuandoTexto:    { fontFamily: fonts.uiBold, fontSize: 14, color: c.accentInk, textAlign: 'center', marginTop: 12 },
   chips:          { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   filaContador:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 },

@@ -10,7 +10,7 @@ import { fonts } from '../../theme';
 // que ya pasaron hoy): la rueda nunca se queda parada en una apagada.
 const HORAS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTOS = [0, 15, 30, 45];
-const VISIBLES = 5; // renglones a la vista; el del medio es el elegido
+const VISIBLES = 3; // renglones a la vista; el del medio es el elegido
 const dos = (n) => String(n).padStart(2, '0');
 
 export const aTexto = (h, m) => `${dos(h)}:${dos(m)}`;
@@ -110,7 +110,7 @@ function Columna({ valores, indice, onIndice, esLibre, etiqueta, alto }) {
               importantForAccessibility="no" style={[s.renglon, { height: alto }]}>
               <Text style={[
                 s.numero,
-                lejos === 0 ? s.numeroCentro : { opacity: lejos === 1 ? 0.6 : 0.3 },
+                lejos === 0 ? s.numeroCentro : { opacity: 0.45 },
                 !libre && { color: colors.ink4, textDecorationLine: 'line-through' },
               ]}>{dos(v)}</Text>
             </Pressable>
@@ -124,7 +124,7 @@ function Columna({ valores, indice, onIndice, esLibre, etiqueta, alto }) {
 export default function RuedaHora({ valor, onCambiar, libre = () => true, style }) {
   const s = useThemedStyles(createStyles);
   const { fontScale } = useWindowDimensions();
-  const alto = Math.round(40 * Math.max(1, Math.min(fontScale, 1.5)));
+  const alto = Math.round(34 * Math.max(1, Math.min(fontScale, 1.5)));
   const [h, m] = deTexto(valor);
   const hi = Math.max(0, HORAS.indexOf(h));
   const mi = Math.max(0, MINUTOS.indexOf(m));
@@ -149,11 +149,11 @@ export default function RuedaHora({ valor, onCambiar, libre = () => true, style 
 }
 
 const createStyles = (c) => StyleSheet.create({
-  rueda:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', borderRadius: 14, backgroundColor: c.surface2, paddingHorizontal: 12 },
-  banda:        { position: 'absolute', left: 10, right: 10, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.lineStrong },
-  columna:      { width: 76, overflow: 'hidden' },
+  rueda:        { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', borderRadius: 12, backgroundColor: c.surface2, paddingHorizontal: 6 },
+  banda:        { position: 'absolute', left: 6, right: 6, borderRadius: 8, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line },
+  columna:      { width: 52, overflow: 'hidden' },
   renglon:      { alignItems: 'center', justifyContent: 'center' },
-  numero:       { fontFamily: fonts.mono, fontSize: 19, color: c.ink3 },
-  numeroCentro: { fontFamily: fonts.monoMedium ?? fonts.mono, fontSize: 22, color: c.ink },
-  dosPuntos:    { fontFamily: fonts.mono, fontSize: 22, color: c.ink, marginHorizontal: 4, marginBottom: 2 },
+  numero:       { fontFamily: fonts.mono, fontSize: 15, color: c.ink3 },
+  numeroCentro: { fontFamily: fonts.monoMedium, fontSize: 17, color: c.ink },
+  dosPuntos:    { fontFamily: fonts.monoMedium, fontSize: 17, color: c.ink, marginBottom: 2 },
 });
