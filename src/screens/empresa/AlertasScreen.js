@@ -107,8 +107,8 @@ export default function AlertasScreen({ navigation }) {
   const alerta = hoja?.alerta;
 
   return (
-    <Pantalla edges={['top']}>
-      <Titulo style={{ marginTop: 12 }}>Alertas</Titulo>
+    <Pantalla onVolver={() => navigation.goBack()}>
+      <Titulo>Alertas</Titulo>
       {error ? <Nota tipo="error">{error}</Nota> : null}
 
       {nada ? (

@@ -135,9 +135,17 @@ lunes · patente `AE 421 KL` · viaje `VJ-2419`.
 - Radios: `sm 6` (inputs, chips, badges) · `md 10` (cards, botones lg) · `lg 14` (sheets, popovers) · `pill 999`
 - Sombras: `shadowCard` (apenas: 0 1px 0 + 0 1px 2px, rgba(27,26,23,.04)) y `shadowPop`
   (hojas/menús). Las cards por defecto van **sin sombra**, con borde `line`; sombra solo si flota.
+- **Excepción, diseño de celular de la empresa (dic-2026, decisión del dueño del producto):** las
+  pantallas de la empresa rediseñadas usan **tarjetas blancas con radio 18 y sombra suave**
+  (`sombraTarjeta(colors)` en `theme.js`; en oscuro la sombra no se ve y la tarjeta lleva un borde
+  `line`), listas agrupadas tipo Ajustes (`Grupo` + `FilaGrupo`: título chico gris arriba, filas de
+  58 px separadas por `lineSoft`, ícono en cuadrado `accentSofter`, valor gris y chevron) y el
+  selector segmentado (`SelectorSegmentado`: la opción elegida en blanco sobre `surface2`). Las
+  pantallas que todavía no se rediseñaron siguen con borde y sin sombra.
 - Alturas de control: `44` (auth, formularios largos, todo lo táctil — mínimo tap 44) ·
   `36` default · `28` tabs y chips.
-- Tab bar: 64px.
+- Tab bar: 64px. Empresa: barra propia de 66 px (`BarraPestanas`) con el botón «Asignar»
+  redondo naranja de 50 px que sobresale 22 px, con aro del color de la barra.
 - Motion: `fast 120ms · base 180ms · slow 260ms`, easing `cubic-bezier(.2,.7,.2,1)`.
 
 ## Componentes (equivalentes RN de las clases BEM)
@@ -168,6 +176,10 @@ lunes · patente `AE 421 KL` · viaje `VJ-2419`.
 - **Zonas**: tag CABA (info) · Provincia (`#EEEAE0` + `ink2`) · Mixto (warn).
 
 ## Navegación
+- Empresa (tabs, dic-2026): Inicio · Viajes (cuántos activos) · **Asignar** (botón redondo
+  naranja del medio) · En curso (punto naranja si hay alguno andando) · Más. Series, lugares,
+  conductores, equipo, datos de la empresa y perfil van en Más; las alertas, en la campanita de
+  Inicio (con las no vistas en rojo).
 - Cliente (tabs): Inicio · Pedir · Historial · Perfil — «Pedir» destacado en naranja.
 - Fletero (tabs): Disponibles · Activo · Historial · Perfil.
 - Ítem activo: ícono `accent` + label `ink` 700. Ambos stacks respetan el tema elegido.

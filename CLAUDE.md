@@ -33,6 +33,7 @@ src/
 ## Sistema de diseño (RESPETAR SIEMPRE)
 **Decisiones del dueño del producto (no negociables):**
 - Se usa **solo el sistema Fleter** de abajo. **Nunca** el estilo de la skill `mobile-app-ui-design` (sombras suaves, glow, radios grandes, emojis, una sola tipografía): se comparó y quedó descartado. La skill sirve, como mucho, para revisar UX (zona del pulgar, estados vacíos/error), nunca para el estilo visual.
+- **Excepción (dic-2026):** las pantallas de la empresa se están rehaciendo con el diseño de celular del paquete «Fleter · pantallas nuevas de la PyME» (carpetas `celular/`). Ahí sí van tarjetas blancas con **radio 18 y sombra suave** (`sombraTarjeta` de `theme.js`, en oscuro borde fino), listas agrupadas (`Grupo`/`FilaGrupo`) y selector segmentado. Los textos se copian de las capturas, pero diciendo «empresa» y «conductor» en vez de «PyME» y «chofer». Detalle en UXUI.md.
 - **Toda pantalla tiene modo claro y modo oscuro.** Ningún color fijo: todo sale de los tokens de `src/theme.js` vía `useTheme()` / `useThemedStyles()`. Antes de dar una pantalla por terminada, verla en los dos modos.
 - En el texto visible se dice **«empresa»**, no «PyME» (PyME queda como término interno y de la API). Para el que maneja se dice **«conductor»** (chofer solo donde lo impone la API).
 - **El conductor nunca ve el precio del viaje** (el pago es entre la empresa y el conductor, por fuera de la app). La regla de los 9 datos, del lado del conductor, va sin precio.
@@ -45,7 +46,7 @@ Resumen mínimo:
 - Marca: **Fleter** (ya no "Movix"). Eslogan solo en auth/splash.
 - Naranja primario: #E85D2A (pressed #D2521F). **Texto chico sobre naranja va en tinta #1B1A17, nunca blanco.** Naranja como texto sobre claro: #A63B14.
 - Temas: claro y oscuro para AMBOS roles, conmutable desde Perfil → Apariencia (Claro/Oscuro/Sistema). Defaults: cliente claro, conductor oscuro.
-- Tema claro: fondo #FAF7F1, cards #FFFFFF con borde #E8E4DA sin sombra, tinta #1B1A17, metadata #665F50.
+- Tema claro: fondo #FAF7F1, cards #FFFFFF con borde #E8E4DA sin sombra (salvo las pantallas de empresa rediseñadas: sombra suave, radio 18), tinta #1B1A17, metadata #665F50.
 - Tema oscuro: fondo #141310, superficie #1C1A16, borde #2E2A24, tinta #F4F0E7, metadata #9E978A.
 - Estados del viaje: 5 familias (ámbar/azul/naranja/verde/rojo) × 3 valores (base/ink/soft) — tabla en UXUI.md.
 - Tipografías: Archivo Black (precios/títulos), Manrope (UI), Josefin Sans (solo eyebrows/eslogan), JetBrains Mono (IDs, patentes, horas).

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, RefreshControl, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Pressable, RefreshControl, ActivityIndicator, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import { useEmpresa } from '../../context/EmpresaContext';
@@ -9,7 +9,9 @@ import { EN_CURSO } from '../../utils/estados';
 import { diaCorto } from '../../utils/fechas';
 import { pesos } from '../../utils/dinero';
 import { vivoDeEjemplo } from '../../services/viajesEmpresa';
-import { Pantalla, Titulo, Meta, Seccion, Vacio, Boton } from '../../components/ui';
+import { Pantalla, Titulo, Meta, Seccion, Vacio, Boton, iniciales } from '../../components/ui';
+import { useAuth } from '../../context/AuthContext';
+import Campanita from '../../components/empresa/Campanita';
 import TarjetaViajeEmpresa from '../../components/empresa/TarjetaViajeEmpresa';
 import AvisoSuscripcion from '../../components/empresa/AvisoSuscripcion';
 import { MOTIVO_SUSPENDIDA } from '../../utils/suscripcion';
@@ -18,12 +20,13 @@ const esHoy = (iso) => new Date(iso).toDateString() === new Date().toDateString(
 const NO_SUMAN = ['RECHAZADO', 'VENCIDO', 'CANCELADO'];
 
 // Inicio de la empresa: el día de un vistazo. Los viajes en curso con su tabla
-// de paradas (estimado y real), y después los que quedan hoy. Las alertas no
-// van acá: tienen su pestaña, con contador en la barra.
+// de paradas (estimado y real), y después los que quedan hoy. Arriba a la
+// derecha, la campanita de alertas (con las no vistas) y el avatar al perfil.
 export default function InicioScreen({ navigation }) {
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
   const { organizacion, viajes, recargar, puede, suspendida } = useEmpresa();
+  const { user } = useAuth();
   const { socket } = useSocket() ?? {};
   const [refrescando, setRefrescando] = useState(false);
   const [etas, setEtas] = useState({});
@@ -51,9 +54,17 @@ export default function InicioScreen({ navigation }) {
   const hoyTexto = diaCorto(new Date());
 
   return (
-    <Pantalla edges={['top']} refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.accent} />}>
-      <Meta style={{ marginTop: 6 }}>{organizacion?.nombre}</Meta>
-      <Titulo chico style={{ marginTop: 2 }}>Hoy, {hoyTexto}</Titulo>
+    <Pantalla edges={['top']} conPestanas refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.accent} />}>
+      <View style={s.cabecera}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Titulo chico>Hola, {user?.nombre}</Titulo>
+          <Meta style={{ marginTop: 2 }}>{organizacion?.nombre} · Hoy, {hoyTexto}</Meta>
+        </View>
+        {puede('VER_VIAJES') ? <Campanita onPress={() => navigation.navigate('Alertas')} /> : null}
+        <Pressable onPress={() => navigation.navigate('MisDatos')} accessibilityRole="button" accessibilityLabel="Tu perfil" style={s.avatar}>
+          <Text style={s.avatarTexto}>{iniciales([user?.nombre, user?.apellido].filter(Boolean).join(' '))}</Text>
+        </Pressable>
+      </View>
       <AvisoSuscripcion style={{ marginTop: 14 }} />
 
       {!puede('VER_VIAJES') ? (
@@ -110,6 +121,9 @@ function Kpi({ valor, label, ancho }) {
 }
 
 const createStyles = (c) => StyleSheet.create({
+  cabecera:    { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
+  avatar:      { width: 40, height: 40, borderRadius: 20, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
+  avatarTexto: { fontFamily: fonts.uiExtraBold, fontSize: 14, color: c.onAccent },
   kpis:     { flexDirection: 'row', gap: 8, marginTop: 14 },
   kpi:      { flex: 1, borderWidth: 1, borderColor: c.line, borderRadius: 10, backgroundColor: c.surface, paddingVertical: 10, paddingHorizontal: 12 },
   kpiValor: { fontFamily: fonts.display, fontSize: 20, letterSpacing: -0.4, color: c.ink },

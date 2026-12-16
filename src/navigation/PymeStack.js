@@ -1,15 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useTheme } from '../context/ThemeContext';
 import { EmpresaProvider, useEmpresa } from '../context/EmpresaContext';
-import { fonts } from '../theme';
+import { EN_CURSO, FINALES } from '../utils/estados';
+import BarraPestanas from '../components/empresa/BarraPestanas';
 import InicioScreen from '../screens/empresa/InicioScreen';
 import ViajesScreen from '../screens/empresa/ViajesScreen';
 import AlertasScreen from '../screens/empresa/AlertasScreen';
 import MasScreen from '../screens/empresa/MasScreen';
+import EnCursoScreen from '../screens/empresa/EnCursoScreen';
 import NuevoViajeScreen from '../screens/empresa/NuevoViajeScreen';
 import ViajeScreen from '../screens/empresa/ViajeScreen';
 import ConductoresScreen from '../screens/empresa/ConductoresScreen';
@@ -27,67 +26,36 @@ import MisDatosScreen from '../screens/empresa/MisDatosScreen';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const ICONOS = { Inicio: 'home-outline', Viajes: 'format-list-bulleted', Alertas: 'bell-outline', Mas: 'dots-horizontal' };
-const LABELS = { Inicio: 'Inicio', Viajes: 'Viajes', Nuevo: 'Nuevo', Alertas: 'Alertas', Mas: 'Más' };
-
-// «Nuevo» no tiene pantalla propia: abre el alta de viaje sobre las pestañas
+// «Asignar» no tiene pantalla propia: abre el alta de viaje sobre las pestañas
 const SinPantalla = () => null;
+// Activos: lo que está andando y lo que falta hacer de hoy en adelante
+const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const activo = (v) => EN_CURSO.includes(v.estado) || (!FINALES.includes(v.estado) && new Date(v.fecha_programada) >= hoy0());
 
-function IconoTab({ nombre, focused, color }) {
-  const { colors } = useTheme();
-  const { contadorAlertas } = useEmpresa();
-  if (nombre === 'Nuevo') {
-    return (
-      <View style={[s.nuevo, { backgroundColor: colors.accent }]}>
-        <MaterialCommunityIcons name="plus" size={22} color={colors.onAccent} />
-      </View>
-    );
-  }
-  const n = nombre === 'Alertas' ? contadorAlertas : 0;
-  return (
-    <View>
-      <MaterialCommunityIcons name={ICONOS[nombre]} size={22} color={focused ? colors.accent : color} />
-      {n ? (
-        <View style={[s.badge, { backgroundColor: colors.error, borderColor: colors.surface }]} accessibilityLabel={`${n} alertas nuevas`}>
-          <Text style={[s.badgeTexto, { color: colors.onAccentLarge }]}>{n > 9 ? '9+' : n}</Text>
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-// Pestañas de la empresa: Inicio · Viajes · Nuevo · Alertas · Más (prototipo de
-// la fase 3). Conductores, lugares, viajes repetidos y equipo viven en Más.
-// Sin VER_VIAJES no hay Viajes ni Alertas; sin GESTIONAR_VIAJES no hay «Nuevo».
+// Pestañas de la empresa (diseño de celular dic-2026):
+// Inicio · Viajes · Asignar · En curso · Más. Series, lugares, conductores,
+// equipo y perfil viven en Más; las alertas, en la campanita de Inicio.
+// Sin VER_VIAJES no hay Viajes ni En curso; sin GESTIONAR_VIAJES no hay Asignar.
 function Pestanas() {
-  const { colors } = useTheme();
-  const { puede } = useEmpresa();
+  const { puede, viajes } = useEmpresa();
   const ve = puede('VER_VIAJES');
   const gestiona = puede('GESTIONAR_VIAJES');
+  const marcas = {
+    Viajes: (viajes ?? []).filter(activo).length,
+    EnCurso: (viajes ?? []).some((v) => EN_CURSO.includes(v.estado)),
+  };
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 4 },
-        tabBarActiveTintColor: colors.ink,
-        tabBarInactiveTintColor: colors.ink3,
-        tabBarLabel: ({ focused, color }) => (
-          <Text style={{ fontFamily: focused ? fonts.uiBold : fonts.uiSemiBold, fontSize: 11, color }}>{LABELS[route.name]}</Text>
-        ),
-        tabBarIcon: ({ focused, color }) => <IconoTab nombre={route.name} focused={focused} color={color} />,
-      })}
-    >
+    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <BarraPestanas {...props} marcas={marcas} />}>
       <Tab.Screen name="Inicio" component={InicioScreen} />
       {ve ? <Tab.Screen name="Viajes" component={ViajesScreen} /> : null}
       {gestiona ? <Tab.Screen
-        name="Nuevo"
+        name="Asignar"
         component={SinPantalla}
-        options={{ tabBarAccessibilityLabel: 'Nuevo viaje' }}
         listeners={({ navigation }) => ({
           tabPress: (e) => { e.preventDefault(); navigation.navigate('NuevoViaje'); },
         })}
       /> : null}
-      {ve ? <Tab.Screen name="Alertas" component={AlertasScreen} /> : null}
+      {ve ? <Tab.Screen name="EnCurso" component={EnCursoScreen} /> : null}
       <Tab.Screen name="Mas" component={MasScreen} />
     </Tab.Navigator>
   );
@@ -102,6 +70,7 @@ export default function PymeStack() {
         <Stack.Screen name="Pestanas" component={Pestanas} />
         <Stack.Screen name="NuevoViaje" component={NuevoViajeScreen} />
         <Stack.Screen name="Viaje" component={ViajeScreen} />
+        <Stack.Screen name="Alertas" component={AlertasScreen} />
         <Stack.Screen name="Conductores" component={ConductoresScreen} />
         <Stack.Screen name="Conductor" component={ConductorScreen} />
         <Stack.Screen name="Invitar" component={InvitarScreen} />
@@ -117,9 +86,3 @@ export default function PymeStack() {
     </EmpresaProvider>
   );
 }
-
-const s = StyleSheet.create({
-  nuevo:      { width: 40, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  badge:      { position: 'absolute', top: -6, right: -10, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  badgeTexto: { fontFamily: fonts.uiBold, fontSize: 10.5, lineHeight: 13 },
-});

@@ -63,7 +63,7 @@ export default function RootNavigator() {
       else navRef.navigate('Pestanas', { screen: 'Viajes' });
     } else if (user.rol === 'CLIENTE' && user.organizacion) {
       if (id) navRef.navigate('Viaje', { id });
-      else navRef.navigate('Pestanas', { screen: 'Alertas' });
+      else navRef.navigate('Alertas');
     }
   };
   const abrirRef = useRef(abrirAviso);

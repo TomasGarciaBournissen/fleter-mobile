@@ -2,21 +2,23 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { useThemedStyles } from '../../context/ThemeContext';
+import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { fonts } from '../../theme';
 import { listarConductores, listarLugares, listarMiembros } from '../../services/empresa';
 import { listarSeries } from '../../services/viajesEmpresa';
 import { EN_CURSO } from '../../utils/estados';
-import { Pantalla, Titulo, Lista, Fila, Avatar, Boton, Seccion } from '../../components/ui';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Pantalla, Tarjeta, Grupo, FilaGrupo, iniciales } from '../../components/ui';
+import Isotipo from '../../components/Isotipo';
 import SelectorApariencia from '../../components/SelectorApariencia';
 
-const ESTADOS_ORG = { TRIAL: 'Período de prueba', ACTIVA: 'Cuenta activa', SUSPENDIDA: 'Cuenta suspendida' };
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-// Más: todo lo que no es el día a día. Conductores encabeza la lista
-// (invitar a uno también queda a mano desde Nuevo viaje).
+// Más (diseño de celular dic-2026): tarjeta de perfil y listas agrupadas con
+// lo que no es el día a día. Facturación todavía no existe en la app.
 export default function MasScreen({ navigation }) {
+  const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
   const { user, logout } = useAuth();
   const { idOrg, organizacion, esDueno, puede, sistemaNuevo, viajes } = useEmpresa();
@@ -35,42 +37,65 @@ export default function MasScreen({ navigation }) {
 
   const enRuta = new Set((viajes ?? []).filter((v) => EN_CURSO.includes(v.estado)).map((v) => v.conductor?.id_conductor));
   const { conductores, lugares, series, miembros } = cuentas;
-  const otros = (miembros ?? []).filter((m) => m.id_usuario !== user?.id_usuario).length;
+  const enRutaN = (conductores ?? []).filter((c) => enRuta.has(c.id_conductor)).length;
+
+  const nombreUsuario = [user?.nombre, user?.apellido].filter(Boolean).join(' ');
+  const rol = esDueno ? 'Dueño' : 'Equipo';
 
   return (
-    <Pantalla edges={['top']}>
-      <Titulo style={{ marginTop: 12 }}>Más</Titulo>
-      <View style={s.empresa}>
-        <Avatar nombre={organizacion?.nombre} />
-        <View style={{ flex: 1 }}>
-          <Text style={s.nombre}>{organizacion?.nombre}</Text>
-          <Text style={s.meta}>{ESTADOS_ORG[organizacion?.estado] ?? ''}. {esDueno ? 'Sos el dueño.' : 'Sos parte del equipo.'}</Text>
-        </View>
+    <Pantalla edges={['top']} conPestanas>
+      <View style={s.cabecera}>
+        <Isotipo size={26} />
+        <Text style={s.titulo} accessibilityRole="header">Más</Text>
       </View>
 
-      <Lista style={{ marginTop: 16 }}>
-        {conductoresOk ? <Fila izquierda={<Avatar icono="van-utility" />} titulo="Conductores" chevron onPress={() => navigation.navigate('Conductores')}
-          sub={conductores ? `${plural(conductores.length, 'conductor', 'conductores')}${conductores.some((c) => enRuta.has(c.id_conductor)) ? `, ${conductores.filter((c) => enRuta.has(c.id_conductor)).length} en ruta` : ''}` : ' '} /> : null}
-        {ve ? <Fila izquierda={<Avatar icono="star-outline" />} titulo="Lugares guardados" chevron onPress={() => navigation.navigate('Lugares')}
-          sub={lugares ? plural(lugares.length, 'lugar', 'lugares') : ' '} /> : null}
-        {ve ? <Fila izquierda={<Avatar icono="repeat" />} titulo="Viajes repetidos" chevron onPress={() => navigation.navigate('Series')}
-          sub={series ? (series.length ? plural(series.length, 'activo', 'activos') : 'Ninguno activo') : ' '} /> : null}
-        <Fila izquierda={<Avatar icono="account-multiple-outline" />} titulo="Equipo" chevron onPress={() => navigation.navigate('Equipo')}
-          sub={miembros ? (otros ? `${user?.nombre} y ${plural(otros, 'persona más', 'personas más')}` : 'Solo vos, por ahora') : ' '} />
+      <Tarjeta onPress={() => navigation.navigate('MisDatos')} accessibilityLabel="Ver tu perfil" style={s.perfil}>
+        <View style={s.avatar}><Text style={s.avatarTexto}>{iniciales(nombreUsuario)}</Text></View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.nombre}>{nombreUsuario}</Text>
+          <Text style={s.meta}>{organizacion?.nombre}{organizacion?.nombre ? ' · ' : ''}{rol}</Text>
+          <Text style={s.verPerfil}>Ver tu perfil</Text>
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.chevron} />
+      </Tarjeta>
+
+      <Grupo titulo="Viajes" style={s.grupo}>
+        {ve ? <FilaGrupo icono="repeat" titulo="Series" valor={series ? (series.length ? plural(series.length, 'activa', 'activas') : 'Ninguna') : ''} onPress={() => navigation.navigate('Series')} /> : null}
+        {ve ? <FilaGrupo icono="map-marker-outline" titulo="Lugares guardados" valor={lugares ? String(lugares.length) : ''} onPress={() => navigation.navigate('Lugares')} /> : null}
+      </Grupo>
+
+      <Grupo titulo="Tu empresa" style={s.grupo}>
+        {conductoresOk ? <FilaGrupo icono="account-outline" titulo="Conductores" onPress={() => navigation.navigate('Conductores')}
+          valor={conductores ? `${conductores.length}${enRutaN ? ` · ${enRutaN} en ruta` : ''}` : ''} /> : null}
+        <FilaGrupo icono="account-multiple-outline" titulo="Equipo" valor={miembros ? plural(miembros.length, 'miembro', 'miembros') : ''} onPress={() => navigation.navigate('Equipo')} />
         {/* El backend solo le muestra CUIT, razón social y dirección al dueño */}
-        {esDueno || !sistemaNuevo ? <Fila izquierda={<Avatar icono="office-building-outline" />} titulo="Datos de la empresa" sub="CUIT, razón social, dirección" chevron onPress={() => navigation.navigate('DatosEmpresa')} /> : null}
-        <Fila izquierda={<Avatar nombre={[user?.nombre, user?.apellido].filter(Boolean).join(' ')} />} titulo="Mis datos" sub={user?.email} chevron onPress={() => navigation.navigate('MisDatos')} />
-      </Lista>
+        {esDueno || !sistemaNuevo ? <FilaGrupo icono="office-building-outline" titulo="Datos de la empresa" onPress={() => navigation.navigate('DatosEmpresa')} /> : null}
+      </Grupo>
 
-      <Seccion titulo="Apariencia"><SelectorApariencia /></Seccion>
+      <View style={s.grupo}>
+        <Text style={s.grupoTitulo}>Apariencia</Text>
+        <SelectorApariencia />
+      </View>
 
-      <View style={{ marginTop: 28 }}><Boton titulo="Cerrar sesión" variante="borde" onPress={logout} /></View>
+      <Grupo style={s.grupo}>
+        <FilaGrupo titulo="Cerrar sesión" chevron={false} onPress={logout} />
+      </Grupo>
+
+      <Text style={s.pie}>Fleter · Tu logística, de punta a punta</Text>
     </Pantalla>
   );
 }
 
 const createStyles = (c) => StyleSheet.create({
-  empresa: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
-  nombre:  { fontFamily: fonts.uiBold, fontSize: 14, color: c.ink },
-  meta:    { fontFamily: fonts.ui, fontSize: 12, color: c.ink3, marginTop: 1 },
+  cabecera:    { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, marginBottom: 18 },
+  titulo:      { fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.4, color: c.ink },
+  perfil:      { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16 },
+  avatar:      { width: 52, height: 52, borderRadius: 26, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' },
+  avatarTexto: { fontFamily: fonts.uiExtraBold, fontSize: 17, color: c.onAccent },
+  nombre:      { fontFamily: fonts.uiExtraBold, fontSize: 17, color: c.ink },
+  meta:        { fontFamily: fonts.uiSemiBold, fontSize: 13.5, color: c.ink3, marginTop: 2 },
+  verPerfil:   { fontFamily: fonts.uiExtraBold, fontSize: 13.5, color: c.accentInk, marginTop: 2 },
+  grupo:       { marginTop: 22 },
+  grupoTitulo: { fontFamily: fonts.uiExtraBold, fontSize: 13, color: c.ink3, marginHorizontal: 4, marginBottom: 8 },
+  pie:         { marginTop: 18, textAlign: 'center', fontFamily: fonts.uiSemiBold, fontSize: 12.5, color: c.ink5 },
 });

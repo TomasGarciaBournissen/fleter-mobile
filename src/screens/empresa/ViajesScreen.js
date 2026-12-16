@@ -75,7 +75,7 @@ export default function ViajesScreen({ navigation }) {
   });
 
   return (
-    <Pantalla edges={['top']} refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.accent} />}>
+    <Pantalla edges={['top']} conPestanas refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.accent} />}>
       <Titulo style={{ marginTop: 12 }}>Viajes</Titulo>
       <Filtros opciones={FILTROS} valor={filtro} onCambiar={cambiar} style={{ marginTop: 14 }} />
       {error ? <Nota tipo="error">{error}</Nota> : null}

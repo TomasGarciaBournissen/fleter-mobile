@@ -7,7 +7,8 @@ import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 // Esqueleto de toda pantalla: zona segura, barra de estado del tema,
 // contenido con scroll y un pie fijo para las acciones (zona del pulgar).
 // `onVolver` muestra el botón de volver arriba a la izquierda.
-export default function Pantalla({ children, pie, pieConLinea = false, onVolver, derecha, scroll = true, contenidoStyle, edges = ['top', 'bottom'], refreshControl }) {
+// `conPestanas`: deja lugar abajo para el botón «Asignar», que sobresale de la barra.
+export default function Pantalla({ children, pie, pieConLinea = false, onVolver, derecha, scroll = true, contenidoStyle, edges = ['top', 'bottom'], refreshControl, conPestanas }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const Cuerpo = scroll ? ScrollView : View;
@@ -18,7 +19,7 @@ export default function Pantalla({ children, pie, pieConLinea = false, onVolver,
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Cuerpo
           style={styles.flex}
-          contentContainerStyle={scroll ? [styles.cuerpo, contenidoStyle] : undefined}
+          contentContainerStyle={scroll ? [styles.cuerpo, conPestanas && { paddingBottom: 48 }, contenidoStyle] : undefined}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           refreshControl={scroll ? refreshControl : undefined}

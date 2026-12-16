@@ -14,12 +14,15 @@ const light = {
   surface3:      '#ECE9E1',
   line:          '#E8E4DA',
   lineStrong:    '#D9D3C5',
+  lineSoft:      '#EFE9DD',   // separador entre filas de una lista agrupada
+  chevron:       '#B5AD9E',
 
   // Tinta
   ink:           '#1B1A17',
   ink2:          '#3F3B34',
   ink3:          '#665F50',
   ink4:          '#B8B2A2',   // SOLO deshabilitado, nunca texto informativo
+  ink5:          '#8F877A',   // pestañas inactivas y pie de página
   onInk:         '#FFFFFF',
 
   // Naranja — no se toca. Texto chico sobre naranja va en tinta (onAccent).
@@ -48,6 +51,11 @@ const light = {
   // Sistema
   scrim:         'rgba(27,26,23,0.45)',  // fondo detrás de hojas y modales
   barStyle:      'dark-content',
+  // Sombra de las tarjetas (diseño PyME dic-2026). En oscuro no se ve, así que
+  // ahí la tarjeta se separa del fondo con un borde fino (tarjetaBorde).
+  sombra:        '#1B1A17',
+  sombraOpacidad: 0.07,
+  tarjetaBorde:  'transparent',
 };
 
 const dark = {
@@ -57,11 +65,14 @@ const dark = {
   surface3:      '#2B2822',
   line:          '#2E2A24',
   lineStrong:    '#3B362E',
+  lineSoft:      '#2A2621',
+  chevron:       '#6B655A',
 
   ink:           '#F4F0E7',
   ink2:          '#CBC5B8',
   ink3:          '#9E978A',
   ink4:          '#6B655A',
+  ink5:          '#8A8376',
   onInk:         '#141310',
 
   accent:        '#E85D2A',
@@ -87,6 +98,9 @@ const dark = {
 
   scrim:         'rgba(0,0,0,0.6)',
   barStyle:      'light-content',
+  sombra:        '#000000',
+  sombraOpacidad: 0,
+  tarjetaBorde:  '#2E2A24',
 };
 
 // Alias legacy v1 → tokens v2 (mismos keys en ambas paletas)
@@ -154,6 +168,21 @@ export const radius = {
   sm:  6,
   md:  10,
   lg:  14,
+  tarjeta: 18, // tarjetas y listas agrupadas (diseño PyME dic-2026)
   xl:  24,
   full: 999,
 };
+
+// Tarjeta del diseño PyME dic-2026: blanca, radio 18, sombra suave en claro y
+// borde fino en oscuro. Se usa como estilo: [sombraTarjeta(colors), ...].
+export const sombraTarjeta = (c) => ({
+  backgroundColor: c.surface,
+  borderRadius: radius.tarjeta,
+  borderWidth: 1,
+  borderColor: c.tarjetaBorde,
+  shadowColor: c.sombra,
+  shadowOpacity: c.sombraOpacidad,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: c.sombraOpacidad ? 2 : 0,
+});

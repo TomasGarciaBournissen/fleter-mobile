@@ -1,0 +1,94 @@
+import React, { Children } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTheme, useThemedStyles } from '../../context/ThemeContext';
+import { fonts, sombraTarjeta } from '../../theme';
+
+// Piezas del diseño de celular de la empresa (dic-2026): tarjetas blancas con
+// sombra suave, listas agrupadas tipo «Ajustes» y el selector segmentado.
+
+// Tarjeta: con onPress se achica un poco al tocarla
+export function Tarjeta({ children, onPress, style, accessibilityLabel }) {
+  const s = useThemedStyles(createStyles);
+  if (!onPress) return <View style={[s.tarjeta, style]}>{children}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [s.tarjeta, style, pressed && s.apretado]}>
+      {children}
+    </Pressable>
+  );
+}
+
+// Lista agrupada: título chico arriba y las filas en una tarjeta, separadas
+// por una línea fina
+export function Grupo({ titulo, children, style }) {
+  const s = useThemedStyles(createStyles);
+  const filas = Children.toArray(children).filter(Boolean);
+  if (!filas.length) return null;
+  return (
+    <View style={style}>
+      {titulo ? <Text style={s.grupoTitulo} accessibilityRole="header">{titulo}</Text> : null}
+      <View style={s.tarjeta}>
+        <View style={s.recorte}>
+          {filas.map((f, i) => <View key={f.key ?? i} style={i > 0 && s.separador}>{f}</View>)}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// Fila de una lista agrupada: ícono en un cuadrado naranja suave, título,
+// un valor a la derecha (gris) y el chevron
+export function FilaGrupo({ icono, titulo, sub, valor, onPress, peligro, chevron = true, accessibilityLabel }) {
+  const { colors } = useTheme();
+  const s = useThemedStyles(createStyles);
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [s.fila, pressed && { backgroundColor: colors.surface2 }]}>
+      {icono ? <View style={s.icono}><MaterialCommunityIcons name={icono} size={18} color={colors.accentInk} /></View> : null}
+      <View style={s.textos}>
+        <Text style={[s.titulo, peligro && { color: colors.errorInk }]}>{titulo}</Text>
+        {sub ? <Text style={s.sub}>{sub}</Text> : null}
+      </View>
+      {valor != null && valor !== '' ? <Text style={s.valor}>{valor}</Text> : null}
+      {chevron && onPress ? <MaterialCommunityIcons name="chevron-right" size={22} color={colors.chevron} /> : null}
+    </Pressable>
+  );
+}
+
+// Selector segmentado: la opción elegida en blanco sobre gris claro
+export function SelectorSegmentado({ opciones, valor, onCambiar, style }) {
+  const s = useThemedStyles(createStyles);
+  return (
+    <View style={[s.segmentos, style]} accessibilityRole="tablist">
+      {opciones.map((o) => {
+        const on = o.id === valor;
+        return (
+          <Pressable key={o.id} onPress={() => onCambiar(o.id)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+            style={[s.segmento, on && s.segmentoOn]}>
+            <Text numberOfLines={1} style={[s.segmentoTexto, on && s.segmentoTextoOn]}>{o.titulo}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const createStyles = (c) => StyleSheet.create({
+  tarjeta:        sombraTarjeta(c),
+  apretado:       { transform: [{ scale: 0.98 }] },
+  recorte:        { borderRadius: 17, overflow: 'hidden' },
+  grupoTitulo:    { fontFamily: fonts.uiExtraBold, fontSize: 13, color: c.ink3, marginHorizontal: 4, marginBottom: 8 },
+  separador:      { borderTopWidth: 1, borderTopColor: c.lineSoft },
+  fila:           { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 16, backgroundColor: c.surface },
+  icono:          { width: 34, height: 34, borderRadius: 10, backgroundColor: c.accentSofter, alignItems: 'center', justifyContent: 'center' },
+  textos:         { flex: 1, minWidth: 0 },
+  titulo:         { fontFamily: fonts.uiBold, fontSize: 15, color: c.ink },
+  sub:            { fontFamily: fonts.uiSemiBold, fontSize: 13, color: c.ink3, marginTop: 2 },
+  valor:          { fontFamily: fonts.uiSemiBold, fontSize: 14.5, color: c.ink3 },
+  segmentos:      { flexDirection: 'row', height: 38, padding: 3, borderRadius: 12, backgroundColor: c.surface2 },
+  segmento:       { flex: 1, minWidth: 0, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  segmentoOn:     { backgroundColor: c.surface, shadowColor: c.sombra, shadowOpacity: c.sombraOpacidad ? 0.14 : 0, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: c.sombraOpacidad ? 1 : 0, borderWidth: c.sombraOpacidad ? 0 : 1, borderColor: c.line },
+  segmentoTexto:  { fontFamily: fonts.uiBold, fontSize: 14, color: c.ink3 },
+  segmentoTextoOn:{ fontFamily: fonts.uiExtraBold, color: c.ink },
+});
