@@ -170,6 +170,7 @@ solo cuando está conectado (en `disconnect` vuelve a `null`). Lo consumen `useE
 ### 4.3 Navegación (`src/navigation/`)
 
 **`RootNavigator.js`** — Muestra el `SplashScreen` hasta que termina la animación **y** se resolvió la sesión.
+Con sesión iniciada (empresa o conductor) llama a `pedirUbicacion()`.
 Después, `Stacks()` elige:
 
 | Condición | Stack |
@@ -287,7 +288,13 @@ backend los calcula el servidor.
 
 **`direcciones.js`** — Búsqueda de direcciones con Google Places (API v1, la misma que usaba
 `LocationPickerModal`): `buscarDirecciones(texto)` → sugerencias, `resolverDireccion(sug)` → `{ direccion, lat, lng }`.
-Sin `EXPO_PUBLIC_GOOGLE_PLACES_KEY`, en DEV busca en una lista de ejemplo.
+Sin `EXPO_PUBLIC_GOOGLE_PLACES_KEY`, en DEV busca en una lista de ejemplo. Con la ubicación de la persona (`ubicacion.js`) manda
+`locationBias` (círculo de 50 km) para que salgan primero las direcciones cercanas.
+
+**`ubicacion.js`** — Ubicación de quien usa la app, empresa o conductor (no se manda al backend). `pedirUbicacion()`
+(una vez por sesión; lo llama `RootNavigator` al entrar) pide el permiso de primer plano y toma el GPS; sin permiso,
+una aproximada por la IP con la Geolocation API de Google (`considerIp`, misma key que Places). `useMiUbicacion()`
+→ `{ latitude, longitude, fuente: 'gps' | 'ip' }` o `null`; `ubicacionActual()` para usarla fuera de React.
 
 **`socket.js`** — `conectarSocket()` abre socket.io contra el mismo backend que el REST (`baseURL` de `api.js`) con el token de Firebase
 (`auth: { token: 'Bearer …' }`). Los cortes de red los reintenta socket.io solo; un **rechazo del handshake**
@@ -303,7 +310,8 @@ socket (opcionalmente filtrado, por ejemplo por `id_viaje`), cuando el socket se
 a primer plano. Guarda `recargar` en un `ref` para no re-suscribirse en cada render.
 
 **`useGpsViaje(idViaje, { compartir })`** — Devuelve `{ posicion, permiso, pedirPermiso, posicionActual, compartiendo }`.
-- Consulta el permiso al entrar; `pedirPermiso()` pide primer plano y después «Permitir siempre».
+- Consulta el permiso al entrar; `pedirPermiso()` pide primer plano y después «Permitir siempre». Como el de primer
+  plano ya se pide al entrar a la app, «Permitir siempre» se pide también cuando arranca `compartir`.
 - Sigue la posición en pantalla con `watchPositionAsync` (cada 3 s o 5 m).
 - Con `compartir` en `true` (el viaje está en curso), arranca la tarea de segundo plano y emite
   `conductor:ubicacion` cada 15 s; si la tarea no arranca, emite desde primer plano con un intervalo.
@@ -346,7 +354,7 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 | `HojaInferior` | Hoja desde abajo para elegir o confirmar algo que no se deshace. En iOS sube con el teclado (`KeyboardAvoidingView`) y no pasa del 90 % de la pantalla; el contenido largo lleva su propio `ScrollView`. `alta` la fija en ese 90 % (hojas con un campo: el campo arriba, la lista estirada debajo) y `cerrarConFondo={false}` hace que tocar afuera solo baje el teclado. |
 | `HojaCalendario` | Calendario propio (sin picker nativo) en una hoja inferior: usa `CalendarioMes` con flechas de año, `minimo`. |
 | `CalendarioMes` | Grilla de un mes en línea (semana desde el lunes, días de 44px que crecen con la letra del teléfono, punto en «hoy»). `minimo`/`maximo` apagan días y frenan las flechas, `deshabilitado(d)` apaga días sueltos, `conAnios` suma las flechas dobles. La usan `HojaCalendario` y el paso «¿Cuándo sale?» de `AsignarViajeScreen`. |
-| `RuedaHora` | Rueda propia de hora, compacta (3 renglones a la vista, va al lado de la pregunta): horas 00–23 y minutos en franjas de 15, se gira o se toca. `valor`/`onCambiar` en 'HH:MM'; `libre(h, m)` apaga franjas (tachadas) y la rueda nunca queda en una apagada. Accesible como control ajustable. Exporta `ajustarHora(texto, libre)` (la franja libre más cercana). |
+| `RuedaHora` | Rueda propia de hora, compacta (3 renglones a la vista, va al lado de la pregunta): horas 00–23 y minutos en franjas de 15, se gira o se toca. `valor`/`onCambiar` en 'HH:MM'; `libre(h, m)` apaga franjas (tachadas) y la rueda nunca queda en una apagada. Accesible como control ajustable. Exporta `ajustarHora(texto, libre)` (la franja libre más cercana). | Renglones de 44 px y columnas de 68 px, sin relleno alrededor: toda la caja gira la rueda (antes el dedo erraba y movía la página).
 | `HojaHora` | Hora en franjas de 15 min con grilla propia (sin picker nativo); `desde` apaga las que ya pasaron. Fase 3. Hoy sin uso: el paso «Cuándo» usa `RuedaHora`. |
 | `Agrupado.js` | Diseño de celular de la empresa (dic-2026). `ChipOpcion` (chip de una opción: elegido con borde naranja), `Tarjeta` (blanca, radio 18, sombra suave con `sombraTarjeta`; con `onPress` se achica al tocarla), `Grupo` (lista agrupada tipo Ajustes: título chico gris y filas en una tarjeta), `FilaGrupo` (ícono en cuadrado naranja suave, título, valor gris y chevron), `SelectorSegmentado` (la opción elegida en blanco sobre gris claro), `Interruptor` (prender y apagar, grande) y `Contador` (− valor +, para pisos y bultos). | Fase 5: `FilaGrupo` suma `izquierda`, `derecha`, `acento` y `apagada`; `FilaDato` (etiqueta gris sobre valor, ⓘ que despliega el texto en el lugar, vacío = «A confirmar»); `AvatarIniciales`; `BotonBarra` (pastilla naranja chica para la barra, p. ej. «+ Invitar»).
 | `Listas.js` | Fase 3. `Lista` (caja con filas separadas por línea), `Fila` (izquierda, título, bajada, chevron o acción en texto; sin `onPress` es una vista, así la acción de adentro se puede tocar), `Avatar` (iniciales o ícono, 36×36), `Seccion` (título en Archivo Black 14 + nota), `Vacio` (estado vacío con ícono, título y qué va a aparecer), `Filtros` (opción única: Activos / En curso / Terminados), `iniciales()`. |
@@ -362,7 +370,7 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 | `Recorrido` | Lista de paradas con los marcadores del sistema (origen naranja, parada gris, destino cuadrado). Las hechas en verde con horas reales; la actual resaltada. `partirDireccion()` separa calle y localidad. |
 | `DatosViaje` | Grilla de dato y valor en dos columnas («A confirmar» si falta). `datosBasicos(v)` arma motivo, distancia y tiempo **sin precio**. `textoMotivo(v)` («Sin motivo» en viajes viejos); `textoCondiciones` queda solo para las condiciones de un vehículo. |
 | `TarjetaViaje` | Card de viaje del conductor, compacta (una línea con todo) o completa (recorrido y datos). Nunca muestra precio. |
-| `MapaRecorrido` | Mapa con la ruta planeada (o las paradas unidas), marcadores y la posición del conductor. |
+| `MapaRecorrido` | Mapa con la ruta planeada (o las paradas unidas), marcadores y la posición del conductor. Botones arriba a la derecha (`controles`, apagados en Asignar): **agrandar** (el mismo mapa en pantalla completa, con achicar) y, con `posicion`, **centrar en el conductor** (lo sigue en cada actualización hasta que se toca de nuevo o se mueve el mapa con el dedo; `quien` = «tu posición» del lado del conductor). Sin paradas ni conductor, se centra en `useMiUbicacion()` con el punto azul propio. |
 
 ### 4.9 bis Componentes de la empresa (`src/components/empresa/`)
 
@@ -741,4 +749,5 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 | 16 dic 2026 | Fase 4 del diseño de celular: `AsignarViajeScreen` suma los modos editar (arranca en el resumen, manda solo lo cambiado), copiar y serie (días de la semana o día del mes, tira de 30 días, total); `ViajeScreen` y `SeriesScreen` navegan a `AsignarViaje`; se borra `screens/empresa/NuevoViajeScreen.js` y su ruta. |
 | 16 dic 2026 | Fase 5 del diseño de celular: `PerfilScreen`, `HistorialPermisosScreen` (`historialPermisos`, `GET /permisos/historial`) y `components/empresa/HojaInvitarConductor.js` nuevos; Conductores, Conductor, Invitar, Lugares, Lugar, Equipo, Miembro, Datos de la empresa, Mis datos y Login rehechos; rutas `Perfil` y `HistorialPermisos`; kit: `Pantalla` con `titulo`, `FilaDato`, `AvatarIniciales`, `BotonBarra`, `Boton` `peligroLleno`, token `onError`; `ElegirPermisos` con interruptores. |
 | 16 dic 2026 | `MapViewWrapper.js`: iOS también usa Google Maps (antes Apple Maps). |
+| 16 dic 2026 | `services/ubicacion.js` nuevo (ubicación de empresa o conductor al entrar, GPS o por IP); `MapaRecorrido` con agrandar y centrar en el conductor; `RuedaHora` más grande; `direcciones.js` con `locationBias`; `app.json` con el texto de `locationWhenInUsePermission`. |
 | 16 dic 2026 | Kit: `CalendarioMes` y `RuedaHora` nuevos; `HojaCalendario` usa `CalendarioMes`. `AsignarViajeScreen`: el paso «Cuándo» pasa de tira de 14 días + chips de hora a calendario del mes (hasta 90 días) + rueda de hora con botón «Seguir»; la serie elige la hora con la misma rueda. Letra grande del teléfono: las columnas de hora de `TablaParadas`, `ViajeScreen` (estimado vs. real) y `ViajeTerminadoScreen` crecen con `fontScale`, y chips, pastillas, botones y campos del kit pasan de `height` a `minHeight`. |

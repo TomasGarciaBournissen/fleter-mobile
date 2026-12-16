@@ -124,7 +124,9 @@ function Columna({ valores, indice, onIndice, esLibre, etiqueta, alto }) {
 export default function RuedaHora({ valor, onCambiar, libre = () => true, style }) {
   const s = useThemedStyles(createStyles);
   const { fontScale } = useWindowDimensions();
-  const alto = Math.round(34 * Math.max(1, Math.min(fontScale, 1.5)));
+  // 44 px por renglón: el mínimo cómodo para el dedo (con 34 se erraba y se
+  // terminaba moviendo la página en vez de la rueda)
+  const alto = Math.round(44 * Math.max(1, Math.min(fontScale, 1.5)));
   const [h, m] = deTexto(valor);
   const hi = Math.max(0, HORAS.indexOf(h));
   const mi = Math.max(0, MINUTOS.indexOf(m));
@@ -149,11 +151,13 @@ export default function RuedaHora({ valor, onCambiar, libre = () => true, style 
 }
 
 const createStyles = (c) => StyleSheet.create({
-  rueda:        { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', borderRadius: 12, backgroundColor: c.surface2, paddingHorizontal: 6 },
-  banda:        { position: 'absolute', left: 6, right: 6, borderRadius: 8, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line },
-  columna:      { width: 52, overflow: 'hidden' },
+  // Sin relleno alrededor: toda la caja gira la rueda (los bordes muertos hacían
+  // que el dedo moviera la página)
+  rueda:        { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', borderRadius: 14, backgroundColor: c.surface2 },
+  banda:        { position: 'absolute', left: 4, right: 4, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line },
+  columna:      { width: 68, overflow: 'hidden' },
   renglon:      { alignItems: 'center', justifyContent: 'center' },
-  numero:       { fontFamily: fonts.mono, fontSize: 15, color: c.ink3 },
-  numeroCentro: { fontFamily: fonts.monoMedium, fontSize: 17, color: c.ink },
-  dosPuntos:    { fontFamily: fonts.monoMedium, fontSize: 17, color: c.ink, marginBottom: 2 },
+  numero:       { fontFamily: fonts.mono, fontSize: 17, color: c.ink3 },
+  numeroCentro: { fontFamily: fonts.monoMedium, fontSize: 20, color: c.ink },
+  dosPuntos:    { width: 8, textAlign: 'center', fontFamily: fonts.monoMedium, fontSize: 20, color: c.ink, marginBottom: 2 },
 });

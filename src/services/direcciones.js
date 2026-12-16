@@ -1,4 +1,5 @@
 import { DEV_MODE } from '../config';
+import { ubicacionActual } from './ubicacion';
 
 // Búsqueda de direcciones con Google Places (API nueva, v1), la misma que usaba
 // LocationPickerModal (guardado en legacy/marketplace). Devuelve { direccion, lat, lng } listo para una parada.
@@ -31,7 +32,11 @@ export async function buscarDirecciones(texto) {
   const res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': PLACES_KEY },
-    body: JSON.stringify({ input: texto, includedRegionCodes: ['ar'], languageCode: 'es' }),
+    // Con la ubicación de la persona, primero lo que está cerca (hasta 50 km)
+    body: JSON.stringify({
+      input: texto, includedRegionCodes: ['ar'], languageCode: 'es',
+      ...(ubicacionActual() ? { locationBias: { circle: { center: { latitude: ubicacionActual().latitude, longitude: ubicacionActual().longitude }, radius: 50000 } } } : {}),
+    }),
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error?.message ?? `HTTP ${res.status}`);

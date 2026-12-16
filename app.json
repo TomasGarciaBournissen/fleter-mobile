@@ -48,6 +48,7 @@
       [
         "expo-location",
         {
+          "locationWhenInUsePermission": "Fleter usa tu ubicación para mostrarte en el mapa y sugerirte direcciones cerca tuyo.",
           "locationAlwaysAndWhenInUsePermission": "Fleter necesita tu ubicación para que la empresa vea dónde va el viaje mientras lo hacés.",
           "isIosBackgroundLocationEnabled": true
         }

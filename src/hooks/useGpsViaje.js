@@ -50,6 +50,8 @@ export default function useGpsViaje(idViaje, { compartir }) {
     let intervalo = null;
     const emitir = (lat, lng) => socket.emit('conductor:ubicacion', { id_viaje: idViaje, lat, lng, timestamp: Date.now() });
     setLocationEmitter(emitir);
+    // El de primer plano ya pudo darse al entrar a la app: acá se pide «siempre»
+    Location.requestBackgroundPermissionsAsync().catch(() => {});
     startLocationTracking().catch(() => {
       // Sin tarea en segundo plano: emitir desde primer plano cada 15 s
       intervalo = setInterval(() => {

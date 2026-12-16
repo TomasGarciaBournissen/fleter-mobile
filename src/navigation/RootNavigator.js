@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
+import { pedirUbicacion } from '../services/ubicacion';
 import { useTheme } from '../context/ThemeContext';
 import { fontSize, spacing, radius } from '../theme';
 import SplashScreen from '../screens/auth/SplashScreen';
@@ -69,6 +70,8 @@ export default function RootNavigator() {
   const abrirRef = useRef(abrirAviso);
   abrirRef.current = abrirAviso;
   useEffect(() => escucharToques((d) => abrirRef.current(d)), []);
+  // Empresa o conductor: al entrar se pide la ubicación (para los mapas y el buscador)
+  useEffect(() => { if (user && !altaEnCurso) pedirUbicacion(); }, [user, altaEnCurso]);
   useEffect(() => { if (pendiente.current && user) abrirRef.current(pendiente.current); }, [user, altaEnCurso]);
 
   // Tema de React Navigation derivado de la paleta activa (evita flashes blancos)

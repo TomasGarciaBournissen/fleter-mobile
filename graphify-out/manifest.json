@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "app.json": {
-    "mtime": 1797102279.2293272,
-    "seen": 1797135722.1619122,
-    "ast_hash": "5461636e942c2ea94a92caa473d548b0",
+    "mtime": 1797434687.788643,
+    "seen": 1797435073.516137,
+    "ast_hash": "3b38b69dda6e3d2967a81681fcbe3899",
     "semantic_hash": ""
   },
   "index.js": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "src/navigation/RootNavigator.js": {
-    "mtime": 1797389686.8545814,
-    "seen": 1797389906.9247868,
-    "ast_hash": "88e4a7b5f59b90e09584d694b3bead00",
+    "mtime": 1797434687.787776,
+    "seen": 1797435073.5163097,
+    "ast_hash": "fe76c382ac00246479f71a57b686e2bd",
     "semantic_hash": ""
   },
   "src/screens/auth/LoginScreen.js": {
@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1797429489.8463016,
-    "seen": 1797429547.2769473,
-    "ast_hash": "537c2821777369b64f4b60c5252c0acd",
+    "mtime": 1797435060.724706,
+    "seen": 1797435073.5165443,
+    "ast_hash": "e29b93fa6829a63ab80ee637fa8701ec",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -186,28 +186,28 @@
     "semantic_hash": "cd22ca9f9b6cd26f3982b7f8c2e53137"
   },
   "src/components/ui/Boton.js": {
-    "mtime": 1797394264.1488411,
-    "seen": 1797394625.025099,
-    "ast_hash": "431f42f34edac977e07c8b2bf6be7880",
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.5162668,
+    "ast_hash": "1a5894ff9059101b35998d5dab5c617c",
     "semantic_hash": ""
   },
   "src/components/ui/Campo.js": {
-    "mtime": 1796789365.4712236,
-    "seen": 1796789829.9566178,
-    "ast_hash": "7881ce03af0e9f169b01c10c1d773828",
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.5162704,
+    "ast_hash": "acdf9b5e2923e9eb040252574c53a64a",
     "semantic_hash": ""
   },
   "src/components/ui/CampoCodigo.js": {
-    "mtime": 1795988914.3992596,
-    "seen": 1795989475.297605,
-    "ast_hash": "624d36b8a05e5ee464d89fb38aec1c8e",
-    "semantic_hash": "624d36b8a05e5ee464d89fb38aec1c8e"
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.5162714,
+    "ast_hash": "ebcb8b6307ef74351651f6bf69968cc9",
+    "semantic_hash": ""
   },
   "src/components/ui/HojaCalendario.js": {
-    "mtime": 1795988914.3992596,
-    "seen": 1795989475.2976062,
-    "ast_hash": "e95031b3777344353bac6a9f79f648ff",
-    "semantic_hash": "e95031b3777344353bac6a9f79f648ff"
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.5162723,
+    "ast_hash": "626b857c8e0b2adfb8a2cf520086828d",
+    "semantic_hash": ""
   },
   "src/components/ui/IsotipoAnimado.js": {
     "mtime": 1795988914.3992596,
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/Pantalla.js": {
-    "mtime": 1797393351.5075765,
-    "seen": 1797394625.0251248,
-    "ast_hash": "1880e3f53b33fdaeca572272963d1e26",
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.5162811,
+    "ast_hash": "773a076c7ea8dd52d647e559b8cc5630",
     "semantic_hash": ""
   },
   "src/components/ui/Texto.js": {
@@ -234,15 +234,15 @@
     "semantic_hash": "0b4cdf63600670b78220359174138296"
   },
   "src/components/ui/Varios.js": {
-    "mtime": 1797393369.9218612,
-    "seen": 1797394625.0251315,
-    "ast_hash": "0958d12c7b15125843c772315c10c8a3",
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.5162852,
+    "ast_hash": "c36e633e4df7058c28d57a930fb9c2dd",
     "semantic_hash": ""
   },
   "src/components/ui/index.js": {
-    "mtime": 1797393347.2230678,
-    "seen": 1797394625.0251343,
-    "ast_hash": "fc181ed789653c56a5ba68bc2c65ab74",
+    "mtime": 1797433432.9846969,
+    "seen": 1797435073.5162861,
+    "ast_hash": "f89509e732adc5dec77c2e59ed32fcec",
     "semantic_hash": ""
   },
   "src/config.js": {
@@ -420,10 +420,10 @@
     "semantic_hash": ""
   },
   "src/components/viaje/ChipEstado.js": {
-    "mtime": 1795988914.3992596,
-    "seen": 1795989475.2976158,
-    "ast_hash": "850d19846222d17d899796541f1d2259",
-    "semantic_hash": "850d19846222d17d899796541f1d2259"
+    "mtime": 1797433432.9846969,
+    "seen": 1797435073.5162888,
+    "ast_hash": "47da8d2a848f480a6e630dacc7871465",
+    "semantic_hash": ""
   },
   "src/components/viaje/DatosViaje.js": {
     "mtime": 1795988914.399613,
@@ -432,10 +432,10 @@
     "semantic_hash": ""
   },
   "src/components/viaje/MapaRecorrido.js": {
-    "mtime": 1795988914.399613,
-    "seen": 1795989475.2976193,
-    "ast_hash": "92f360f2c2613410279320da3010e621",
-    "semantic_hash": "92f360f2c2613410279320da3010e621"
+    "mtime": 1797434698.387873,
+    "seen": 1797435073.5162911,
+    "ast_hash": "a1b0723bf79481a9a2a905e3ef3936ce",
+    "semantic_hash": ""
   },
   "src/components/viaje/Recorrido.js": {
     "mtime": 1795988914.399613,
@@ -456,10 +456,10 @@
     "semantic_hash": "c79a59c66c99ea5d8ac1ce3715bfea09"
   },
   "src/hooks/useGpsViaje.js": {
-    "mtime": 1795988914.4001453,
-    "seen": 1795989475.2976308,
-    "ast_hash": "b4f923afee35705cb068ae5871d393cf",
-    "semantic_hash": "b4f923afee35705cb068ae5871d393cf"
+    "mtime": 1797434687.7882195,
+    "seen": 1797435073.5163016,
+    "ast_hash": "24f0fcb5232ad3e1d722910eb23d2a2d",
+    "semantic_hash": ""
   },
   "src/navigation/ConductorStack.js": {
     "mtime": 1795988914.4001453,
@@ -480,10 +480,10 @@
     "semantic_hash": ""
   },
   "src/screens/conductor/HistorialScreen.js": {
-    "mtime": 1795988914.4009724,
-    "seen": 1795989475.2976558,
-    "ast_hash": "2bc2393c9cc50e35c5765b4dfba73f5e",
-    "semantic_hash": "2bc2393c9cc50e35c5765b4dfba73f5e"
+    "mtime": 1797433432.9846969,
+    "seen": 1797435073.5163267,
+    "ast_hash": "0febc959b1b01249f22b3faf65d3052d",
+    "semantic_hash": ""
   },
   "src/screens/conductor/NuevoVehiculoScreen.js": {
     "mtime": 1795988914.4009724,
@@ -504,15 +504,15 @@
     "semantic_hash": "03d1704200be4fac8de0b6b4c9d3221e"
   },
   "src/screens/conductor/ViajeActivoScreen.js": {
-    "mtime": 1795989138.0273864,
-    "seen": 1795989475.2976592,
-    "ast_hash": "095b82ecfad0bda8c78e4c243d9c4b4f",
+    "mtime": 1797434481.0419059,
+    "seen": 1797435073.516331,
+    "ast_hash": "5860ab1cb012f75247f68bf210d2b481",
     "semantic_hash": ""
   },
   "src/screens/conductor/ViajeTerminadoScreen.js": {
-    "mtime": 1795988914.4009724,
-    "seen": 1795989475.2976604,
-    "ast_hash": "17c0f89d52ae3ec2873a1c8c36a4da91",
+    "mtime": 1797433432.9846969,
+    "seen": 1797435073.5163324,
+    "ast_hash": "bf7b864f1d0d8a30be3f15e9b20b06f1",
     "semantic_hash": ""
   },
   "src/screens/conductor/ViajesScreen.js": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1797429479.332028,
-    "seen": 1797429547.2769508,
-    "ast_hash": "e223e782d17145639641d4bb8ac48b65",
+    "mtime": 1797435060.7233543,
+    "seen": 1797435073.516548,
+    "ast_hash": "a03ec4730c6f420ccc0788c266e91b1f",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -1842,21 +1842,21 @@
     "semantic_hash": ""
   },
   "src/components/empresa/HojaParada.js": {
-    "mtime": 1795988914.399051,
-    "seen": 1795989475.2976,
-    "ast_hash": "1e93231f9e9523a912d2355d93e8a6ac",
+    "mtime": 1797433432.976697,
+    "seen": 1797435073.5162585,
+    "ast_hash": "d2e7a5aeb69ff1d64e7d1c01fb6266f1",
     "semantic_hash": ""
   },
   "src/components/empresa/TablaParadas.js": {
-    "mtime": 1795988914.399051,
-    "seen": 1795989475.297601,
-    "ast_hash": "4114e7acca38a5ae74caf48c27b7e507",
+    "mtime": 1797433432.976697,
+    "seen": 1797435073.5162632,
+    "ast_hash": "1d379ea253670f73b9af07a937e2639d",
     "semantic_hash": ""
   },
   "src/components/empresa/TarjetaViajeEmpresa.js": {
-    "mtime": 1795989104.1412845,
-    "seen": 1795989475.297602,
-    "ast_hash": "9512f5623f32318ce7b83ba0e892a80a",
+    "mtime": 1797433432.976697,
+    "seen": 1797435073.5162647,
+    "ast_hash": "8197079c6d03b7cec30a1a02c425d8d9",
     "semantic_hash": ""
   },
   "src/components/ui/HojaHora.js": {
@@ -1866,9 +1866,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/Listas.js": {
-    "mtime": 1795988914.3992596,
-    "seen": 1795989475.29761,
-    "ast_hash": "94b4802e51296cbb0b6cb444cc54680f",
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.516279,
+    "ast_hash": "298249505c785ad3f40eea33d03b4fc6",
     "semantic_hash": ""
   },
   "src/context/EmpresaContext.js": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": ""
   },
   "src/screens/empresa/AlertasScreen.js": {
-    "mtime": 1797389691.093999,
-    "seen": 1797389906.924807,
-    "ast_hash": "88371fb95d87cc5ca49b51a7cae78a11",
+    "mtime": 1797433432.9886968,
+    "seen": 1797435073.5163345,
+    "ast_hash": "64a72272ab904744491eb4d3a23b8ef7",
     "semantic_hash": ""
   },
   "src/screens/empresa/ConductorScreen.js": {
@@ -1962,9 +1962,9 @@
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajeScreen.js": {
-    "mtime": 1797392479.6226301,
-    "seen": 1797393180.8486164,
-    "ast_hash": "770b2ce296d23a973377a4e09ac8752a",
+    "mtime": 1797433432.992365,
+    "seen": 1797435073.5163553,
+    "ast_hash": "39b4acad0c54018ffa2f07dd10ebd8ca",
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajesScreen.js": {
@@ -1974,9 +1974,9 @@
     "semantic_hash": ""
   },
   "src/services/direcciones.js": {
-    "mtime": 1795988914.4021866,
-    "seen": 1795989475.2976897,
-    "ast_hash": "2ba55cb3c523fdf76cf2bdfe60135f46",
+    "mtime": 1797434687.7392101,
+    "seen": 1797435073.5163655,
+    "ast_hash": "b314b60fabd251c8c43ed111f472a0f5",
     "semantic_hash": ""
   },
   "src/services/empresa.js": {
@@ -2454,21 +2454,21 @@
     "semantic_hash": ""
   },
   "src/components/empresa/BarraPestanas.js": {
-    "mtime": 1797389652.6607842,
-    "seen": 1797389906.924746,
-    "ast_hash": "fb9b78fd3dd3a78f99edaa225f884e49",
+    "mtime": 1797433432.9726968,
+    "seen": 1797435073.5162463,
+    "ast_hash": "d991089c649fe41c3867ced652459784",
     "semantic_hash": ""
   },
   "src/components/empresa/Campanita.js": {
-    "mtime": 1797389707.6610262,
-    "seen": 1797389906.9247477,
-    "ast_hash": "289fcefdce173f1ce14d9ff8c72e1c23",
+    "mtime": 1797433432.9726968,
+    "seen": 1797435073.5162475,
+    "ast_hash": "e7721be83f488fea9e72d9a5840400c3",
     "semantic_hash": ""
   },
   "src/components/ui/Agrupado.js": {
-    "mtime": 1797393599.0863485,
-    "seen": 1797394625.0250962,
-    "ast_hash": "948126f0873f9f3ffab1a11278ef8e19",
+    "mtime": 1797433432.976697,
+    "seen": 1797435073.5162656,
+    "ast_hash": "c7692ff2bfca8a02cec24799367cc202",
     "semantic_hash": ""
   },
   "src/screens/empresa/EnCursoScreen.js": {
@@ -2502,15 +2502,15 @@
     "semantic_hash": ""
   },
   "src/components/empresa/HojaAccesoParada.js": {
-    "mtime": 1797391669.831016,
-    "seen": 1797392218.4932008,
-    "ast_hash": "dbe8553c2e158543b116995c08a3d33e",
+    "mtime": 1797433432.9726968,
+    "seen": 1797435073.5162525,
+    "ast_hash": "a978f8c0e92e7fb7aab8c9f25835c0ac",
     "semantic_hash": ""
   },
   "src/screens/empresa/AsignarViajeScreen.js": {
-    "mtime": 1797393164.0411394,
-    "seen": 1797393180.8485975,
-    "ast_hash": "2e54bb7b46beffe4c88f70dc2c81b10c",
+    "mtime": 1797434481.0412865,
+    "seen": 1797435073.5163362,
+    "ast_hash": "f4d397b3918007bb5e43a734033e50a3",
     "semantic_hash": ""
   },
   "src/components/empresa/HojaInvitarConductor.js": {
@@ -2529,6 +2529,24 @@
     "mtime": 1797393728.1790895,
     "seen": 1797394625.0252938,
     "ast_hash": "db36e8e2278bcba1b33134d12616a553",
+    "semantic_hash": ""
+  },
+  "src/components/ui/CalendarioMes.js": {
+    "mtime": 1797433432.980697,
+    "seen": 1797435073.5162683,
+    "ast_hash": "3a5ab73313cda8d4f6ffcc79dd8beaa3",
+    "semantic_hash": ""
+  },
+  "src/components/ui/RuedaHora.js": {
+    "mtime": 1797434324.1911907,
+    "seen": 1797435073.5162823,
+    "ast_hash": "9ace991aa5bd7f52a776755226b4504b",
+    "semantic_hash": ""
+  },
+  "src/services/ubicacion.js": {
+    "mtime": 1797434680.9050882,
+    "seen": 1797435073.516377,
+    "ast_hash": "f71b2890d7a68a13ccf8cf2813f9b96b",
     "semantic_hash": ""
   },
   "package-lock.json": {

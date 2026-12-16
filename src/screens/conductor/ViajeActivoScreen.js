@@ -184,7 +184,7 @@ export default function ViajeActivoScreen({ navigation, route }) {
           </>
         }
       >
-        <MapaRecorrido paradas={[origen]} posicion={gps.posicion} />
+        <MapaRecorrido paradas={[origen]} posicion={gps.posicion} quien="tu posición" />
         <Text style={[s.eyebrow, { color: colors.infoInk }]}>
           Confirmado{v.vehiculo ? ` con la ${v.vehiculo.modelo}` : ''}
         </Text>
@@ -273,7 +273,7 @@ export default function ViajeActivoScreen({ navigation, route }) {
       }
     >
       {compartiendo}
-      <MapaRecorrido paradas={paradas} rutaPlaneada={vivo.ruta ?? v.ruta_planeada} posicion={gps.posicion} alto={280} style={{ marginTop: 8 }} />
+      <MapaRecorrido paradas={paradas} rutaPlaneada={vivo.ruta ?? v.ruta_planeada} posicion={gps.posicion} quien="tu posición" alto={280} style={{ marginTop: 8 }} />
       <View style={[s.fila, { marginTop: 14 }]}>
         <ChipEstado estado={v.estado} />
         <Text style={s.metaFuerte}>Próxima parada, {n} de {total}</Text>

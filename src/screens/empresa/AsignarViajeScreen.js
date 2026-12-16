@@ -373,6 +373,7 @@ export default function AsignarViajeScreen({ navigation, route }) {
           rutaPlaneada={null}
           alto={undefined}
           style={s.mapaRelleno}
+          controles={false}
         />
         <View style={[s.arriba, { top: insets.top + 10 }]}>
           <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={editar ? 'Salir sin guardar' : 'Salir sin asignar'} hitSlop={6}
