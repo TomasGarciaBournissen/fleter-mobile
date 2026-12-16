@@ -173,3 +173,16 @@ export async function marcarAlertasVistas(idOrg, { ids, todas } = {}) {
   const { data } = await api.patch(`${org(idOrg)}/alertas/vistas`, body);
   return data;
 }
+
+// Métricas agregadas de la empresa (permiso ANALYTICS). API.md → «GET
+// /api/organizaciones/:id/analytics». desde/hasta 'AAAA-MM-DD' (sin desde =
+// «Todo»); agrupar 'dia' | 'semana' | 'mes'.
+export async function obtenerAnalytics(idOrg, { desde, hasta, agrupar } = {}) {
+  if (DEV_MODE) return mock.analytics({ desde, hasta, agrupar });
+  const params = {};
+  if (desde) params.desde = desde;
+  if (hasta) params.hasta = hasta;
+  if (agrupar) params.agrupar = agrupar;
+  const { data } = await api.get(`${org(idOrg)}/analytics`, { params });
+  return data;
+}

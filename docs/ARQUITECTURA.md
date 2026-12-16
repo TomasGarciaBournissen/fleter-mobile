@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Se actualiza en el mismo commit que cualquier cambio de código que agregue, borre o
 > cambie la responsabilidad de un archivo, un endpoint, un evento o un flujo (regla en `CLAUDE.md`).
-> Última actualización: 16 dic 2026 · diseño de celular de la empresa, fase 1 (barra de abajo, En curso, Más agrupado, campanita) · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
+> Última actualización: 16 dic 2026 · diseño de celular de la empresa, fases 1 y 2 (barra de abajo, En curso, Más agrupado, campanita, Inicio con estadísticas) · rama `staging` · fases 0, 1, 2 y 3 programadas; de la 4, lo que no depende del backend. Precio v2 del backend (`c480164`) probado contra staging. Marketplace guardado en `legacy/`, `DEV_MODE` apagado por defecto y sesión guardada en el llavero. Dueño y permisos de la empresa (backend develop) con compatibilidad para el backend sin permisos.
 >
 > Otros documentos: `PROGRESO.md` (estado y commits), `ISSUES.md` (problemas abiertos con el backend),
 > `docs/FLUJOS_MOBILE.md` (resumen para el review), `UXUI.md` (sistema de diseño), `API.md` del backend
@@ -267,7 +267,7 @@ mismo recorrido, hora, motivo e indicaciones (un viaje anterior al 20-10-2026 si
 `vivoDeEjemplo(viaje)`: en DEV, posición, llegada y desvío de ejemplo para el seguimiento (con backend llegan solo
 por socket).
 
-**`empresa.js`** — La organización y su gente: `obtenerOrganizacion` / `editarOrganizacion` (solo responsable;
+**`empresa.js`** — La organización y su gente: `obtenerAnalytics(idOrg, { desde, hasta, agrupar })` (`GET /api/organizaciones/:id/analytics`, permiso ANALYTICS; sin `desde` = «Todo»), `obtenerOrganizacion` / `editarOrganizacion` (solo responsable;
 razón social y dirección vacías van como `null`), `listarMiembros`, `cambiarPermisos` y `transferirEmpresa` (solo
 el dueño), `cambiarRol` (solo para un backend sin permisos: en develop ya no existe), `eliminarMiembro`,
 `salirDeEmpresa`, `crearInvitacion(idOrg, 'CHOFER' | 'MIEMBRO', permisos?)` (el `codigo` viene **solo** en esa
@@ -345,7 +345,7 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 | `HojaInferior` | Hoja desde abajo para elegir o confirmar algo que no se deshace. En iOS sube con el teclado (`KeyboardAvoidingView`) y no pasa del 90 % de la pantalla; el contenido largo lleva su propio `ScrollView`. `alta` la fija en ese 90 % (hojas con un campo: el campo arriba, la lista estirada debajo) y `cerrarConFondo={false}` hace que tocar afuera solo baje el teclado. |
 | `HojaCalendario` | Calendario propio (sin picker nativo), semana desde el lunes, `minimo`. |
 | `HojaHora` | Hora en franjas de 15 min con grilla propia (sin picker nativo); `desde` apaga las que ya pasaron. Fase 3. |
-| `Agrupado.js` | Diseño de celular de la empresa (dic-2026). `Tarjeta` (blanca, radio 18, sombra suave con `sombraTarjeta`; con `onPress` se achica al tocarla), `Grupo` (lista agrupada tipo Ajustes: título chico gris y filas en una tarjeta), `FilaGrupo` (ícono en cuadrado naranja suave, título, valor gris y chevron), `SelectorSegmentado` (la opción elegida en blanco sobre gris claro). |
+| `Agrupado.js` | Diseño de celular de la empresa (dic-2026). `ChipOpcion` (chip de una opción: elegido con borde naranja), `Tarjeta` (blanca, radio 18, sombra suave con `sombraTarjeta`; con `onPress` se achica al tocarla), `Grupo` (lista agrupada tipo Ajustes: título chico gris y filas en una tarjeta), `FilaGrupo` (ícono en cuadrado naranja suave, título, valor gris y chevron), `SelectorSegmentado` (la opción elegida en blanco sobre gris claro). |
 | `Listas.js` | Fase 3. `Lista` (caja con filas separadas por línea), `Fila` (izquierda, título, bajada, chevron o acción en texto; sin `onPress` es una vista, así la acción de adentro se puede tocar), `Avatar` (iniciales o ícono, 36×36), `Seccion` (título en Archivo Black 14 + nota), `Vacio` (estado vacío con ícono, título y qué va a aparecer), `Filtros` (opción única: Activos / En curso / Terminados), `iniciales()`. |
 | `IsotipoAnimado` | El isotipo se estiba caja por caja; respeta «reducir movimiento». Splash y cierres. |
 | `Texto.js` | `Titulo`, `Bajada`, `Meta`, `Etiqueta`, `Eslogan`, `Enlace`. |
@@ -366,6 +366,9 @@ Todo se importa desde `components/ui` (`index.js`). Usarlos antes de crear estil
 | Componente | Para qué |
 |---|---|
 | `BarraPestanas` | Barra de abajo de la empresa: cinco pestañas con «Asignar» redondo en el medio, número de viajes activos en Viajes y punto en En curso. Respeta la zona segura de abajo. |
+| `PanelAnalytics` | Inicio con estadísticas: período (flechas + `SelectorSegmentado` Hoy/Semana/Mes/Año/Todo, fechas de `utils/periodos.js`), pide `obtenerAnalytics` del período y de los mismos días del anterior, tarjeta de lo gastado, seis números con comparación, gráfico con `ChipOpcion` y viajes destacados (abren el viaje si hay `VER_VIAJES`). «Pedidos y terminados» del mes se pide aparte con `agrupar=semana`. |
+| `GraficoInicio` | Los cuatro gráficos con `react-native-svg`: barras con punteada del período anterior, barras dobles, barras de cómo terminaron y líneas acumuladas. Tocar una barra muestra su valor. |
+| `ResumenDelDia` | Lo que era el Inicio antes de dic-2026 (números de hoy, en curso con tabla de paradas, próximos y terminados de hoy), para quien no tiene ANALYTICS. |
 | `Campanita` | Botón de alertas de Inicio con el número de no vistas (`contadorAlertas`). |
 | `TarjetaViajeEmpresa` | Card de viaje de la empresa con los **9 datos y el precio** (`pesos()`, el real si terminó): estado, ID, cuándo, conductor y vehículo, marca del viaje repetido si es de una serie, y una línea con origen → destino, paradas, condiciones, distancia, tiempo y motivo si terminó sin hacerse. `conTabla` cambia la línea por la `TablaParadas` (viaje en curso del Inicio). Exporta `nombreConductor`, `textoParadas`, `resumenViaje`. |
 | `TablaParadas` | Tabla Parada / Estim. / Real del viaje en curso: hechas en verde, la próxima resaltada con la llegada estimada del socket (`eta`), llegada tarde en ámbar según `diferencia_min` del backend. Exporta `tituloParada(p)` (la empresa ve el **nombre del lugar guardado**; el conductor nunca), `paradaActual(v)`, `MIN_DEMORA` (5) y `MIN_TARDE` (10). |
@@ -430,7 +433,7 @@ Todas en claro (default de la empresa) y oscuro, con tokens. La empresa **sí** 
 
 | Pantalla | Qué hace | Llama a | Escucha |
 |---|---|---|---|
-| `InicioScreen` | El día de un vistazo: nombre de la empresa, «Hoy, jue 29 oct», tres números (viajes hoy, en curso, estimado del día = suma de los `precio_estimado` que ya dio el backend), «En curso» con la tabla de paradas estimado/real y la llegada estimada, «Próximos de hoy», «Terminados hoy», estado vacío con «Cargar un viaje». Arriba: «Hola, nombre», la campanita de alertas (abre `Alertas`) y el avatar (abre `MisDatos`). | `EmpresaContext.viajes` | `eta:actualizar` + los de `EmpresaContext` |
+| `InicioScreen` | Arriba: saludo que rota («Buen día, Ana», «Qué bueno verte, …»), nombre de la empresa, campanita de alertas (abre `Alertas`) y avatar (abre `MisDatos`); el cartel de la suscripción. Con `ANALYTICS`, `PanelAnalytics`; sin él, `ResumenDelDia`. Deslizar para abajo recarga las dos cosas. | `obtenerAnalytics`, `EmpresaContext.viajes` | `eta:actualizar` (en `ResumenDelDia`) |
 | `EnCursoScreen` | Pestaña «En curso»: los viajes andando con la tabla de paradas estimado/real y la llegada estimada; estado vacío. | `EmpresaContext.viajes` | `eta:actualizar` |
 | `AlertasScreen` | Pantalla del stack (se abre desde la campanita). «Para resolver» con la acción a un toque: rechazado → **Asignar a otro** (hoja de conductores) / Ver viaje; por vencer → **Llamar** / Reasignar; cierre habilitado → **Finalizar el viaje**. «Hoy» con lo que avisó el socket y un punto en lo no visto (se marca visto al salir de la pestaña). Estado vacío «Todo en orden». | `asignarRechazadoA`, `reasignarViaje`, `finalizarViaje`, `listarConductores` | vía `EmpresaContext` |
 | `ViajesScreen` | Viajes agrupados por día («Hoy, jue 29 oct · 4 viajes») con filtros Activos / En curso / Terminados (`grupo` del backend). Los de una serie llevan su marca («Diario», «L, M y V»). Tirar para abajo recarga. | `listarViajes`, `listarSeries` | asignado, serie, editado, confirmado, rechazado, iniciado, estado_cambiado, finalizado, cancelado, vencido |
@@ -725,3 +728,4 @@ Piezas nuevas que sostienen la fase 3: `context/EmpresaContext.js`, `navigation/
 | 12 dic 2026 | `google-services.json` y `GoogleService-Info.plist` de `fleter-prod` en la raíz y en `app.json`; `scheme` `fleter` + `ar.com.fleter`; IDs de OAuth de Google en EAS. |
 | 13 dic 2026 | Alta con email: la app crea el usuario de Firebase y registra en el backend con ese token (sin email ni contraseña en el body), y entra directo. `altaConEmail` en `services/auth.js`, `refrescarUsuario` registra el push, `loginEmail`/`loginGoogle` cierran una sesión de alta a medias antes de entrar. «Completá tu registro» en `TipoCuenta` con `registroToken`. |
 | 16 dic 2026 | Diseño de celular de la empresa, fase 1: `components/empresa/BarraPestanas.js` y `Campanita.js`, `components/ui/Agrupado.js` (`Tarjeta`, `Grupo`, `FilaGrupo`, `SelectorSegmentado`), `screens/empresa/EnCursoScreen.js`. Pestañas Inicio · Viajes · Asignar · En curso · Más; Alertas pasa al stack. `theme.js`: `sombraTarjeta`, `radius.tarjeta`, `lineSoft`, `chevron`, `ink5`. `Pantalla` acepta `conPestanas`. |
+| 16 dic 2026 | Fase 2 del diseño de celular: `services/empresa.js` → `obtenerAnalytics` (`GET /api/organizaciones/:id/analytics`, con datos de ejemplo en `mockEmpresa.js`), `utils/periodos.js`, `components/empresa/PanelAnalytics.js`, `GraficoInicio.js` y `ResumenDelDia.js`, `ChipOpcion` en el kit. `InicioScreen` se reescribe. |

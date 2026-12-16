@@ -8,7 +8,7 @@ export const PERMISOS = [
   { id: 'VER_VIAJES',       titulo: 'Ver viajes',          descripcion: 'Los viajes, los viajes repetidos y los lugares guardados.', icono: 'eye-outline' },
   { id: 'GESTIONAR_VIAJES', titulo: 'Cargar y cambiar viajes', descripcion: 'Cargar, editar, reasignar y cancelar. Incluye verlos.', icono: 'pencil-outline' },
   { id: 'CHOFERES',         titulo: 'Conductores',         descripcion: 'Ver los conductores, invitarlos y desvincularlos.', icono: 'van-utility' },
-  { id: 'ANALYTICS',        titulo: 'Estadísticas',        descripcion: 'Cuánto se gastó, puntualidad y cancelaciones (en la web).', icono: 'chart-line' },
+  { id: 'ANALYTICS',        titulo: 'Estadísticas',        descripcion: 'Cuánto se gastó, puntualidad y cancelaciones (en el Inicio).', icono: 'chart-line' },
 ];
 export const TODOS_LOS_PERMISOS = PERMISOS.map((p) => p.id);
 export const PERMISOS_POR_DEFECTO = ['VER_VIAJES', 'ANALYTICS'];

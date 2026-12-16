@@ -74,7 +74,25 @@ export function SelectorSegmentado({ opciones, valor, onCambiar, style }) {
   );
 }
 
+// Chip de una opción (diseño dic-2026): elegido con borde naranja y fondo
+// naranja suave; deshabilitado en gris
+export function ChipOpcion({ titulo, activo, deshabilitado, onPress, style }) {
+  const s = useThemedStyles(createStyles);
+  return (
+    <Pressable onPress={onPress} disabled={deshabilitado} accessibilityRole="radio" accessibilityState={{ selected: !!activo, disabled: !!deshabilitado }}
+      style={({ pressed }) => [s.chip, activo && s.chipOn, deshabilitado && s.chipOff, pressed && s.apretado, style]}>
+      <Text style={[s.chipTexto, activo && s.chipTextoOn, deshabilitado && s.chipTextoOff]}>{titulo}</Text>
+    </Pressable>
+  );
+}
+
 const createStyles = (c) => StyleSheet.create({
+  chip:           { height: 38, paddingHorizontal: 15, borderRadius: 19, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
+  chipOn:         { borderColor: c.accent, backgroundColor: c.accentSofter },
+  chipOff:        { borderColor: c.lineSoft, backgroundColor: c.surface2 },
+  chipTexto:      { fontFamily: fonts.uiBold, fontSize: 14, color: c.ink },
+  chipTextoOn:    { color: c.accentInk },
+  chipTextoOff:   { color: c.ink4 },
   tarjeta:        sombraTarjeta(c),
   apretado:       { transform: [{ scale: 0.98 }] },
   recorte:        { borderRadius: 17, overflow: 'hidden' },

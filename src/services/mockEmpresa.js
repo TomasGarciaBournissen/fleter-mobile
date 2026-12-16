@@ -294,7 +294,70 @@ const buscar = (id) => {
 };
 const conRuta = (v) => ({ ...v, ruta_planeada: null });
 
+
+// Analytics de ejemplo: números estables por día (mismo día → mismos números),
+// con el formato de GET /analytics. Inventados: los reales los arma el backend.
+const ARS = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const isoDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const semilla = (d) => { const x = Math.sin(d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) * 10000; return x - Math.floor(x); };
+const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function analyticsDeEjemplo({ desde, hasta, agrupar }) {
+  const fin = hasta ? ARS(hasta) : new Date();
+  const ini = desde ? ARS(desde) : new Date(2026, 6, 1);
+  const dias = [];
+  for (let d = new Date(ini); d <= fin; d.setDate(d.getDate() + 1)) {
+    const r = semilla(d);
+    const domingo = d.getDay() === 0;
+    const solicitados = domingo ? 0 : 2 + Math.floor(r * 5);
+    const finalizados = domingo ? 0 : Math.min(solicitados, Math.floor(r * 3) + (r > 0.3 ? 1 : 0));
+    dias.push({ fecha: new Date(d), solicitados, finalizados, gasto: finalizados ? Math.round((60000 + r * 120000) * finalizados / 500) * 500 : 0 });
+  }
+  const largo = dias.length;
+  const modo = agrupar || (largo <= 14 ? 'dia' : largo <= 92 ? 'semana' : 'mes');
+  const grupos = [];
+  dias.forEach((x, i) => {
+    const k = modo === 'dia' ? i : modo === 'semana' ? Math.floor(i / 7) : `${x.fecha.getFullYear()}-${x.fecha.getMonth()}`;
+    let g = grupos.find((y) => y.k === k);
+    if (!g) { g = { k, desde: isoDia(x.fecha), hasta: isoDia(x.fecha), solicitados: 0, finalizados: 0, gasto: 0 }; grupos.push(g); }
+    g.hasta = isoDia(x.fecha); g.solicitados += x.solicitados; g.finalizados += x.finalizados; g.gasto += x.gasto;
+  });
+  const dm = (iso) => { const d = ARS(iso); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const evolucion = grupos.map(({ k, ...g }) => ({
+    ...g,
+    etiqueta: modo === 'dia' ? dm(g.desde) : modo === 'semana' ? `${dm(g.desde)}–${dm(g.hasta)}` : `${MES_CORTO[ARS(g.desde).getMonth()]} ${ARS(g.desde).getFullYear()}`,
+  }));
+  const sum = (k) => dias.reduce((t, x) => t + x[k], 0);
+  const solicitados = sum('solicitados');
+  const finalizados = sum('finalizados');
+  const total = sum('gasto');
+  const cancelados = Math.round(solicitados * 0.11);
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const pend = dias.filter((x) => x.fecha >= hoy).reduce((t, x) => t + x.solicitados, 0) + Math.max(0, Math.round((solicitados - finalizados - cancelados) * 0.4));
+  const iniciados = finalizados + 1;
+  const aTiempo = Math.round(iniciados * 0.78);
+  const conGasto = dias.filter((x) => x.gasto);
+  const caro = conGasto.reduce((a, x) => (!a || x.gasto / x.finalizados > a.gasto / a.finalizados ? x : a), null);
+  const barato = conGasto.reduce((a, x) => (!a || x.gasto / x.finalizados < a.gasto / a.finalizados ? x : a), null);
+  const destacado = (x, origen, destino) => (x ? { monto: Math.round(x.gasto / x.finalizados / 500) * 500, fecha: x.fecha.toISOString(), zona: 'CABA', id_viaje: 2401, origen, destino } : null);
+  return {
+    id_organizacion: ORG.id_organizacion,
+    rango: { desde: isoDia(ini), hasta: isoDia(fin), todo: !desde, agrupar: modo, dias: largo },
+    total_gastado: total,
+    costo_promedio: finalizados ? Math.round(total / finalizados) : null,
+    solicitados, finalizados, cancelados,
+    tasa_cancelacion: solicitados ? Number((cancelados / solicitados).toFixed(3)) : null,
+    puntualidad: { iniciados, A_TIEMPO: aTiempo, TARDE: Math.max(0, iniciados - aTiempo - 1), MUY_TARDE: 1, SIN_DATO: 0 },
+    por_estado: { ASIGNADO: Math.round(pend * 0.5), CONFIRMADO: pend - Math.round(pend * 0.5) - 1, CARGANDO: 0, EN_RUTA: 1, DESCARGANDO: 0, FINALIZADO: finalizados, CANCELADO: cancelados, RECHAZADO: 0, VENCIDO: 0 },
+    duracion_promedio_min: finalizados ? 105 + Math.round(semilla(fin) * 30) : null,
+    evolucion,
+    flete_mas_caro: destacado(caro, 'Depósito Pilar', 'Parque Industrial Pilar'),
+    flete_mas_barato: destacado(barato, 'Av. Corrientes 1234', 'Av. Warnes 1840'),
+    periodo_anterior: null,
+  };
+}
+
 export const mock = {
+  analytics: (q) => analyticsDeEjemplo(q),
   // Organización y personas
   organizacion: () => copia(ORG),
   editarOrganizacion(body) { Object.assign(ORG, body, { actualizado_en: ahoraIso() }); return copia(ORG); },

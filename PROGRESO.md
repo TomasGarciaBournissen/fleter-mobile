@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-16  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 127
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 128
 
 ---
 
@@ -121,7 +121,8 @@
 | `4b7a5df` | 12 Dic 2026 | Push y Google — `google-services.json` y `GoogleService-Info.plist` de `fleter-prod` (sin el de Android no hay token de push), `scheme` `ar.com.fleter` para la vuelta del login con Google, IDs de OAuth (web, Android con la clave de Play, iOS) en EAS `production`. Credencial FCM V1 de `fleter-prod` subida a Expo. |
 | `dbe52d2` | 13 Dic 2026 | Registro — después de crear la cuenta se entra directo a la app. Con email: la app crea el usuario de Firebase (`createUserWithEmailAndPassword`) y llama a `registro-cliente`/`registro-conductor` con ese token, sin email ni contraseña; el 409 de DNI se reintenta con el mismo usuario; `auth/email-already-in-use` → «Ya tenés una cuenta con este mail: iniciá sesión». «Completá tu registro» si quedó a medias. Contrato probado en staging (cliente 201, conductor 201, DNI 409 y reintento 201). La sesión ya persistía en el llavero (`persistenciaSesion.js`). |
 | `49bd304` | 14 Dic 2026 | Build 5 (versionCode 5, `87cafd15`) para Play: registro que entra directo, push con `google-services.json`, login con Google de `fleter-prod`. Pendiente: prueba completa en prod con dos celulares. |
-| _(este)_ | 16 Dic 2026 | Diseño de celular de la empresa, fase 1 — barra de abajo propia (`BarraPestanas`: Inicio · Viajes con cuántos activos · Asignar redondo naranja · En curso con punto · Más), pantalla nueva `EnCursoScreen`, Más con tarjeta de perfil y listas agrupadas, campanita de alertas en Inicio (Alertas pasa a ser pantalla del stack), kit `Tarjeta`/`Grupo`/`FilaGrupo`/`SelectorSegmentado` y tokens `sombraTarjeta`, `radius.tarjeta`, `lineSoft`, `chevron`, `ink5`. CLAUDE.md y UXUI.md: excepción de sombra y radio 18 para las pantallas de empresa rediseñadas. Verificado en claro y oscuro a 390 px. |
+| `729f63f` | 16 Dic 2026 | Diseño de celular de la empresa, fase 1 — barra de abajo propia (`BarraPestanas`: Inicio · Viajes con cuántos activos · Asignar redondo naranja · En curso con punto · Más), pantalla nueva `EnCursoScreen`, Más con tarjeta de perfil y listas agrupadas, campanita de alertas en Inicio (Alertas pasa a ser pantalla del stack), kit `Tarjeta`/`Grupo`/`FilaGrupo`/`SelectorSegmentado` y tokens `sombraTarjeta`, `radius.tarjeta`, `lineSoft`, `chevron`, `ink5`. CLAUDE.md y UXUI.md: excepción de sombra y radio 18 para las pantallas de empresa rediseñadas. Verificado en claro y oscuro a 390 px. |
+| _(este)_ | 16 Dic 2026 | Diseño de celular de la empresa, fase 2 — Inicio con estadísticas (`GET /organizaciones/:id/analytics`, permiso ANALYTICS): saludo que rota, período con flechas y Hoy/Semana/Mes/Año/Todo, lo gastado con la comparación contra los mismos días del período anterior (segundo pedido), seis números con su comparación (verde si mejora, rojo si empeora), gráfico con cuatro vistas (gasto por día con la punteada del período anterior, pedidos y terminados por semana, lo hecho y lo que faltó, avance acumulado) y viajes destacados. Sin ANALYTICS queda el resumen del día (`ResumenDelDia`). Contrato probado en staging (empresa demo, 6 rangos, todos 200). |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
@@ -166,7 +167,7 @@ Viaje interno (API.md de develop, Pasos 2 a 4). Oscuro por default, verificado e
 Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5). Claro por default, verificado en claro y oscuro con capturas (Expo web 390×844, modo desarrollo con datos de ejemplo en `services/mockEmpresa.js`). La empresa sí ve precios.
 | Pantalla | Estado | Notas |
 |----------|--------|-------|
-| `InicioScreen` | ✅ | Saludo, campanita de alertas con las no vistas y avatar al perfil (dic-2026); números del día (viajes, en curso, estimado), «En curso» con tabla de paradas estimado/real y llegada de `eta:actualizar`, próximos y terminados de hoy, estado vacío |
+| `InicioScreen` | ✅ | Diseño dic-2026: saludo, campanita y avatar; con ANALYTICS, estadísticas del período (`PanelAnalytics` + `GraficoInicio`); sin ANALYTICS, el resumen del día (`ResumenDelDia`): números del día (viajes, en curso, estimado), «En curso» con tabla de paradas estimado/real y llegada de `eta:actualizar`, próximos y terminados de hoy, estado vacío |
 | `AlertasScreen` | ✅ | Pantalla del stack que se abre desde la campanita de Inicio (ya no es pestaña). «Para resolver» (rechazado → asignar a otro; por vencer → llamar / reasignar; cierre habilitado → finalizar) y «Hoy» (desvíos, salidas tarde, entregas, confirmaciones) con punto de no visto; contador en la pestaña. Sin historial en el backend (ISSUES.md #4) |
 | `ViajesScreen` | ✅ | Por día, filtros Activos / En curso / Terminados, marca de la serie |
 | `NuevoViajeScreen` | ✅ | 4 pasos (recorrido con lugares guardados y Places, cuándo + repetición, motivo e indicaciones obligatorios, conductor con vehículo) + revisión con precio, rango y horas de `estimar-precio` (precio v2). Crea viaje o serie. También edita (`params.editar`) y copia (`params.copiar`) |
@@ -344,7 +345,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 ### Diseño de celular de la empresa (dic-2026, en curso)
 Paquete «Fleter · pantallas nuevas de la PyME» (carpetas `celular/`). Decisiones del dueño: estilo del diseño nuevo (sombra suave, radio 18), «empresa»/«conductor» en el texto, alertas en una campanita de Inicio.
 - [x] Fase 1: barra de abajo, Más, En curso, campanita, kit base
-- [ ] Fase 2: Inicio con analytics (`GET /organizaciones/:id/analytics`)
+- [x] Fase 2: Inicio con analytics (`GET /organizaciones/:id/analytics`)
 - [ ] Fase 3: Asignar un viaje (mapa arriba y hoja por pasos; precio por tipo de vehículo)
 - [ ] Fase 4: Editar viaje (arranca en el resumen) y programar serie
 - [ ] Fase 5: Conductores, Lugares, Equipo, Perfil, Acceso
