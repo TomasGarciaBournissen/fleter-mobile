@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import * as Location from 'expo-location';
 import { useSocket } from '../context/SocketContext';
 import { DEV_MODE } from '../config';
+import { guardarPosicion, ultimaPosicion } from '../services/ultimasPosiciones';
 import { startLocationTracking, stopLocationTracking, setLocationEmitter } from '../tasks/locationTask';
 
 const POS_DEV = { latitude: -34.4590, longitude: -58.9140 }; // en el origen de los viajes de ejemplo
@@ -14,6 +15,12 @@ export default function useGpsViaje(idViaje, { compartir }) {
   const [posicion, setPosicion] = useState(DEV_MODE ? POS_DEV : null);
   const [permiso, setPermiso] = useState(DEV_MODE ? 'granted' : null); // null = todavía no se sabe
   const posRef = useRef(posicion);
+
+  // Mientras llega el primer dato del GPS, la última posición guardada de este viaje
+  useEffect(() => {
+    if (DEV_MODE || !idViaje) return;
+    ultimaPosicion(idViaje).then((u) => { if (u && !posRef.current) setPosicion({ latitude: u.latitude, longitude: u.longitude }); }).catch(() => {});
+  }, [idViaje]);
 
   // Estado del permiso al entrar
   useEffect(() => {
@@ -40,6 +47,7 @@ export default function useGpsViaje(idViaje, { compartir }) {
       const p = { latitude: loc.coords.latitude, longitude: loc.coords.longitude };
       posRef.current = p;
       setPosicion(p);
+      if (idViaje) guardarPosicion(idViaje, p.latitude, p.longitude);
     }).then((s) => { sub = s; }).catch(() => {});
     return () => { activo = false; sub?.remove(); };
   }, [permiso]);

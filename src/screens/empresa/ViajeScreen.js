@@ -12,6 +12,7 @@ import {
 import { listarConductores } from '../../services/empresa';
 import { EN_CURSO, FINALES, motivoFinalEmpresa } from '../../utils/estados';
 import { cuandoLargo, hora, km, duracionHoras } from '../../utils/fechas';
+import { guardarPosicion, ultimaPosicion } from '../../services/ultimasPosiciones';
 import { pesos } from '../../utils/dinero';
 import { formatearPatente } from '../../utils/formularios';
 import { mensajeDeError } from '../../utils/errores';
@@ -54,9 +55,14 @@ export default function ViajeScreen({ navigation, route }) {
       setV(viaje);
       // Última posición guardada (pedido al backend: `ultima_posicion` en el detalle). Sirve para
       // ver dónde quedó el conductor al abrir el viaje, antes de que llegue el próximo ping.
+      // Si no, la última que vio este celular (services/ultimasPosiciones). Gana la más nueva.
       const u = viaje.ultima_posicion;
-      if (u?.lat != null && u?.lng != null) {
-        setVivo((x) => (x.posicion ? x : { ...x, posicion: { latitude: Number(u.lat), longitude: Number(u.lng) }, desde: u.timestamp ?? null }));
+      const delBack = u?.lat != null && u?.lng != null
+        ? { latitude: Number(u.lat), longitude: Number(u.lng), timestamp: new Date(u.timestamp ?? 0).getTime() || 0 } : null;
+      const local = await ultimaPosicion(viaje.id_viaje);
+      const mejor = [delBack, local].filter(Boolean).sort((a, b) => b.timestamp - a.timestamp)[0];
+      if (mejor) {
+        setVivo((x) => (x.posicion ? x : { ...x, posicion: { latitude: mejor.latitude, longitude: mejor.longitude }, desde: mejor.timestamp || null }));
       }
       const ej = vivoDeEjemplo(viaje);
       if (ej) setVivo((x) => ({ ...x, posicion: x.posicion ?? ej.posicion, minutos: x.minutos ?? ej.minutos, desvio: x.desvio ?? ej.desvio ?? null }));
@@ -73,7 +79,11 @@ export default function ViajeScreen({ navigation, route }) {
     if (!socket) return undefined;
     const esEste = (d) => Number(d?.id_viaje) === Number(id);
     const h = {
-      'mapa:actualizar': (d) => esEste(d) && setVivo((x) => ({ ...x, posicion: { latitude: Number(d.lat), longitude: Number(d.lng) }, desde: d.timestamp ?? Date.now() })),
+      'mapa:actualizar': (d) => {
+        if (!esEste(d)) return;
+        guardarPosicion(id, d.lat, d.lng, d.timestamp);
+        setVivo((x) => ({ ...x, posicion: { latitude: Number(d.lat), longitude: Number(d.lng) }, desde: d.timestamp ?? Date.now() }));
+      },
       'eta:actualizar': (d) => esEste(d) && setVivo((x) => ({ ...x, minutos: d.minutos_restantes })),
       'alerta:desvio': (d) => esEste(d) && setVivo((x) => ({ ...x, desvio: { fecha: new Date().toISOString(), metros: d.distancia_metros } })),
       'ruta:recalculada': (d) => esEste(d) && setVivo((x) => ({ ...x, ruta: d.nueva_ruta ?? x.ruta })),
@@ -179,9 +189,7 @@ export default function ViajeScreen({ navigation, route }) {
             <MapaRecorrido paradas={v.paradas} rutaPlaneada={vivo.ruta ?? v.ruta_planeada} posicion={vivo.posicion} seguible alto={240} />
             <View style={s.chipMapa}><ChipEstado estado={v.estado} /></View>
           </View>
-          {!vivo.posicion ? (
-            <Nota>Todavía no llegó la ubicación de {deQuien}. Aparece cuando tiene el viaje iniciado y la app con la ubicación permitida.</Nota>
-          ) : fechaPos && Date.now() - fechaPos.getTime() > 2 * 60000 ? (
+          {vivo.posicion && fechaPos && Date.now() - fechaPos.getTime() > 2 * 60000 ? (
             <Text style={s.ultimaPos}>Última ubicación de {deQuien}: {hora(fechaPos)}</Text>
           ) : null}
           {vivo.desvio ? (
