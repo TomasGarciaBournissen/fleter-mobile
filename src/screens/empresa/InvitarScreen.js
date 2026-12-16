@@ -1,35 +1,33 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, Share, StyleSheet } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { fonts } from '../../theme';
 import { crearInvitacion } from '../../services/empresa';
-import { diaCorto, hora } from '../../utils/fechas';
 import { mensajeDeError } from '../../utils/errores';
-import { Pantalla, Titulo, Bajada, Boton, Nota, Seccion } from '../../components/ui';
+import { Pantalla, Boton, Nota } from '../../components/ui';
 import ElegirPermisos from '../../components/empresa/ElegirPermisos';
-import { PERMISOS_POR_DEFECTO } from '../../utils/permisos';
+import { TarjetaCodigo, venceEn } from '../../components/empresa/HojaInvitarConductor';
+import { PERMISOS, PERMISOS_POR_DEFECTO } from '../../utils/permisos';
 
 const TEXTOS = {
   CHOFER: {
-    titulo: 'Pasale este código a tu conductor',
-    bajada: 'Lo carga desde su app al crear la cuenta o desde su perfil. Sirve una sola vez.',
+    titulo: 'Invitá a un conductor',
+    bajada: 'Pasale este código. Lo carga en la app de Fleter, al crear su cuenta o en «Mis empresas».',
     mensaje: (org, codigo) => `Sumate a ${org} en Fleter: bajate la app, entrá como conductor y cargá este código: ${codigo}`,
   },
   MIEMBRO: {
-    titulo: 'Pasale este código a la persona de tu equipo',
-    bajada: 'Lo carga en la app al crear su cuenta de empresa, con «Unirme con un código». Sirve una sola vez.',
+    titulo: 'Invitar a alguien',
+    bajada: 'Elegí con qué permisos entra. Después los podés cambiar cuando quieras.',
     mensaje: (org, codigo) => `Sumate a ${org} en Fleter: creá tu cuenta de empresa y elegí «Unirme con un código»: ${codigo}`,
   },
 };
 
-// Genera un código de invitación y lo muestra una única vez: el backend solo
-// guarda un hash, así que no se puede volver a ver (si se pierde, se revoca
-// y se genera otro). tipo: CHOFER | MIEMBRO (este último, solo el dueño).
+// Genera un código de invitación (diseño de celular dic-2026). El backend
+// guarda solo un hash: el código se ve una única vez. tipo: CHOFER | MIEMBRO.
 // Para un miembro, con el sistema de permisos, primero se eligen sus permisos
-// (por defecto Ver viajes y Estadísticas, lo mismo que pone el backend).
+// y el código entra con esos (se ven abajo del código).
 export default function InvitarScreen({ navigation, route }) {
   const tipo = route.params?.tipo ?? 'CHOFER';
   const { colors } = useTheme();
@@ -45,23 +43,13 @@ export default function InvitarScreen({ navigation, route }) {
 
   useEffect(() => {
     if (!pedido) return;
-    crearInvitacion(idOrg, tipo, eligePermisos ? permisos : undefined).then(setInv).catch((e) => setError(mensajeDeError(e, 'No pudimos generar el código. Probá de nuevo en unos minutos.')));
+    crearInvitacion(idOrg, tipo, eligePermisos ? permisos : undefined).then(setInv).catch((e) => {
+      setPedido(!eligePermisos);
+      setError(mensajeDeError(e, 'No pudimos generar el código. Probá de nuevo en unos minutos.'));
+    });
     // permisos queda fijo una vez pedido el código
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idOrg, tipo, pedido]);
-
-  if (!pedido) {
-    return (
-      <Pantalla onVolver={() => navigation.goBack()} pie={<Boton titulo="Generar el código" onPress={() => setPedido(true)} />}>
-        <Titulo>¿Qué va a poder hacer?</Titulo>
-        <Bajada>Elegí los permisos de la persona que invitás. Después los podés cambiar desde Equipo.</Bajada>
-        <Seccion titulo="Permisos">
-          <ElegirPermisos valor={permisos} onCambiar={setPermisos} />
-          {!permisos.length ? <Nota>Sin permisos solo va a ver el nombre de la empresa, quién es el dueño y el equipo.</Nota> : null}
-        </Seccion>
-      </Pantalla>
-    );
-  }
 
   const copiar = async () => {
     await Clipboard.setStringAsync(inv.codigo);
@@ -70,38 +58,39 @@ export default function InvitarScreen({ navigation, route }) {
   };
   const compartir = () => Share.share({ message: t.mensaje(organizacion?.nombre ?? 'mi empresa', inv.codigo) }).catch(() => {});
 
+  const entraCon = PERMISOS.filter((p) => permisos.includes(p.id)).map((p) => p.titulo).join(', ') || 'sin permisos';
+  const pieCodigo = inv ? `Sirve una vez y vence en ${venceEn(inv.fecha_vencimiento)}${eligePermisos ? ` · Entra con: ${entraCon}` : ''}` : '';
+
+  const pie = !pedido
+    ? <Boton titulo="Generar el código" onPress={() => { setError(''); setPedido(true); }} />
+    : (
+      <>
+        <Boton titulo={copiado ? 'Copiado' : 'Copiar código'} onPress={copiar} deshabilitado={!inv} />
+        {inv ? <Boton titulo="Compartir" variante="borde" onPress={compartir} /> : null}
+      </>
+    );
+
   return (
-    <Pantalla onVolver={() => navigation.goBack()} pie={<Boton titulo="Listo" onPress={() => navigation.goBack()} deshabilitado={!inv && !error} />}>
-      <Titulo>{t.titulo}</Titulo>
-      <Bajada>{t.bajada}</Bajada>
+    <Pantalla titulo={t.titulo} onVolver={() => navigation.goBack()} pie={pie}>
+      <Text style={s.bajada}>{t.bajada}</Text>
+      {eligePermisos ? (
+        <ElegirPermisos valor={permisos} onCambiar={setPermisos} deshabilitado={pedido} style={s.grupo} />
+      ) : null}
+      {eligePermisos && !permisos.length ? <Text style={s.nota}>Sin permisos, solo ve el nombre de la empresa, quién es el dueño y los miembros.</Text> : null}
       {error ? <Nota tipo="error">{error}</Nota> : null}
-      {!inv && !error ? <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} /> : null}
+      {pedido && !inv && !error ? <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} /> : null}
       {inv ? (
-        <>
-          <View style={s.codigo} accessible accessibilityLabel={`Código ${inv.codigo.split('').join(' ')}`}>
-            <Text style={s.codigoTexto} selectable>{inv.codigo}</Text>
-            <Text style={s.vence}>Vence el {diaCorto(inv.fecha_vencimiento)} a las {hora(inv.fecha_vencimiento)}</Text>
-          </View>
-          <View style={s.botones}>
-            <View style={{ flex: 1 }}>
-              <Boton titulo={copiado ? 'Copiado' : 'Copiar'} variante="borde" onPress={copiar}
-                icono={<MaterialCommunityIcons name={copiado ? 'check' : 'content-copy'} size={18} color={colors.ink} />} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Boton titulo="Compartir" variante="borde" onPress={compartir}
-                icono={<MaterialCommunityIcons name="share-variant-outline" size={18} color={colors.ink} />} />
-            </View>
-          </View>
-          <Nota>Por seguridad no lo vas a poder ver de nuevo. Si se pierde, revocalo y generá otro.</Nota>
-        </>
+        <View style={s.grupo}>
+          <TarjetaCodigo codigo={inv.codigo} pie={pieCodigo} />
+          <Text style={s.nota}>Por seguridad no lo vas a poder ver de nuevo. Si se pierde, revocalo y generá otro.</Text>
+        </View>
       ) : null}
     </Pantalla>
   );
 }
 
 const createStyles = (c) => StyleSheet.create({
-  codigo:      { marginTop: 22, borderWidth: 1, borderColor: c.line, borderRadius: 10, backgroundColor: c.surface, paddingVertical: 22, paddingHorizontal: 16, alignItems: 'center' },
-  codigoTexto: { fontFamily: fonts.monoMedium, fontSize: 30, letterSpacing: 3.6, color: c.ink },
-  vence:       { fontFamily: fonts.ui, fontSize: 12, color: c.ink3, marginTop: 8 },
-  botones:     { flexDirection: 'row', gap: 10, marginTop: 12 },
+  bajada: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: c.ink2, marginTop: 6 },
+  grupo:  { marginTop: 18 },
+  nota:   { fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.ink3, marginTop: 10, marginHorizontal: 4 },
 });

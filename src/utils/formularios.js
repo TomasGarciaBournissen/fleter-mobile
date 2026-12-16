@@ -44,3 +44,10 @@ export function fechaCorta(d) {
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
+
+// +5491155550182 → «+54 9 11 5555-0182» (celulares del AMBA); si no encaja, tal cual
+export function formatearTelefono(v = '') {
+  const d = String(v).replace(/\D/g, '');
+  if (/^54911\d{8}$/.test(d)) return `+54 9 11 ${d.slice(5, 9)}-${d.slice(9)}`;
+  return String(v);
+}

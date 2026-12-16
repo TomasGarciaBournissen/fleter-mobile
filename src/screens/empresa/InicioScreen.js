@@ -53,7 +53,7 @@ export default function InicioScreen({ navigation }) {
           <Text style={s.empresa} numberOfLines={1}>{organizacion?.nombre}</Text>
         </View>
         {puede('VER_VIAJES') ? <Campanita onPress={() => navigation.navigate('Alertas')} /> : null}
-        <Pressable onPress={() => navigation.navigate('MisDatos')} accessibilityRole="button" accessibilityLabel="Tu perfil" style={s.avatar}>
+        <Pressable onPress={() => navigation.navigate('Perfil')} accessibilityRole="button" accessibilityLabel="Tu perfil" style={s.avatar}>
           <Text style={s.avatarTexto}>{iniciales([user?.nombre, user?.apellido].filter(Boolean).join(' '))}</Text>
         </Pressable>
       </View>

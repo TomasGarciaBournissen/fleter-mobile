@@ -7,7 +7,8 @@ import { useSacudon } from './sacudon';
 
 // Botones del DS v2. Un solo `primario` por vista.
 // primario: naranja con texto en tinta · borde: superficie con borde ·
-// fantasma: sin fondo · peligro: borde y texto de error.
+// fantasma: sin fondo · peligro: borde y texto de error · peligroLleno: rojo lleno
+// (confirmar en una hoja algo que no se deshace, diseño de celular dic-2026).
 // `motivo`: con `deshabilitado`, el botón se puede tocar igual y explica por
 // qué está gris (se sacude un poco y muestra el motivo debajo).
 export default function Boton({ titulo, onPress, variante = 'primario', cargando = false, deshabilitado = false, motivo, icono, accessibilityLabel }) {
@@ -36,7 +37,7 @@ export default function Boton({ titulo, onPress, variante = 'primario', cargando
       ]}
     >
       {cargando ? (
-        <ActivityIndicator color={variante === 'primario' ? colors.onAccent : colors.ink} />
+        <ActivityIndicator color={variante === 'primario' ? colors.onAccent : variante === 'peligroLleno' ? colors.onError : colors.ink} />
       ) : (
         <View style={styles.fila}>
           {icono}
@@ -87,5 +88,10 @@ const createStyles = (c) => StyleSheet.create({
     caja: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.error },
     presionado: { backgroundColor: c.errorSoft },
     texto: { color: c.errorInk },
+  },
+  peligroLleno: {
+    caja: { backgroundColor: c.error },
+    presionado: { backgroundColor: c.errorInk },
+    texto: { color: c.onError },
   },
 });

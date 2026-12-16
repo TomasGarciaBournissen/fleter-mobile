@@ -10,7 +10,8 @@ import { Boton, Campo, HojaInferior, Nota } from './ui';
 // Si la sesión se abrió hace más de 5 minutos el backend pide reconfirmar
 // (401 REAUTENTICAR): con la contraseña o con Google, y se reintenta solo.
 // Los conflictos (viaje en curso, dueño con equipo) los explica el backend.
-export default function BorrarCuenta({ consecuencias }) {
+// `boton(abrir)`: para dibujar otro disparador (por ejemplo, una fila de Perfil)
+export default function BorrarCuenta({ consecuencias, boton }) {
   const { logout } = useAuth();
   const [abierta, setAbierta] = useState(false);
   const [paso, setPaso] = useState('confirmar'); // confirmar | reautenticar
@@ -59,8 +60,8 @@ export default function BorrarCuenta({ consecuencias }) {
   });
 
   return (
-    <View style={{ marginTop: 8 }}>
-      <Boton titulo="Borrar mi cuenta" variante="fantasma" onPress={() => setAbierta(true)} />
+    <View style={boton ? undefined : { marginTop: 8 }}>
+      {boton ? boton(() => setAbierta(true)) : <Boton titulo="Borrar mi cuenta" variante="fantasma" onPress={() => setAbierta(true)} />}
       <HojaInferior
         visible={abierta}
         titulo={paso === 'confirmar' ? '¿Borrar tu cuenta?' : 'Confirmá que sos vos'}
@@ -77,15 +78,15 @@ export default function BorrarCuenta({ consecuencias }) {
         ) : null}
         {error ? <Nota tipo="error">{error}</Nota> : null}
         {paso === 'confirmar' ? (
-          <Boton titulo="Borrar mi cuenta" variante="peligro" cargando={cargando} onPress={borrar} />
+          <Boton titulo="Borrar mi cuenta" variante="peligroLleno" cargando={cargando} onPress={borrar} />
         ) : conContrasena ? (
-          <Boton titulo="Confirmar y borrar" variante="peligro" cargando={cargando} deshabilitado={!contrasena}
+          <Boton titulo="Confirmar y borrar" variante="peligroLleno" cargando={cargando} deshabilitado={!contrasena}
             onPress={() => reconfirmar(() => reautenticarConContrasena(contrasena))} />
         ) : (
-          <Boton titulo="Entrar con Google y borrar" variante="peligro" cargando={cargando || google.cargando}
+          <Boton titulo="Entrar con Google y borrar" variante="peligroLleno" cargando={cargando || google.cargando}
             deshabilitado={!google.listo} onPress={google.entrar} />
         )}
-        <Boton titulo="Volver" variante="fantasma" onPress={cerrar} />
+        <Boton titulo="Cancelar" variante="borde" onPress={cerrar} />
       </HojaInferior>
     </View>
   );

@@ -370,6 +370,19 @@ export const mock = {
   organizacion: () => copia(ORG),
   editarOrganizacion(body) { Object.assign(ORG, body, { actualizado_en: ahoraIso() }); return copia(ORG); },
   miembros: () => copia(miembros),
+  historialPermisos: () => {
+    const h = (id, accion, dias, afectado, actor, antes, despues) => ({ id_historial: id, accion, fecha: new Date(Date.now() - dias * 86400000).toISOString(), afectado, actor, id_invitacion: null, antes, despues });
+    const yo = { id_usuario: 1, nombre: 'Ana', apellido: 'Ferreyra' };
+    const lu = { id_usuario: 7, nombre: 'Diego', apellido: 'Ruiz' };
+    const ma = { id_usuario: 8, nombre: 'Sofía', apellido: 'López' };
+    return { page: 1, limit: 50, total: 5, items: [
+      h(5, 'PERMISOS', 4, lu, yo, { es_dueno: false, permisos: ['VER_VIAJES', 'GESTIONAR_VIAJES'] }, { es_dueno: false, permisos: ['VER_VIAJES', 'GESTIONAR_VIAJES', 'CHOFERES'] }),
+      h(4, 'CANJE', 7, ma, ma, null, { es_dueno: false, permisos: [] }),
+      h(3, 'PERMISOS', 18, ma, yo, { es_dueno: false, permisos: ['VER_VIAJES', 'GESTIONAR_VIAJES'] }, { es_dueno: false, permisos: ['VER_VIAJES', 'ANALYTICS'] }),
+      h(2, 'INVITAR', 40, null, yo, null, { es_dueno: false, permisos: ['VER_VIAJES', 'ANALYTICS'] }),
+      h(1, 'CREAR', 90, yo, yo, null, { es_dueno: true, permisos: [] }),
+    ] };
+  },
   cambiarRol(idUsuario, rol) {
     const m = miembros.find((x) => x.id_usuario === Number(idUsuario));
     if (!m) throw error(404, 'Miembro no encontrado');

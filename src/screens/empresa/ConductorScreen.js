@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, Pressable, Linking, StyleSheet } from 'react-native';
+import { View, Text, Linking, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../context/ThemeContext';
@@ -9,15 +9,14 @@ import { desvincularConductor, previaDesvinculacion } from '../../services/empre
 import { listarSeries } from '../../services/viajesEmpresa';
 import { TIPOS_VEHICULO } from '../../services/vehiculos';
 import { EN_CURSO, FINALES } from '../../utils/estados';
-import { mesAlta } from '../../utils/fechas';
-import { formatearPatente } from '../../utils/formularios';
+import { fechaMedia } from '../../utils/fechas';
+import { formatearPatente, formatearTelefono } from '../../utils/formularios';
 import { mensajeDeError } from '../../utils/errores';
-import { Pantalla, Titulo, Lista, Fila, Avatar, Seccion, Nota, Boton, HojaInferior } from '../../components/ui';
+import { Pantalla, Grupo, FilaGrupo, FilaDato, AvatarIniciales, Pastilla, Nota, Boton, HojaInferior } from '../../components/ui';
 import { textoCondiciones } from '../../components/viaje/DatosViaje';
-import TarjetaViajeEmpresa, { nombreConductor } from '../../components/empresa/TarjetaViajeEmpresa';
+import { nombreConductor } from '../../components/empresa/TarjetaViajeEmpresa';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-const MAX_VIAJES = 5;
 
 // Un conductor de la empresa: cómo contactarlo, sus vehículos y sus viajes
 // por hacer. Antes de desvincular se pide la vista previa al backend
@@ -73,44 +72,42 @@ export default function ConductorScreen({ navigation, route }) {
     aBorrar ? `se borran sus ${plural(aBorrar, 'viaje repetido', 'viajes repetidos')}` : null,
   ].filter(Boolean);
 
+  const nombre = nombreConductor(c);
   return (
-    <Pantalla onVolver={() => navigation.goBack()} pie={puede('CHOFERES') ? <Boton titulo="Desvincular de la empresa" variante="peligro" onPress={abrirHoja} /> : null}>
+    <Pantalla titulo={nombre} onVolver={() => navigation.goBack()}>
       <View style={s.cabeza}>
-        <Avatar nombre={nombreConductor(c)} style={s.avatarGrande} />
-        <View style={{ flex: 1 }}>
-          <Titulo chico>{nombreConductor(c)}</Titulo>
-          {c.fecha_alta ? <Text style={s.meta}>Con la empresa desde {mesAlta(c.fecha_alta)}</Text> : null}
-        </View>
+        <AvatarIniciales nombre={nombre} tamano={84} />
+        <Text style={s.nombre}>{nombre}</Text>
+        <View style={s.fila}>{enCurso ? <Pastilla tipo="acento" texto="En viaje" /> : <Pastilla tipo="ok" texto="Libre" />}</View>
       </View>
 
-      {c.telefono ? (
-        <Pressable onPress={() => Linking.openURL(`tel:${c.telefono}`)} accessibilityRole="button" style={({ pressed }) => [s.llamar, pressed && { backgroundColor: colors.surface3 }]}>
-          <MaterialCommunityIcons name="phone-outline" size={18} color={colors.ink} />
-          <Text style={s.llamarTexto}>Llamar a {c.nombre}</Text>
-          <Text style={s.tel}>{c.telefono}</Text>
-        </Pressable>
+      <Grupo titulo="Datos" style={s.grupo}>
+        <FilaDato etiqueta="Teléfono" valor={c.telefono ? formatearTelefono(c.telefono) : 'Sin teléfono'}
+          onPress={c.telefono ? () => Linking.openURL(`tel:${c.telefono}`) : undefined}
+          derecha={c.telefono ? <MaterialCommunityIcons name="phone-outline" size={20} color={colors.accentInk} /> : null} chevron={false} />
+        {c.fecha_alta ? <FilaDato etiqueta="Vinculado desde" valor={fechaMedia(c.fecha_alta)} /> : null}
+        <FilaDato etiqueta="Viajes por hacer con tu empresa" valor={String(suyos.length)} />
+      </Grupo>
+
+      <Grupo titulo={`Vehículos (${c.vehiculos?.length ?? 0})`} style={s.grupo}>
+        {(c.vehiculos ?? []).map((veh) => {
+          const tipo = TIPOS_VEHICULO.find((t) => t.id === veh.tipo_vehiculo)?.titulo ?? veh.tipo_vehiculo ?? 'Vehículo';
+          const conds = veh.condiciones?.length ? textoCondiciones(veh.condiciones) : null;
+          return (
+            <FilaGrupo key={veh.id_vehiculo} chevron={false} izquierda={<Patente valor={veh.patente} />}
+              titulo={[veh.marca, veh.modelo, veh.anio].filter(Boolean).join(' ')} sub={[tipo, conds].filter(Boolean).join(' · ')} />
+          );
+        })}
+        {!c.vehiculos?.length ? <FilaGrupo chevron={false} titulo="Sin vehículos cargados" sub="No se le pueden asignar viajes hasta que cargue uno en su app." /> : null}
+      </Grupo>
+
+
+      {puede('CHOFERES') ? (
+        <Grupo style={s.grupo}>
+          <FilaGrupo peligro chevron={false} titulo={`Desvincular a ${c.nombre}`} onPress={abrirHoja}
+            sub="Se cancelan sus viajes pendientes con tu empresa y se borran sus series." />
+        </Grupo>
       ) : null}
-
-      <Seccion titulo="Vehículos">
-        <Lista>
-          {(c.vehiculos ?? []).map((veh) => {
-            const tipo = TIPOS_VEHICULO.find((t) => t.id === veh.tipo_vehiculo);
-            return (
-              <Fila key={veh.id_vehiculo} izquierda={<Avatar icono={tipo?.icono ?? 'truck-outline'} />}
-                titulo={<Text style={s.vehTitulo}>{veh.marca} {veh.modelo} <Text style={s.patente}>{formatearPatente(veh.patente)}</Text></Text>}
-                sub={`${tipo?.titulo ?? veh.tipo_vehiculo ?? 'Vehículo'}. ${textoCondiciones(veh.condiciones)}.`} />
-            );
-          })}
-          {!c.vehiculos?.length ? <Fila titulo="Sin vehículos cargados" sub="No se le pueden asignar viajes hasta que cargue uno en su app." /> : null}
-        </Lista>
-      </Seccion>
-
-      <Seccion titulo="Viajes por hacer" nota={suyos.length ? String(suyos.length) : null}>
-        {suyos.length
-          ? <View style={{ gap: 10 }}>{suyos.slice(0, MAX_VIAJES).map((v) => <TarjetaViajeEmpresa key={v.id_viaje} viaje={v} onPress={() => navigation.navigate('Viaje', { id: v.id_viaje })} />)}</View>
-          : <Text style={s.meta}>No tiene viajes asignados ahora.</Text>}
-        {suyos.length > MAX_VIAJES ? <Text style={[s.meta, { marginTop: 10 }]}>Y {suyos.length - MAX_VIAJES} más: los ves todos en Viajes.</Text> : null}
-      </Seccion>
 
       {error ? <Nota tipo="error">{error}</Nota> : null}
 
@@ -120,29 +117,41 @@ export default function ConductorScreen({ navigation, route }) {
         bajada={previa === undefined ? 'Revisando qué viajes se cancelan…'
           : bloqueo ? `Está haciendo VJ-${bloqueo} ahora. Lo podés desvincular cuando lo termine o si cancelás ese viaje.`
             : efectos.length
-              ? `Deja de trabajar con la empresa y ${efectos.join(' y ')}. Le llega el aviso al instante. Puede volver más adelante con un código nuevo.`
-              : 'Deja de trabajar con la empresa. No tiene viajes por hacer. Puede volver más adelante con un código nuevo.'}
+              ? `Deja de trabajar con tu empresa: ${efectos.join(' y ')}. Le llega el aviso al instante. Puede volver más adelante con un código nuevo.`
+              : 'Deja de trabajar con tu empresa. No tiene viajes por hacer. Puede volver más adelante con un código nuevo.'}
         onCerrar={() => setHoja(false)}
       >
         {previa === null && enCurso ? <Nota tipo="aviso" style={{ marginTop: 0 }}>{c.nombre} está haciendo VJ-{enCurso.id_viaje} ahora: se corta donde está.</Nota> : null}
-        {bloqueo ? (
-          <Boton titulo={`Ver VJ-${bloqueo}`} onPress={() => { setHoja(false); navigation.navigate('Viaje', { id: bloqueo }); }} />
-        ) : (
-          <Boton titulo="Desvincular" variante="peligro" cargando={cargando || previa === undefined} onPress={desvincular} />
-        )}
-        <Boton titulo="Volver" variante="fantasma" onPress={() => setHoja(false)} />
+        <View style={{ gap: 10 }}>
+          {bloqueo ? (
+            <Boton titulo={`Ver VJ-${bloqueo}`} onPress={() => { setHoja(false); navigation.navigate('Viaje', { id: bloqueo }); }} />
+          ) : (
+            <Boton titulo="Desvincular" variante="peligroLleno" cargando={cargando || previa === undefined} onPress={desvincular} />
+          )}
+          <Boton titulo="Cancelar" variante="borde" onPress={() => setHoja(false)} />
+        </View>
       </HojaInferior>
     </Pantalla>
   );
 }
 
+// Patente con la franja de arriba, como la chapa del Mercosur
+function Patente({ valor }) {
+  const s = useThemedStyles(createStyles);
+  return (
+    <View style={s.patente}>
+      <View style={s.patenteFranja} />
+      <Text style={s.patenteTexto}>{formatearPatente(valor)}</Text>
+    </View>
+  );
+}
+
 const createStyles = (c) => StyleSheet.create({
-  cabeza:      { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatarGrande:{ width: 48, height: 48, borderRadius: 10 },
-  meta:        { fontFamily: fonts.ui, fontSize: 13, color: c.ink3, marginTop: 2 },
-  llamar:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18, height: 48, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface },
-  llamarTexto: { flex: 1, fontFamily: fonts.uiSemiBold, fontSize: 15, color: c.ink },
-  tel:         { fontFamily: fonts.mono, fontSize: 13, color: c.ink3 },
-  vehTitulo:   { fontFamily: fonts.uiBold, fontSize: 14, color: c.ink },
-  patente:     { fontFamily: fonts.monoMedium, letterSpacing: 1.1 },
+  cabeza:        { alignItems: 'center', gap: 8, marginTop: 8 },
+  nombre:        { fontFamily: fonts.display, fontSize: 24, letterSpacing: -0.4, color: c.ink, textAlign: 'center' },
+  grupo:         { marginTop: 22 },
+  fila:          { flexDirection: 'row' },
+  patente:       { minWidth: 92, borderWidth: 1.5, borderColor: c.ink, borderRadius: 6, overflow: 'hidden', backgroundColor: c.surface, alignItems: 'center' },
+  patenteFranja: { alignSelf: 'stretch', height: 5, backgroundColor: c.info },
+  patenteTexto:  { fontFamily: fonts.monoMedium, fontSize: 14, letterSpacing: 1.4, color: c.ink, paddingHorizontal: 8, paddingVertical: 3 },
 });

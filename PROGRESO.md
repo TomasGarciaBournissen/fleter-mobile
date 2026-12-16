@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-16  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 130
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 132
 
 ---
 
@@ -125,6 +125,7 @@
 | `2b8a2c4` | 16 Dic 2026 | Diseño de celular de la empresa, fase 2 — Inicio con estadísticas (`GET /organizaciones/:id/analytics`, permiso ANALYTICS): saludo que rota, período con flechas y Hoy/Semana/Mes/Año/Todo, lo gastado con la comparación contra los mismos días del período anterior (segundo pedido), seis números con su comparación (verde si mejora, rojo si empeora), gráfico con cuatro vistas (gasto por día con la punteada del período anterior, pedidos y terminados por semana, lo hecho y lo que faltó, avance acumulado) y viajes destacados. Sin ANALYTICS queda el resumen del día (`ResumenDelDia`). Contrato probado en staging (empresa demo, 6 rangos, todos 200). |
 | `e55a0d6` | 16 Dic 2026 | Diseño de celular de la empresa, fase 3 — Asignar un viaje (`AsignarViajeScreen`): mapa arriba y hoja paso por paso (recorrido con acceso y pisos por parada, vehículo Liviano/Mediano/Pesado con el precio y la duración de cada uno desde `estimar-precio`, ayudantes, conductor Libre/En viaje/No disponible, día y hora con cuartos, detalles con qué lleva, bultos y cuidados, revisión con rango, ⓘ y Factura A). `viajesEmpresa` manda los datos declarados del precio v3. Contrato probado en staging (LIVIANO/EQUIPO/CAMION 200; sin ayudantes con escalera 400, que la app evita). Verificado en claro y oscuro a 390 px. |
 | `a345756` | 16 Dic 2026 | Diseño de celular de la empresa, fase 4 — Editar viaje y Programar una serie en `AsignarViajeScreen` (modos `editar`, `copiar`, `serie`): editar arranca en el resumen y manda solo lo que cambió; la serie pide días de la semana o día del mes y hora, muestra los próximos 30 días y el total. Se borra `NuevoViajeScreen` |
+| (este commit) | 16 Dic 2026 | Diseño de celular de la empresa, fase 5 — Conductores (lista agrupada con filtro por vehículo, hoja «Invitá a un conductor», ficha con patente y desvincular), Lugares (alta con «Ponele un nombre», detalle editable), Equipo y Miembro (permisos con interruptores, transferir, sacar), `HistorialPermisosScreen` (`GET /permisos/historial`), `PerfilScreen` nuevo (tus datos, tu empresa, plan, cuenta, tema, borrar cuenta), Datos de la empresa (Factura A por defecto), Login con selector Iniciar sesión / Crear cuenta. Kit: `Pantalla` con barra de título, `FilaDato`, `AvatarIniciales`, `BotonBarra`, `Boton` `peligroLleno`, token `onError` |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
@@ -136,7 +137,7 @@ Modelo empresa + conductores. Componentes base en `src/components/ui/`. Todas en
 | Pantalla | Estado | Notas |
 |----------|--------|-------|
 | `SplashScreen` | ✅ | Naranja, el isotipo se estiba caja por caja (`IsotipoAnimado`, respeta «reducir movimiento»). Queda hasta que termina la animación y se resolvió la sesión |
-| `LoginScreen` | ✅ | Email + contraseña (Firebase) y **Entrar con Google** (`expo-auth-session`; necesita los client IDs de Google en `.env`, sin ellos avisa que no está disponible). Errores pegados al campo. Muestra `errorSesion` (cuenta de Google sin registro → 404) |
+| `LoginScreen` | ✅ | Diseño de celular (fase 5): selector Iniciar sesión / Crear cuenta; email + contraseña (Firebase) y Google (`expo-auth-session`, necesita los client IDs). En Crear se elige «Tengo una empresa» / «Soy conductor» y sigue al alta de ese tipo. Muestra `errorSesion` |
 | `RecuperarContrasenaScreen` | ✅ | `sendPasswordResetEmail`; estado «Revisá tu email» con reenvío a los 60 s |
 | `TipoCuentaScreen` | ✅ | Empresa / Conductor; el botón dice qué cuenta crea. Setea `rolEnAlta` para que el alta del conductor arranque en oscuro |
 | `RegistroEmpresaScreen` | ✅ | Paso 1 de 2. POST /api/auth/registro-cliente sin campos legacy (CUIT/empresa van en la organización) |
@@ -176,11 +177,11 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | `ViajeScreen` | ✅ | Según estado: en vivo (mapa, desvío, llegada, llamar, cancelar, finalizar), programado (editar, reasignar, cancelar), rechazado (asignar a otro), terminado (estimado vs. real con precio, puntualidad, remito) |
 | `MasScreen` | ✅ | Diseño de celular dic-2026: tarjeta de perfil, grupos «Viajes» (Series, Lugares guardados) y «Tu empresa» (Conductores, Equipo, Datos de la empresa), Apariencia, cerrar sesión. Facturación no existe todavía en la app |
 | `EnCursoScreen` | ✅ | Pestaña nueva (dic-2026): viajes andando con tabla de paradas y llegada estimada (`eta:actualizar`) |
-| `ConductoresScreen` + `ConductorScreen` + `InvitarScreen` | ✅ | Lista con vehículo y estado; invitaciones pendientes con revocar; código de un solo uso mostrado una vez con copiar y compartir; desvincular con vista previa de lo que cancela (ISSUES.md #1) |
-| `LugaresScreen` + `LugarScreen` | ✅ | CRUD con nombre único y dirección con `HojaParada` |
+| `ConductoresScreen` + `ConductorScreen` + `InvitarScreen` | ✅ | Diseño de celular (fase 5): lista agrupada con filtro por tipo de vehículo, «En viaje»/«Libre», hoja «Invitá a un conductor» con código; ficha con datos, patente y desvincular con vista previa de lo que cancela (ISSUES.md #1) |
+| `LugaresScreen` + `LugarScreen` | ✅ | Diseño de celular (fase 5): «Agregar un lugar» → dirección → «Ponele un nombre» con tipo; detalle con mapa, renombrar, cambiar dirección y borrar |
 | `SeriesScreen` + `SerieScreen` | ✅ | Frecuencia, recorrido, conductor, viajes que quedan; detalle con sus viajes y cancelar la serie |
-| `EquipoScreen` | ✅ | Roles, invitar miembro (solo responsable), sacar, irse; el 409 del último responsable explicado |
-| `DatosEmpresaScreen` + `MisDatosScreen` | ✅ | `PUT /organizaciones/:id` (solo responsable) y `PUT /auth/perfil` |
+| `EquipoScreen` + `MiembroScreen` + `HistorialPermisosScreen` | ✅ | Diseño de celular (fase 5): miembros con «(vos)» y Dueño, códigos sin usar, permisos con interruptores que se guardan al tocar, transferir, sacar, salir; historial de permisos para el dueño |
+| `DatosEmpresaScreen` + `MisDatosScreen` + `PerfilScreen` | ✅ | `PUT /organizaciones/:id` (con Factura A por defecto) y `PUT /auth/perfil`. Perfil nuevo (fase 5): tus datos, tu empresa, plan, cuenta, tema y borrar cuenta |
 | Contra staging | ✅ / ⏳ | `scripts/api-tests/mobile.mjs` (los mismos pedidos que la app, recorrido entero hasta el remito): 41/41 el 11 nov 2026. Falta abrir la app compilada con `EXPO_PUBLIC_DEV_MODE=false` (necesita el `.env` de Firebase web) |
 
 ### Cliente
@@ -352,7 +353,8 @@ Paquete «Fleter · pantallas nuevas de la PyME» (carpetas `celular/`). Decisio
 - [x] Fase 2: Inicio con analytics (`GET /organizaciones/:id/analytics`)
 - [x] Fase 3: Asignar un viaje (mapa arriba y hoja por pasos; precio por tipo de vehículo)
 - [x] Fase 4: Editar viaje (arranca en el resumen) y programar serie
-- [ ] Fase 5: Conductores, Lugares, Equipo, Perfil, Acceso
+- [x] Fase 5: Conductores, Lugares, Equipo, Perfil, Acceso
+- Falta del lado del backend: cantidad de viajes por conductor y por lugar, «avisos por mail», «semana por medio» y varios días del mes en series. El alta sigue en varios pasos porque el backend pide DNI, teléfono y licencia.
 
 ### Rediseño — fase 4, cierre (en curso)
 - [x] Al día con `develop` `11d2f80`: motivo e indicaciones obligatorios y sin condiciones (pedido del 20-10), cierre sin «Salir» del lado del conductor (Tarea 5), reintento del socket y errores 403/409/429/503 (Tarea 6), anticipación mínima de 60 min

@@ -101,13 +101,13 @@ export function ProximosPasos({ pasos }) {
 }
 
 // Pastilla de estado chica (Período de prueba, rol, estado de una serie…).
-// tipo: aviso | info | ok | error | neutra
+// tipo: aviso | info | ok | error | neutra | acento
 export function Pastilla({ texto, tipo = 'aviso' }) {
   const { colors } = useTheme();
   const s = useThemedStyles(createStyles);
   const [bg, fg] = {
     aviso: [colors.warningSoft, colors.warningInk], info: [colors.infoSoft, colors.infoInk], ok: [colors.successSoft, colors.successInk],
-    error: [colors.errorSoft, colors.errorInk], neutra: [colors.surface2, colors.ink2],
+    error: [colors.errorSoft, colors.errorInk], neutra: [colors.surface2, colors.ink2], acento: [colors.accentSofter, colors.accentInk],
   }[tipo];
   return <View style={[s.pastilla, { backgroundColor: bg }]}><Text style={[s.pastillaTexto, { color: fg }]}>{texto}</Text></View>;
 }

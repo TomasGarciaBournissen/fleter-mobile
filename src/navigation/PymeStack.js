@@ -21,7 +21,9 @@ import SerieScreen from '../screens/empresa/SerieScreen';
 import EquipoScreen from '../screens/empresa/EquipoScreen';
 import MiembroScreen from '../screens/empresa/MiembroScreen';
 import DatosEmpresaScreen from '../screens/empresa/DatosEmpresaScreen';
+import HistorialPermisosScreen from '../screens/empresa/HistorialPermisosScreen';
 import MisDatosScreen from '../screens/empresa/MisDatosScreen';
+import PerfilScreen from '../screens/empresa/PerfilScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -81,6 +83,8 @@ export default function PymeStack() {
         <Stack.Screen name="Equipo" component={EquipoScreen} />
         <Stack.Screen name="Miembro" component={MiembroScreen} />
         <Stack.Screen name="DatosEmpresa" component={DatosEmpresaScreen} />
+        <Stack.Screen name="HistorialPermisos" component={HistorialPermisosScreen} />
+        <Stack.Screen name="Perfil" component={PerfilScreen} />
         <Stack.Screen name="MisDatos" component={MisDatosScreen} />
       </Stack.Navigator>
     </EmpresaProvider>

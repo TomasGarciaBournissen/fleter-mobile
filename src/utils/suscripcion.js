@@ -44,3 +44,15 @@ export function cartelSuscripcion(s) {
       : `${dias} de ${prueba ? 'prueba' : 'suscripción'}${vence}.`,
   };
 }
+
+// «Prueba · te quedan 12 días» · «Activa» · «Suspendida» (fila «Plan» de Perfil)
+export function textoPlan(s) {
+  if (!s) return null;
+  if (suspendida(s)) return 'Suspendida';
+  if (s.estado === 'TRIAL') {
+    if (s.en_gracia) return 'Prueba vencida';
+    return s.dias_restantes != null ? `Prueba · ${s.dias_restantes === 1 ? 'te queda 1 día' : `te quedan ${s.dias_restantes} días`}` : 'Prueba';
+  }
+  if (s.estado === 'ACTIVA') return s.vence_en ? `Activa hasta el ${diaCorto(s.vence_en)}` : 'Activa · al día';
+  return null;
+}

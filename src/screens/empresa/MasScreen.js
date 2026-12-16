@@ -49,7 +49,7 @@ export default function MasScreen({ navigation }) {
         <Text style={s.titulo} accessibilityRole="header">Más</Text>
       </View>
 
-      <Tarjeta onPress={() => navigation.navigate('MisDatos')} accessibilityLabel="Ver tu perfil" style={s.perfil}>
+      <Tarjeta onPress={() => navigation.navigate('Perfil')} accessibilityLabel="Ver tu perfil" style={s.perfil}>
         <View style={s.avatar}><Text style={s.avatarTexto}>{iniciales(nombreUsuario)}</Text></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.nombre}>{nombreUsuario}</Text>

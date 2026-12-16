@@ -15,12 +15,13 @@ export async function obtenerOrganizacion(idOrg) {
 }
 
 // Solo un responsable. razon_social y direccion vacías se mandan como null (las borra).
-export async function editarOrganizacion(idOrg, { nombre, cuit, razon_social, direccion }) {
+export async function editarOrganizacion(idOrg, { nombre, cuit, razon_social, direccion, factura_a_por_defecto }) {
   const body = {
     nombre: nombre.trim(),
     cuit: soloDigitos(cuit),
     razon_social: razon_social?.trim() || null,
     direccion: direccion?.trim() || null,
+    ...(factura_a_por_defecto !== undefined ? { factura_a_por_defecto } : {}),
   };
   if (DEV_MODE) return mock.editarOrganizacion(body);
   const { data } = await api.put(org(idOrg), body);
@@ -73,6 +74,13 @@ export async function salirDeEmpresa(idOrg) {
 // tipo: CHOFER (permiso CHOFERES) | MIEMBRO (solo el dueño, con `permisos`;
 // sin ellos entra con VER_VIAJES y ANALYTICS). El `codigo` viene solo en esta
 // respuesta: el backend guarda un hash.
+// Historial de cambios de dueño, permisos y membresías (solo el dueño)
+export async function historialPermisos(idOrg, { page = 1, limit = 50 } = {}) {
+  if (DEV_MODE) return mock.historialPermisos();
+  const { data } = await api.get(`${org(idOrg)}/permisos/historial`, { params: { page, limit } });
+  return data;
+}
+
 export async function crearInvitacion(idOrg, tipo, permisos) {
   if (DEV_MODE) return mock.crearInvitacion(tipo, permisos);
   const body = tipo === 'MIEMBRO' && permisos ? { tipo, permisos } : { tipo };

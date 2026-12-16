@@ -44,6 +44,7 @@ const light = {
   error:         '#B83232',
   errorInk:      '#9C2626',
   errorSoft:     '#F5D9D4',
+  onError:       '#FFFFFF', // texto sobre el rojo lleno (botón de confirmar algo que no se deshace)
   info:          '#2E6FB7',
   infoInk:       '#22578F',
   infoSoft:      '#D8E4F2',
@@ -92,6 +93,7 @@ const dark = {
   error:         '#D95454',
   errorInk:      '#F09090',
   errorSoft:     '#3A1717',
+  onError:       '#1B1A17',
   info:          '#5C93D6',
   infoInk:       '#8DB8EC',
   infoSoft:      '#14243A',

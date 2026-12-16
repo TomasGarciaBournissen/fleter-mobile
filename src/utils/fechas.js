@@ -83,3 +83,15 @@ export function km(v) {
   const n = Math.round(Number(v) * 10) / 10;
   return `${n.toLocaleString('es-AR')} km`;
 }
+
+// 12 oct 2026
+export function fechaMedia(v) {
+  const d = aFecha(v);
+  return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// 14 de enero de 2026
+export function fechaLarga(v) {
+  const d = aFecha(v);
+  return `${d.getDate()} de ${MESES_LARGOS[d.getMonth()]} de ${d.getFullYear()}`;
+}

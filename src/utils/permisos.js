@@ -5,10 +5,10 @@
 // no manda `es_dueno` ni `mis_permisos`. Ahí manda el rol viejo: RESPONSABLE
 // hace de dueño y todos los miembros pueden todo lo del día a día.
 export const PERMISOS = [
-  { id: 'VER_VIAJES',       titulo: 'Ver viajes',          descripcion: 'Los viajes, los viajes repetidos y los lugares guardados.', icono: 'eye-outline' },
-  { id: 'GESTIONAR_VIAJES', titulo: 'Cargar y cambiar viajes', descripcion: 'Cargar, editar, reasignar y cancelar. Incluye verlos.', icono: 'pencil-outline' },
-  { id: 'CHOFERES',         titulo: 'Conductores',         descripcion: 'Ver los conductores, invitarlos y desvincularlos.', icono: 'van-utility' },
-  { id: 'ANALYTICS',        titulo: 'Estadísticas',        descripcion: 'Cuánto se gastó, puntualidad y cancelaciones (en el Inicio).', icono: 'chart-line' },
+  { id: 'VER_VIAJES',       titulo: 'Ver viajes',       descripcion: 'Ve los viajes, el seguimiento en vivo y los remitos. No asigna ni cancela.', icono: 'eye-outline' },
+  { id: 'GESTIONAR_VIAJES', titulo: 'Gestionar viajes', descripcion: 'Asigna, edita, reasigna y cancela viajes y series. Incluye ver viajes.', icono: 'pencil-outline' },
+  { id: 'ANALYTICS',        titulo: 'Estadísticas',     descripcion: 'Ve los gastos y las métricas de la empresa.', icono: 'chart-line' },
+  { id: 'CHOFERES',         titulo: 'Conductores',      descripcion: 'Invita y desvincula conductores.', icono: 'van-utility' },
 ];
 export const TODOS_LOS_PERMISOS = PERMISOS.map((p) => p.id);
 export const PERMISOS_POR_DEFECTO = ['VER_VIAJES', 'ANALYTICS'];
@@ -33,13 +33,12 @@ export function permisosDe(organizacion) {
   return { sistemaNuevo, esDueno, puede: (p) => esDueno || set.has(p) };
 }
 
-// «Ver viajes y conductores» / «Sin permisos»: resumen corto para las listas
+// «Gestionar viajes · Estadísticas» / «Sin permisos»: resumen corto para las listas
 export function textoPermisos(m) {
   if (m.es_dueno) return 'Dueño';
   const set = efectivos(m.permisos_efectivos ?? m.permisos);
   if (set.has('GESTIONAR_VIAJES')) set.delete('VER_VIAJES');
-  const nombres = PERMISOS.filter((p) => set.has(p.id)).map((p) => p.titulo.toLowerCase());
+  const nombres = PERMISOS.filter((p) => set.has(p.id)).map((p) => p.titulo);
   if (!nombres.length) return 'Sin permisos';
-  const txt = nombres.length === 1 ? nombres[0] : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
-  return txt[0].toUpperCase() + txt.slice(1);
+  return nombres.join(' · ');
 }
