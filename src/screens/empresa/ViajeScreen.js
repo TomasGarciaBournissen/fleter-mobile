@@ -54,12 +54,13 @@ export default function ViajeScreen({ navigation, route }) {
     try {
       const viaje = await obtenerViaje(idOrg, id);
       setV(viaje);
-      // Última posición guardada (pedido al backend: `ultima_posicion` en el detalle). Sirve para
-      // ver dónde quedó el conductor al abrir el viaje, antes de que llegue el próximo ping.
-      // Si no, la última que vio este celular (services/ultimasPosiciones). Gana la más nueva.
+      // `ultima_posicion` del detalle (último ping del conductor; solo en curso, null sin pings):
+      // dibuja el camión al abrir y después lo mueve `mapa:actualizar`. Si no viene, la última
+      // que vio este celular (services/ultimasPosiciones). Gana la más nueva.
       const u = viaje.ultima_posicion;
+      const ts = Number.isFinite(Number(u?.timestamp)) ? Number(u.timestamp) : new Date(u?.timestamp ?? 0).getTime() || 0; // ms del celular
       const delBack = u?.lat != null && u?.lng != null
-        ? { latitude: Number(u.lat), longitude: Number(u.lng), timestamp: new Date(u.timestamp ?? 0).getTime() || 0 } : null;
+        ? { latitude: Number(u.lat), longitude: Number(u.lng), timestamp: ts } : null;
       const local = await ultimaPosicion(viaje.id_viaje);
       const mejor = [delBack, local].filter(Boolean).sort((a, b) => b.timestamp - a.timestamp)[0];
       if (mejor) {

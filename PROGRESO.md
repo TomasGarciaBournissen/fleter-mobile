@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
 > Última actualización: 2026-12-21  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 151
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 153
 
 ---
 
@@ -135,6 +135,7 @@
 | `d2cb804` | 16 Dic 2026 | `RuedaHora` compacta: 3 renglones a la vista, al lado de «¿A qué hora sale?» |
 | `c390487` | 21 Dic 2026 | Finanzas de la empresa: permiso FINANZAS, «Mercadería» y «Lo que le pagaste» en el detalle del viaje, pantallas Mercadería / Lo que le pagaste / Tus productos y «Exportar a Excel» en Más (`expo-file-system` + `expo-sharing`) |
 | `8287d63` | 21 Dic 2026 | Tus productos: al editar, vaciar la unidad o un precio lo borra (`null` en el PUT) |
+| (este commit) | 21 Dic 2026 | Viaje de la empresa: `ultima_posicion` del backend (en staging) con `timestamp` en ms |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
@@ -318,7 +319,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | MapView no disponible en Expo Go | `react-native-maps` requiere módulo nativo — MapViewWrapper muestra placeholder | ⚠️ Funciona en build nativa |
 | Mapa en blanco en iOS | Desde el 16 dic iOS usa Google Maps (`MapViewWrapper`). La key de `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` tiene que aceptar apps iOS con el bundle `ar.com.fleter` y tener «Maps SDK for iOS» habilitado; si no, el mapa sale en blanco | ⏳ Pedir a Samuel que habilite iOS en la key |
 | Ubicación por IP | Sin permiso de ubicación, `services/ubicacion.js` usa la Geolocation API de Google con la key de Places: Samuel tiene que habilitar esa API en la key; si no, simplemente no hay ubicación aproximada | ⏳ Pedir a Samuel |
-| Última ubicación del conductor | El backend guarda la última posición en Redis pero no la devuelve por REST: al abrir un viaje en curso la empresa no ve nada hasta el próximo `mapa:actualizar`. La app ya lee `ultima_posicion: { lat, lng, timestamp }` en `GET /organizaciones/:id/viajes/:idViaje` | ⏳ Pedir a Samuel |
+| Última ubicación del conductor | El backend guarda la última posición en Redis pero no la devuelve por REST: al abrir un viaje en curso la empresa no ve nada hasta el próximo `mapa:actualizar`. La app ya lee `ultima_posicion: { lat, lng, timestamp }` en `GET /organizaciones/:id/viajes/:idViaje` | ✅ En staging desde el 21-12-2026 (Samuel) |
 | Perfil de aprovisionamiento vencido | El "iOS Team Provisioning Profile" del Apple ID gratuito caducó el 21 Ago 2026 y `expo run:ios` no lo renueva solo | ✅ Resuelto — compilar con `xcodebuild … -allowProvisioningUpdates` lo regenera (ver comando en Variables de Entorno) |
 | Transición CARGANDO → EN_RUTA | Confirmado en api.md nuevo: es manual, vía `PATCH /api/viajes/:id/estado` con `estado: 'EN_RUTA'` (agregado a la lista de estados válidos de ese endpoint) | ✅ Resuelto — ya lo hace `ViajeActivoFleteroScreen` |
 | `id_usuario_conductor` removido del payload | API nueva no incluye ese campo en `viaje:conductor_asignado` — lógica de navegación actualizada para no depender de él | ✅ Resuelto |

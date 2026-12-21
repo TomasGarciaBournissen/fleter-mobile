@@ -138,9 +138,9 @@
     "semantic_hash": "d33cf6709bc18c233e14b6321735576f"
   },
   "PROGRESO.md": {
-    "mtime": 1797814663.0623808,
-    "seen": 1797814684.9991589,
-    "ast_hash": "ff2701e702a3cd0ff73bf542577e0197",
+    "mtime": 1797825288.1759572,
+    "seen": 1797825302.293215,
+    "ast_hash": "d3cd706c56d40bc6e89ccd22a28f0c65",
     "semantic_hash": ""
   },
   "UXUI.md": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/ARQUITECTURA.md": {
-    "mtime": 1797814657.6918755,
-    "seen": 1797814684.9991615,
-    "ast_hash": "6399f05116877cb7b4a0ce13a2b43cf9",
+    "mtime": 1797825279.5351465,
+    "seen": 1797825302.2932181,
+    "ast_hash": "479704be1efd548cabdd07d6df1e2f36",
     "semantic_hash": ""
   },
   "docs/FLUJOS_MOBILE.md": {
@@ -1962,9 +1962,9 @@
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajeScreen.js": {
-    "mtime": 1797814169.986482,
-    "seen": 1797814684.99895,
-    "ast_hash": "29acd5d8a2be45b10514ffe5763fed5f",
+    "mtime": 1797825279.5333843,
+    "seen": 1797825302.2930374,
+    "ast_hash": "ae16f4c13618369d9968acf2bc6fb00d",
     "semantic_hash": ""
   },
   "src/screens/empresa/ViajesScreen.js": {
@@ -2580,15 +2580,15 @@
     "semantic_hash": ""
   },
   "src/screens/empresa/ProductosScreen.js": {
-    "mtime": 1797814159.5508091,
-    "seen": 1797814684.9989462,
-    "ast_hash": "9bcdb0cf9d1c62ca294639e0116f3c74",
+    "mtime": 1797825221.652415,
+    "seen": 1797825302.2930338,
+    "ast_hash": "1e6ac4f5931cea5deb840474b13156c0",
     "semantic_hash": ""
   },
   "src/services/finanzas.js": {
-    "mtime": 1797814021.7739153,
-    "seen": 1797814684.9989622,
-    "ast_hash": "ca4a2e561d6472cd165ebc4b99c157cc",
+    "mtime": 1797825229.370583,
+    "seen": 1797825302.2930477,
+    "ast_hash": "1238f350c876757a10519e51b27dac0e",
     "semantic_hash": ""
   },
   "package-lock.json": {
