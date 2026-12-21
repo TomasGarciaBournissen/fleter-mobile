@@ -135,7 +135,7 @@
 | `d2cb804` | 16 Dic 2026 | `RuedaHora` compacta: 3 renglones a la vista, al lado de «¿A qué hora sale?» |
 | `c390487` | 21 Dic 2026 | Finanzas de la empresa: permiso FINANZAS, «Mercadería» y «Lo que le pagaste» en el detalle del viaje, pantallas Mercadería / Lo que le pagaste / Tus productos y «Exportar a Excel» en Más (`expo-file-system` + `expo-sharing`) |
 | `8287d63` | 21 Dic 2026 | Tus productos: al editar, vaciar la unidad o un precio lo borra (`null` en el PUT) |
-| (este commit) | 21 Dic 2026 | Viaje de la empresa: `ultima_posicion` del backend (en staging) con `timestamp` en ms |
+| `2f0ef89` | 21 Dic 2026 | Viaje de la empresa: `ultima_posicion` del backend (en staging) con `timestamp` en ms |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
