@@ -1,7 +1,7 @@
 # Fleter Mobile — Registro de Progreso
 
-> Última actualización: 2026-12-16  
-> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 141
+> Última actualización: 2026-12-21  
+> Branch: claude/eager-bohr-8r69lz (al día con staging) | Commits totales: 149
 
 ---
 
@@ -133,6 +133,7 @@
 | `d82018d` | 16 Dic 2026 | El camioncito aparece en la última posición conocida del viaje (guardada en el celular desde el GPS del conductor y desde `mapa:actualizar`); sin nota vacía |
 | `974abf1` | 16 Dic 2026 | Asignar: «¿Cuándo sale?» con `CalendarioMes` (hasta 90 días) y `RuedaHora` (hora + franjas de 15 min, botón Seguir); la serie usa la misma rueda. Letra grande del teléfono: horas de `TablaParadas`, estimado vs. real y viaje terminado ya no se parten en dos renglones; chips, pastillas, botones y campos del kit con `minHeight` |
 | `d2cb804` | 16 Dic 2026 | `RuedaHora` compacta: 3 renglones a la vista, al lado de «¿A qué hora sale?» |
+| (este commit) | 21 Dic 2026 | Finanzas de la empresa: permiso FINANZAS, «Mercadería» y «Lo que le pagaste» en el detalle del viaje, pantallas Mercadería / Lo que le pagaste / Tus productos y «Exportar a Excel» en Más (`expo-file-system` + `expo-sharing`) |
 | (este commit) | 01 Dic 2026 | Chore — `datos-demo.mjs` acepta `EMAIL_EMPRESA`, `SUFIJO` y `SUFIJO_EQUIPO` para repetir las mismas cuentas. Demo recreada en el Firebase `fleter-staging` (empresa 8, Distribuidora del Sur): `empresa@demofleter.com`, conductores `fleterdemo.martin.nn9j` / `fleterdemo.lucia.nn9j`, equipo `fleterdemo.diego.cor0` / `fleterdemo.sofia.cor0` (todas `@example.com` salvo la empresa), contraseña `Fleter2026` |
 
 ---
@@ -183,6 +184,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 | `AsignarViajeScreen` | ✅ | Diseño de celular dic-2026: mapa + hoja por pasos (recorrido con acceso y pisos, vehículo con precio por tipo, ayudantes, conductor, día y hora, detalles, revisar con Factura A). Lo abre la pestaña Asignar. Fase 4: también edita (`params.editar`, arranca en el resumen), copia (`params.copiar`) y programa series (`params.serie`) |
 | `ViajeScreen` | ✅ | Según estado: en vivo (mapa, desvío, llegada, llamar, cancelar, finalizar), programado (editar, reasignar, cancelar), rechazado (asignar a otro), terminado (estimado vs. real con precio, puntualidad, remito) |
 | `MasScreen` | ✅ | Diseño de celular dic-2026: tarjeta de perfil, grupos «Viajes» (Series, Lugares guardados) y «Tu empresa» (Conductores, Equipo, Datos de la empresa), Apariencia, cerrar sesión. Facturación no existe todavía en la app |
+| `FinanzasViajeScreen` + `PrecioPagadoScreen` + `ProductosScreen` | ✅ | Finanzas (backend 19-12-2026): mercadería del viaje (total o por producto, flete por unidad), precio pagado del viaje finalizado y catálogo de productos; «Exportar a Excel» en Más. Visto en claro y oscuro con datos de prueba; falta probar contra staging y bajar el Excel en un celular (necesita build nuevo) |
 | `EnCursoScreen` | ✅ | Pestaña nueva (dic-2026): viajes andando con tabla de paradas y llegada estimada (`eta:actualizar`) |
 | `ConductoresScreen` + `ConductorScreen` + `InvitarScreen` | ✅ | Diseño de celular (fase 5): lista agrupada con filtro por tipo de vehículo, «En viaje»/«Libre», hoja «Invitá a un conductor» con código; ficha con datos, patente y desvincular con vista previa de lo que cancela (ISSUES.md #1) |
 | `LugaresScreen` + `LugarScreen` | ✅ | Diseño de celular (fase 5): «Agregar un lugar» → dirección → «Ponele un nombre» con tipo; detalle con mapa, renombrar, cambiar dirección y borrar |
@@ -294,6 +296,7 @@ Viaje interno del lado de la empresa (API.md de develop: Pasos 2 a 4 y Tarea 5).
 
 | Problema | Causa | Estado |
 |----------|-------|--------|
+| Exportar a Excel en la app instalada | `expo-file-system` y `expo-sharing` son módulos nativos nuevos: la app de Play / la instalada desde la Mac antes del 21-12 no los tiene y el botón falla hasta el próximo build (o `npx expo prebuild --clean` + reinstalar) | ⏳ build nuevo |
 | Asignar: Liviano / Mediano / Pesado ↔ `tipo_servicio` | El diseño dice Liviano / Mediano / Pesado y el backend tiene LIVIANO / EQUIPO / CAMION. Se tomó Mediano = EQUIPO (siempre con 2 ayudantes). El conductor sale «No disponible» solo si no tiene vehículos: el backend no compara el tipo de vehículo. El rango del precio es el del backend (−20 % / +30 %), no el ±4 % del prototipo | ⚠️ Confirmar con Samuel |
 | Series: sin «semana por medio» ni varios días del mes | El diseño ofrece cada 2 semanas y varios días del mes; el backend solo tiene DIARIA, DIAS_SEMANA, SEMANAL y MENSUAL con un solo `dia_mes`. La app ofrece lo que el backend acepta | ⚠️ Pedir al backend si hace falta |
 | Login web no funciona | Firebase web SDK vs React Native Firebase SDK se comportan diferente | ❌ Sin resolver |

@@ -29,6 +29,11 @@ const BACKEND = {
   'El chofer todavia no llego a la ultima parada: no se puede finalizar el viaje': 'El conductor todavía no llegó a la última parada: no lo podés finalizar.',
   'El cuerpo de la solicitud es demasiado grande': 'Es demasiado texto. Acortalo y probá de nuevo.',
   'Acceso denegado': 'No tenés permiso para hacer esto.',
+  'No tenés permiso para ver las finanzas de esta PyME': 'No tenés permiso para ver las finanzas de esta empresa. Pedíselo al dueño.',
+  'Ya existe un producto con ese nombre': 'Ya tenés un producto con ese nombre. Usá otro.',
+  'Acotá las fechas': 'Son demasiados viajes para un solo Excel. Elegí un período más corto.',
+  'Solo se puede cargar el precio pagado de un viaje finalizado': 'Lo que le pagaste se carga cuando el viaje termina.',
+  'El plazo para cargar el precio pagado vencio: se puede cargar hasta 30 dias despues del fin del viaje': 'Ya pasaron 30 días desde que terminó el viaje: no se puede cargar más.',
 };
 
 // Status cuyo mensaje el backend ya manda en castellano y sirve tal cual

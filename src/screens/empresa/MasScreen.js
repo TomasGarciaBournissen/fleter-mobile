@@ -10,6 +10,7 @@ import { listarSeries } from '../../services/viajesEmpresa';
 import { EN_CURSO } from '../../utils/estados';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pantalla, Tarjeta, Grupo, FilaGrupo, iniciales } from '../../components/ui';
+import HojaExportar from '../../components/empresa/HojaExportar';
 import Isotipo from '../../components/Isotipo';
 import SelectorApariencia from '../../components/SelectorApariencia';
 
@@ -25,6 +26,7 @@ export default function MasScreen({ navigation }) {
   const ve = puede('VER_VIAJES');
   const conductoresOk = puede('CHOFERES');
   const [cuentas, setCuentas] = useState({});
+  const [exportar, setExportar] = useState(false);
 
   useFocusEffect(useCallback(() => {
     // Solo se pide lo que el permiso deja ver (el resto daría 403)
@@ -62,6 +64,8 @@ export default function MasScreen({ navigation }) {
       <Grupo titulo="Viajes" style={s.grupo}>
         {ve ? <FilaGrupo icono="repeat" titulo="Series" valor={series ? (series.length ? plural(series.length, 'activa', 'activas') : 'Ninguna') : ''} onPress={() => navigation.navigate('Series')} /> : null}
         {ve ? <FilaGrupo icono="map-marker-outline" titulo="Lugares guardados" valor={lugares ? String(lugares.length) : ''} onPress={() => navigation.navigate('Lugares')} /> : null}
+        {puede('FINANZAS') ? <FilaGrupo icono="package-variant-closed" titulo="Tus productos" onPress={() => navigation.navigate('Productos')} /> : null}
+        {ve ? <FilaGrupo icono="microsoft-excel" titulo="Exportar a Excel" onPress={() => setExportar(true)} /> : null}
       </Grupo>
 
       <Grupo titulo="Tu empresa" style={s.grupo}>
@@ -82,6 +86,7 @@ export default function MasScreen({ navigation }) {
       </Grupo>
 
       <Text style={s.pie}>Fleter · Tu logística, de punta a punta</Text>
+      <HojaExportar visible={exportar} onCerrar={() => setExportar(false)} />
     </Pantalla>
   );
 }

@@ -24,6 +24,7 @@ import ChipEstado from '../../components/viaje/ChipEstado';
 import MapaRecorrido from '../../components/viaje/MapaRecorrido';
 import DatosViaje, { textoMotivo, distanciaDe, tiempoDe } from '../../components/viaje/DatosViaje';
 import HojaConductor from '../../components/empresa/HojaConductor';
+import PlataViaje from '../../components/empresa/PlataViaje';
 import { tituloParada, paradaActual, MIN_TARDE, MIN_DEMORA } from '../../components/empresa/TablaParadas';
 import { nombreConductor } from '../../components/empresa/TarjetaViajeEmpresa';
 
@@ -245,6 +246,7 @@ export default function ViajeScreen({ navigation, route }) {
         <Nota>El precio puede quedar entre {pesos(v.precio_estimado_min)} y {pesos(v.precio_estimado_max)}: se confirma al cerrar el viaje.</Nota>
       ) : null}
       {v.descripcion ? <Nota>Indicaciones para el conductor: {v.descripcion}</Nota> : null}
+      <PlataViaje v={v} navigation={navigation} />
       {error ? <Nota tipo="error">{error}</Nota> : null}
 
       <HojaInferior

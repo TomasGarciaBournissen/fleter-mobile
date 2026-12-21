@@ -24,6 +24,9 @@ import DatosEmpresaScreen from '../screens/empresa/DatosEmpresaScreen';
 import HistorialPermisosScreen from '../screens/empresa/HistorialPermisosScreen';
 import MisDatosScreen from '../screens/empresa/MisDatosScreen';
 import PerfilScreen from '../screens/empresa/PerfilScreen';
+import FinanzasViajeScreen from '../screens/empresa/FinanzasViajeScreen';
+import PrecioPagadoScreen from '../screens/empresa/PrecioPagadoScreen';
+import ProductosScreen from '../screens/empresa/ProductosScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -86,6 +89,9 @@ export default function PymeStack() {
         <Stack.Screen name="HistorialPermisos" component={HistorialPermisosScreen} />
         <Stack.Screen name="Perfil" component={PerfilScreen} />
         <Stack.Screen name="MisDatos" component={MisDatosScreen} />
+        <Stack.Screen name="FinanzasViaje" component={FinanzasViajeScreen} />
+        <Stack.Screen name="PrecioPagado" component={PrecioPagadoScreen} />
+        <Stack.Screen name="Productos" component={ProductosScreen} />
       </Stack.Navigator>
     </EmpresaProvider>
   );

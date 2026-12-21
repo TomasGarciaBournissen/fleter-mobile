@@ -9,6 +9,7 @@ export const PERMISOS = [
   { id: 'GESTIONAR_VIAJES', titulo: 'Gestionar viajes', descripcion: 'Asigna, edita, reasigna y cancela viajes y series. Incluye ver viajes.', icono: 'pencil-outline' },
   { id: 'ANALYTICS',        titulo: 'Estadísticas',     descripcion: 'Ve los gastos y las métricas de la empresa.', icono: 'chart-line' },
   { id: 'CHOFERES',         titulo: 'Conductores',      descripcion: 'Invita y desvincula conductores.', icono: 'van-utility' },
+  { id: 'FINANZAS',         titulo: 'Finanzas',         descripcion: 'Ve y carga cuánto vale la mercadería de cada viaje y qué parte es flete. El Excel sale con esos montos.', icono: 'cash' },
 ];
 export const TODOS_LOS_PERMISOS = PERMISOS.map((p) => p.id);
 export const PERMISOS_POR_DEFECTO = ['VER_VIAJES', 'ANALYTICS'];
