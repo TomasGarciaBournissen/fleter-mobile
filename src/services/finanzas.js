@@ -54,7 +54,8 @@ export async function listarProductos(idOrg) {
   return Array.isArray(data) ? data : data?.productos ?? [];
 }
 
-// { nombre, unidad?, costo_unitario?, precio_venta_unitario? } — sin id crea, con id edita
+// { nombre, unidad?, costo_unitario?, precio_venta_unitario? } — sin id crea; con id edita
+// (PUT parcial: lo que no va queda igual; null borra unidad o precios, el nombre no)
 export async function guardarProducto(idOrg, idProducto, body) {
   if (DEV_MODE) return dev.guardarProducto(idProducto, body);
   const { data } = idProducto

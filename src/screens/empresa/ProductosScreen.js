@@ -44,11 +44,11 @@ export default function ProductosScreen({ navigation }) {
   const guardar = async () => {
     setErrorHoja(''); setAccion('guardar');
     try {
-      // Lo vacío no se manda (el PUT es parcial)
+      // Al crear, lo vacío no se manda. Al editar (PUT parcial), un campo vaciado
+      // va en null para borrarlo; el nombre no se puede borrar.
       const body = { nombre: form.nombre.trim() };
-      if (form.unidad.trim()) body.unidad = form.unidad.trim();
-      if (aNumero(form.costo) != null) body.costo_unitario = aNumero(form.costo);
-      if (aNumero(form.venta) != null) body.precio_venta_unitario = aNumero(form.venta);
+      const valores = { unidad: form.unidad.trim() || null, costo_unitario: aNumero(form.costo), precio_venta_unitario: aNumero(form.venta) };
+      Object.entries(valores).forEach(([k, v]) => { if (v != null || form.id_producto) body[k] = v; });
       await guardarProducto(idOrg, form.id_producto, body);
       setForm(null);
       cargar();
